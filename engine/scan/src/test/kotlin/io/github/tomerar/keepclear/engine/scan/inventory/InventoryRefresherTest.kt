@@ -366,6 +366,71 @@ class InventoryRefresherTest {
     }
 
     @Test
+    fun `T05 when one volume can't answer, nothing of the others is saved without its checkpoint`(): Unit =
+        runBlocking {
+            val store = MemoryInventoryStore()
+            val media = FakeMediaStore(primary, "card")
+            var broken = false
+            val catalog = FakeMediaCatalog(media) { listOf(primary, "card") }
+
+            suspend fun refresh() = InventoryRefresher(
+                store,
+                object : MediaCatalog by catalog {
+                    override suspend fun mark(volume: String) =
+                        if (broken &&
+                            volume == "card"
+                        ) {
+                            throw MediaUnavailableException("busy")
+                        } else {
+                            catalog.mark(volume)
+                        }
+                },
+                media,
+                { Scanner(FakeStorageGateway(), it) },
+                { AccessScope("all", AccessScope.Media.ALL) },
+            ).refresh(emptyList()).toList()
+            media.put(1, "$download/a.jpg")
+            media.put(2, "$download/b.jpg")
+            media.put(1, "/storage/card/Download/c.jpg", volume = "card")
+            refresh()
+            val rows = store.published().first
+            media.delete(1)
+            media.put(3, "$download/d.jpg")
+            broken = true
+            refresh().run {
+                items().keys shouldBe setOf("$download/b.jpg", "$download/d.jpg", "/storage/card/Download/c.jpg")
+                report().rowsWritten shouldBe 0
+            }
+            store.published().first shouldBe rows
+            broken = false
+            refresh().report().run {
+                added shouldBe 1
+                removed shouldBe 1
+            }
+        }
+
+    @Test
+    fun `T05 a selection that changes while the fallback reads is noticed too`(): Unit = runBlocking {
+        val p = Phone()
+        p.scope = AccessScope("selected", AccessScope.Media.SELECTED)
+        (1..3).forEach { p.media.put(it.toLong(), "$root/Pictures/$it.jpg") }
+        // As on a real phone with this access: only one granted folder is walked, the photos come from MediaStore.
+        p.files.mkdirs("$root/Chats")
+        p.roots = listOf("$root/Chats")
+        p.catalog.before = { throw MediaUnavailableException("gone") }
+        p.refresh().run {
+            report().outcome shouldBe Outcome.PUBLISHED
+            items().size shouldBe 3
+        }
+        // Android shows the three photos, and the user takes one back while the folders are walked.
+        p.files.beforeOp = { op, _ -> if (op == Op.LIST && p.media.truth().size == 3) p.media.delete(2) }
+        p.refresh().report().outcome shouldBe Outcome.ACCESS_CHANGED
+        // Nobody can say whether the selection is still the same: then it isn't shown either.
+        p.files.beforeOp = { op, _ -> if (op == Op.LIST) p.media.failure = { MediaUnavailableException("gone") } }
+        p.refresh().report().outcome shouldBe Outcome.ACCESS_CHANGED
+    }
+
+    @Test
     fun `without a store the same items are shown and nothing is kept`(): Unit = runBlocking {
         val p = Phone()
         (1..9).forEach { p.add("$download/$it.zip") }
@@ -404,6 +469,25 @@ class InventoryRefresherTest {
             arrival shouldBe Arrival.CHANGED
             firstSeenAt shouldBe 1_000
             versionSeenAt shouldBe 3_000
+        }
+    }
+
+    @Test
+    fun `U2 files in a folder that couldn't be read the first time are old, not new`(): Unit = runBlocking {
+        for (closed in listOf(root, download)) {
+            val p = Phone()
+            (1..5).forEach { p.add("$download/old$it.zip", indexed = false) }
+            p.files.fail(Op.LIST, times = 9, matches = { it.toString() == closed }) { StorageException.Io(it) }
+            p.refresh().done().complete shouldBe false
+            p.files.clearFaults()
+            p.refresh()
+            p.store.published().third.run {
+                size shouldBe 5
+                values.all { it.arrival == Arrival.BASELINE } shouldBe true
+            }
+            p.add("$download/new.zip", indexed = false)
+            p.refresh()
+            p.store.entry("$download/new.zip")!!.arrival shouldBe Arrival.NEW
         }
     }
 
