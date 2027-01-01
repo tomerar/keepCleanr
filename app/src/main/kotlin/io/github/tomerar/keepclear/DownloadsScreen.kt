@@ -276,32 +276,38 @@ internal fun DecisionButtons(paths: Set<String>, actions: DownloadsActions, onDo
         )
     }
     if (asking) {
-        val clock = LocalClock.current
-        InfoSheet(
-            title = stringResource(R.string.downloads_later_title),
-            dismissText = stringResource(R.string.home_notice_dismiss),
-            onDismiss = { asking = false },
-            modifier = Modifier.testTag("laterSheet"),
-        ) {
-            Text(stringResource(R.string.downloads_later_note), style = MaterialTheme.typography.bodyMedium)
-            for (choice in LaterChoice.entries) {
-                KcButton(
-                    stringResource(
-                        when (choice) {
-                            LaterChoice.TOMORROW -> R.string.downloads_later_tomorrow
-                            LaterChoice.WEEK -> R.string.downloads_later_week
-                            LaterChoice.MONTH -> R.string.downloads_later_month
-                        },
-                    ),
-                    onClick = {
-                        asking = false
-                        actions.onLater(paths, choice.dueAt(clock(), ZoneId.systemDefault()))
-                        onDone()
+        LaterSheet(onDismiss = { asking = false }) { dueAt ->
+            asking = false
+            actions.onLater(paths, dueAt)
+            onDone()
+        }
+    }
+}
+
+/** When "Remind me later" brings a file back: three plain choices, each the start of a day. */
+@Composable
+internal fun LaterSheet(onDismiss: () -> Unit, onChoose: (dueAt: Long) -> Unit) {
+    val clock = LocalClock.current
+    InfoSheet(
+        title = stringResource(R.string.downloads_later_title),
+        dismissText = stringResource(R.string.home_notice_dismiss),
+        onDismiss = onDismiss,
+        modifier = Modifier.testTag("laterSheet"),
+    ) {
+        Text(stringResource(R.string.downloads_later_note), style = MaterialTheme.typography.bodyMedium)
+        for (choice in LaterChoice.entries) {
+            KcButton(
+                stringResource(
+                    when (choice) {
+                        LaterChoice.TOMORROW -> R.string.downloads_later_tomorrow
+                        LaterChoice.WEEK -> R.string.downloads_later_week
+                        LaterChoice.MONTH -> R.string.downloads_later_month
                     },
-                    style = KcButtonStyle.Tonal,
-                    modifier = Modifier.fillMaxWidth().testTag("later_$choice"),
-                )
-            }
+                ),
+                onClick = { onChoose(choice.dueAt(clock(), ZoneId.systemDefault())) },
+                style = KcButtonStyle.Tonal,
+                modifier = Modifier.fillMaxWidth().testTag("later_$choice"),
+            )
         }
     }
 }
@@ -346,6 +352,10 @@ internal fun DownloadsNoticeBar(notice: DownloadsNotice, actions: DownloadsActio
 
         DownloadsNotice.Kind.LATER -> {
             pluralStringResource(R.plurals.downloads_notice_later, count, files, dayText(notice.dueAt ?: 0))
+        }
+
+        DownloadsNotice.Kind.NO_REMINDER -> {
+            stringResource(R.string.groups_notice_no_reminder)
         }
 
         DownloadsNotice.Kind.NOT_SAVED -> {

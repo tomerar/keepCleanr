@@ -76,6 +76,14 @@ class KeepClearApplication : Application() {
 
     val backgroundLook by lazy { BackgroundLook(this) }
 
+    /** S8b: the user's own groups. */
+    val fileGroups by lazy {
+        FileGroupsStore(groupsBackend ?: AtomicFileBackend(java.io.File(filesDir, "groups/groups-v1.json")))
+    }
+
+    /** Tests only: an in-memory file of groups. */
+    internal var groupsBackend: ActivityHistory.Backend? = null
+
     /** S8a: what the last trial restore found. */
     val trials by lazy { TrialStore(getSharedPreferences("backup-trial", MODE_PRIVATE)) }
 

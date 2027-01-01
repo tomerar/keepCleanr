@@ -71,6 +71,8 @@ fun AppScreens(
     downloadsActions: DownloadsActions = DownloadsActions(),
     /** Maintenance S6: the free-space goal and its history. */
     spaceActions: SpaceActions = SpaceActions(),
+    /** Maintenance S8b: the user's own groups. */
+    fileGroups: FileGroupsHost = FileGroupsHost(),
 ) {
     // F1b: system Back pops the shown tab's stack, then goes to the first tab; there it closes the app.
     BackHandler(enabled = Nav.handlesBack(state), onBack = onBack)
@@ -114,6 +116,7 @@ fun AppScreens(
                     gallery,
                     downloadsActions,
                     spaceActions,
+                    fileGroups,
                 )
             }
         }
@@ -260,6 +263,7 @@ private fun CurrentScreen(
     gallery: GalleryHost,
     downloadsActions: DownloadsActions,
     spaceActions: SpaceActions,
+    fileGroups: FileGroupsHost,
 ) {
     val summary = state.summary
     // PR H3: Help's and Settings' links open screens only; "Restore from a backup" is the Backup tab's own flow.
@@ -336,6 +340,30 @@ private fun CurrentScreen(
 
         Screen.Space -> {
             SpaceScreen(state, spaceActions, onOpen, onBack)
+        }
+
+        // S8b: a group that was removed is never shown from an old state: the list is.
+        Screen.FileGroups -> {
+            FileGroupsScreen(fileGroups, onOpen, onBack)
+        }
+
+        is Screen.FileGroup -> {
+            val group = fileGroups.ui.groups.firstOrNull { it.rule.id == screen.id }
+            if (group == null) {
+                FileGroupsScreen(fileGroups, onOpen, onBack)
+            } else {
+                FileGroupScreen(group, fileGroups, onOpen, onBack)
+            }
+        }
+
+        is Screen.FileGroupForm -> {
+            val rule = fileGroups.ui.groups.firstOrNull { it.rule.id == screen.id }?.rule
+            // Never the empty form of a new group in place of one that isn't there.
+            if (screen.id != null && rule == null) {
+                FileGroupsScreen(fileGroups, onOpen, onBack)
+            } else {
+                FileGroupFormScreen(rule, fileGroups, onBack)
+            }
         }
 
         Screen.Downloads -> {

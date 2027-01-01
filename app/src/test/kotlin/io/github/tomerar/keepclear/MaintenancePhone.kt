@@ -104,6 +104,8 @@ class MaintenancePhone(folder: File) {
 
     fun home(): HomeViewModel = test.viewModel(HomeViewModel::class.java)
 
+    fun <T : androidx.lifecycle.ViewModel> viewModel(type: Class<T>): T = test.viewModel(type)
+
     /** Returns when the scan [vm] is asked for has been shown. */
     fun scan(vm: HomeViewModel) {
         vm.scan()

@@ -118,6 +118,8 @@ data class HomeUiState(
     /** Maintenance S5: the downloads waiting for the user; null before a scan. */
     val downloads: DownloadsUi? = null,
     val downloadsNotice: DownloadsNotice? = null,
+    /** S8b: goes up when a reminder was set or taken back, so the groups look again. */
+    val decisionsVersion: Int = 0,
     /** U1: when the phone was last read to the end, also in an earlier run of the app; null when never. */
     val lastCheckedAt: Long? = null,
     /** Maintenance S6: free space over time and the optional goal; null until it was read. */
@@ -214,6 +216,13 @@ sealed interface Screen {
 
     /** Maintenance S6: free space over time, and the goal. */
     data object Space : Screen
+
+    /** Maintenance S8b: the user's own groups, one of them, and the form (null: a new one). */
+    data object FileGroups : Screen
+
+    data class FileGroup(val id: String) : Screen
+
+    data class FileGroupForm(val id: String?) : Screen
 
     /** Maintenance S5: what is new in Downloads, in lists that open as [Group]. */
     data object Downloads : Screen
@@ -614,7 +623,11 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             val summary = _state.value.summary ?: return
             val downloads = downloadsOf(summary)
             if (_state.value.summary !== summary) continue
-            _state.update { Downloads.closeEmptyGroups(it.copy(downloads = downloads)) }
+            _state.update {
+                Downloads.closeEmptyGroups(
+                    it.copy(downloads = downloads, decisionsVersion = it.decisionsVersion + 1),
+                )
+            }
             rememberWaiting(downloads)
             return
         }
@@ -665,7 +678,31 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         // For the version on the screen: if the file was replaced meanwhile, the decision doesn't cover the new one.
         val review = _state.value.downloads?.review ?: return
         val items = DownloadsReview.groupIds.mapNotNull { review.group(it) }.flatMap { it.items }
-            .filter { it.item.path in paths }
+        decide(items, paths, kind, dueAt)
+    }
+
+    /** S8b: "Remind me later" for a file of one of the user's groups: the same note as in Downloads. */
+    fun remindLater(path: String, dueAt: Long) {
+        val items = _state.value.summary?.groups.orEmpty().flatMap { it.items }
+        decide(items, setOf(path), ReviewDecision.Kind.LATER, dueAt)
+    }
+
+    /** S8b: "Remove the reminder". What the file had before comes back with „חזרה”. */
+    fun forgetReminder(path: String) {
+        viewModelScope.launch {
+            val before = savedOrNull {
+                val had = app.reviewDecisions.all()[path]?.takeIf { it.kind == ReviewDecision.Kind.LATER }
+                if (had != null) app.reviewDecisions.remove(listOf(path))
+                mapOf(path to had)
+            }
+            val kind = if (before == null) DownloadsNotice.Kind.NOT_SAVED else DownloadsNotice.Kind.NO_REMINDER
+            _state.update { it.copy(downloadsNotice = DownloadsNotice(kind, before.orEmpty())) }
+            recomputeDownloads()
+        }
+    }
+
+    private fun decide(shown: List<ClassifiedItem>, paths: Set<String>, kind: ReviewDecision.Kind, dueAt: Long?) {
+        val items = shown.filter { it.item.path in paths }
         val decisions = Downloads.decisions(items, kind, System.currentTimeMillis(), dueAt)
         if (decisions.isEmpty()) return
         viewModelScope.launch {

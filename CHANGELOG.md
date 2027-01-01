@@ -20,6 +20,7 @@ All notable changes to KeepClear are documented here. Format: [Keep a Changelog]
 - Thumbnails, temp files, WhatsApp statuses older than 24 hours and OS junk now stay in "Clean now" even when they are recent (owner decision B1; rules v3). Favourites and everything else recent still go to Review.
 
 ### Added
+- Your groups: see files from all over the phone by rules you choose (kind, place, age, size, a word in the name), with a preview before you save. You can take files out of a group and be reminded about one later. A group only shows files: nothing is moved, deleted or selected (maintenance S8b).
 - "Can you rely on your backup?" on the Backup tab: what is done, what comes next, and a practice restore of up to 3 files into KeepClear's own storage. It changes none of your files and frees nothing (maintenance S8a).
 - Two new switches in Settings, both off: "Check once a day what's new" looks at names, sizes and dates in the background while the phone charges, and "Weekly summary" shows at most one notification a week, never at night. Neither deletes, moves or sends anything (maintenance S7, ADR 0017).
 - Free space goal: if you like, say how much free space you want. KeepClear shows what is missing, what could help and what would still be missing, and never cleans anything for it. The last 30 days of free space show as a line, with an estimate only when the days really carry one. You can clear the measurements at any time (maintenance S6).
