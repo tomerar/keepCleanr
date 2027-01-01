@@ -22,15 +22,7 @@ object CleanPlanner {
             val ev = evidence[item.item.path] ?: continue
             ev.witnesses.forEach { groupOfWitness[it.path] = ev.group }
         }
-        // Copies known per group: every redundant item plus every witness (two Sent copies of one camera photo
-        // are a group of three).
-        val copies = HashMap<String, MutableSet<String>>()
-        for ((path, ev) in evidence) {
-            copies.getOrPut(ev.group) { mutableSetOf() }.apply {
-                add(path)
-                ev.witnesses.forEach { add(it.path) }
-            }
-        }
+        val copies = copies(evidence)
         val sizes = HashMap<String, Int>()
         val ops = items.map { c ->
             val ev = evidence[c.item.path]
@@ -52,6 +44,21 @@ object CleanPlanner {
             )
         }
         return ActionPlan(id, ops, reason, duplicateGroupSizes = sizes)
+    }
+
+    /**
+     * Copies known per group: every redundant item plus every witness (two Sent copies of one camera photo are a
+     * group of three). At least one path of each group always stays.
+     */
+    fun copies(evidence: Map<String, Evidence>): Map<String, Set<String>> {
+        val copies = HashMap<String, MutableSet<String>>()
+        for ((path, ev) in evidence) {
+            copies.getOrPut(ev.group) { mutableSetOf() }.apply {
+                add(path)
+                ev.witnesses.forEach { add(it.path) }
+            }
+        }
+        return copies
     }
 
     /**

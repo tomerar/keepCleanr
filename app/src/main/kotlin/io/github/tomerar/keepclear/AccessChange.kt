@@ -17,6 +17,7 @@ internal object AccessChange {
     fun hideResults(state: HomeUiState): HomeUiState = state.copy(
         scan = ScanState.Idle,
         summary = null,
+        copyGroups = emptyList(),
         selections = emptyMap(),
         swipes = emptyMap(),
         keepNotice = null,

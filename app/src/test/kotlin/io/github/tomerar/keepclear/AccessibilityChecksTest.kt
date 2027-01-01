@@ -114,6 +114,8 @@ class AccessibilityChecksTest {
         "downloads, decisions" to {
             Box(Modifier.size(320.dp, 200.dp)) { DecisionButtons(setOf("/a"), DownloadsActions()) }
         },
+        "free space, goal not reached" to { SpaceScreen(SpacePhone.short, SpaceActions(), {}, {}) },
+        "free space, first day" to { SpaceScreen(SpacePhone.firstDay, SpaceActions(), {}, {}) },
         "item preview" to { PreviewScreen(item("Download/Memes/a.zip"), onBack = {}) },
         "swipe review" to {
             SwipeReview(summary().group("screenshots", Category.REVIEW)!!.items, onDone = {}, onClose = {})

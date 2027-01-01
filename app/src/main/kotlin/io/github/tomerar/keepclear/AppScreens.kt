@@ -69,6 +69,8 @@ fun AppScreens(
     gallery: GalleryHost = GalleryHost(),
     /** Maintenance S5: the decisions about downloads. */
     downloadsActions: DownloadsActions = DownloadsActions(),
+    /** Maintenance S6: the free-space goal and its history. */
+    spaceActions: SpaceActions = SpaceActions(),
 ) {
     // F1b: system Back pops the shown tab's stack, then goes to the first tab; there it closes the app.
     BackHandler(enabled = Nav.handlesBack(state), onBack = onBack)
@@ -111,6 +113,7 @@ fun AppScreens(
                     info,
                     gallery,
                     downloadsActions,
+                    spaceActions,
                 )
             }
         }
@@ -256,6 +259,7 @@ private fun CurrentScreen(
     info: InfoUi,
     gallery: GalleryHost,
     downloadsActions: DownloadsActions,
+    spaceActions: SpaceActions,
 ) {
     val summary = state.summary
     // PR H3: Help's and Settings' links open screens only; "Restore from a backup" is the Backup tab's own flow.
@@ -328,6 +332,10 @@ private fun CurrentScreen(
                     },
                 )
             }
+        }
+
+        Screen.Space -> {
+            SpaceScreen(state, spaceActions, onOpen, onBack)
         }
 
         Screen.Downloads -> {

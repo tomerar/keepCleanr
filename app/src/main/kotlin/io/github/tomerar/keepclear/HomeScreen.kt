@@ -84,6 +84,8 @@ class HomeActions(
     val onOpenBackup: () -> Unit = {},
     /** Maintenance S5: what is new in Downloads. */
     val onOpenDownloads: () -> Unit = {},
+    /** Maintenance S6: the free-space goal and the last 30 days. */
+    val onOpenSpace: () -> Unit = {},
     /** F1b: the main button cleans the SAFE items on the phone, after the usual confirmation (SAFE-1). */
     val onClean: (List<ClassifiedItem>, Confirmation) -> Unit = { _, _ -> },
     val onUndo: (CleanResult, Confirmation) -> Unit = { _, _ -> },
@@ -263,6 +265,7 @@ fun HomeScreen(
                 }
                 LaneTotal(Category.MOVE, summary, pending, R.string.home_total_move_body, actions.onOpenBackup)
                 DownloadsCard(state, actions.onOpenDownloads)
+                SpaceCard(state, actions.onOpenSpace)
                 // Owner brief H2 item 4: one clean button on Home; apps' temporary files and "one app at a time" are
                 // under "See details" (Clean now) and on the Apps tab.
                 // Notices at the bottom; closing one hides it for this visit (C75).

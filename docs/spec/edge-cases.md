@@ -122,6 +122,18 @@ Test kinds: **U** = JVM unit/property with `FakeStorageGateway`, **I** = instrum
 | E-DL-5 | A decision can't be saved (disk full) | A notice says so; the file goes on waiting. | I |
 | E-DL-6 | A download was moved to the trash, a scan ran, and it was restored | It can be listed as new again: the record of a file ends when the file is gone. | known limit |
 
+### Free space and the goal (maintenance S6)
+
+| ID | Trigger | Behaviour | Test |
+|---|---|---|---|
+| E-SP-1 | The goal is zero, negative, not a whole number or larger than the phone | It can't be saved; the sheet says what is possible. A stored goal stays. | U |
+| E-SP-2 | Free space can't be measured | No gap, no options and no estimate. The screen says that it couldn't be measured. | U |
+| E-SP-3 | The phone's clock goes back | Days that were "ahead" are dropped and a new series starts; the two are never joined or compared. A flight west stays one day. | U |
+| E-SP-4 | The storage has another size than yesterday | A new series starts. | U |
+| E-SP-5 | One file is listed in two groups, under two names, or as one of several identical copies | It counts once; the last copy never counts. | U |
+| E-SP-6 | Files wait in the trash of a memory card | They don't count: emptying it frees nothing on the phone. | U |
+| E-SP-7 | The disk is full or the file with the measurements is damaged | The measurements are lost or not saved; the screen works, and a damaged line costs only itself. | U |
+
 ## 5. Classification correctness
 
 | ID | Trigger | Behaviour | Test |

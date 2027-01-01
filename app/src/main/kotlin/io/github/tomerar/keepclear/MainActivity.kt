@@ -404,6 +404,12 @@ class MainActivity : ComponentActivity() {
                             onUndoKeep = vm::undoKeep,
                             onKeepNoticeDone = vm::dismissKeepNotice,
                         ),
+                        spaceActions = SpaceActions(
+                            onGoal = vm::setGoal,
+                            onClear = vm::clearSpaceHistory,
+                            onOpenTrash = { vm.open(Screen.Trash) },
+                            onOpenBackup = { vm.selectTab(Tab.BACKUP) },
+                        ),
                         downloadsActions = DownloadsActions(
                             onKeep = vm::keepDownloads,
                             onLater = vm::laterDownloads,
@@ -621,6 +627,7 @@ class MainActivity : ComponentActivity() {
                                     onOneByOne = { openOneByOne(vm) },
                                     onOpenBackup = { vm.selectTab(Tab.BACKUP) },
                                     onOpenDownloads = { vm.open(Screen.Downloads) },
+                                    onOpenSpace = { vm.open(Screen.Space) },
                                     onClean = vm::clean,
                                     onUndo = vm::undo,
                                     onPickWhatsApp = {
