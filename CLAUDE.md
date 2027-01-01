@@ -14,6 +14,10 @@ KeepClear is an open-source (GPL-3.0-or-later) Android storage cleaner. Junk is 
 
 Work only on the current milestone in `tasks.md`. If the spec is wrong or incomplete, update the spec in the same PR and say so.
 
+## Storage maintenance (owner 2027-01-01)
+
+For the assigned S0–S8 program read docs/maintenance/README.md and docs/maintenance/OPUS.md. The scoped exception in docs/spec/tasks.md authorizes continuing through S8. Preserve gallery isolation and all safety and release gates.
+
 ## Current gallery work (owner 2026-11-08)
 
 The owner accepted `docs/spec/gallery-decisions.md` (D-G1…D-G8) and requested the documentation on main plus a full builder handoff. Gallery development is a **scoped exception** to the earlier feature freeze; existing phone/safety/release checks remain pending. Read `docs/spec/gallery-overview.md` and `docs/prompts/gallery-builder.md`. G0 owner approval is recorded; **G1a internal JVM implementation and CI passed on `d079573`; finish the PR gate before G1b**. Do not ask for that approval again or start unrelated Later features.
