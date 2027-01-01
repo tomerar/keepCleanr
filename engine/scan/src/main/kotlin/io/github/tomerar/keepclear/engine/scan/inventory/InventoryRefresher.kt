@@ -24,6 +24,8 @@ data class RefreshReport(
     val removed: Int = 0,
     /** This refresh started the review's baseline for at least one source: nothing in it is announced as new. */
     val startedBaseline: Boolean = false,
+    /** [AccessScope.tag] everything was read with; whatever is counted from it holds for this access only. */
+    val scope: String = "",
 ) {
     enum class Outcome {
         PUBLISHED,
@@ -183,6 +185,7 @@ class InventoryRefresher(
             saving.changed,
             saving.removed,
             baseline,
+            scope.tag,
         )
         if (!stillAllowed(scope, media)) {
             saving.abandon()
