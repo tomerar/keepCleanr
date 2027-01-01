@@ -259,6 +259,25 @@ class MaintenanceS8bTest {
     }
 
     @Test
+    fun `an open form follows the next scan, also one that comes after it was opened`() {
+        val (home, vm) = scanned()
+        val summary = home.state.value.summary
+        vm.show(null)
+        vm.preview(photos)
+        assertNull(vm.state.value.preview)
+        vm.show(summary)
+        vm.until("two photos") { it.preview?.items?.size == 2 }
+        p.remove(small)
+        p.scan(home)
+        vm.show(home.state.value.summary)
+        vm.until("one is gone") { it.preview?.items?.size == 1 }
+        vm.preview(null)
+        vm.show(summary)
+        TestApp.settle(50)
+        assertNull("the form is closed", vm.state.value.preview)
+    }
+
+    @Test
     fun `the saved file holds the rules, never what matched`() {
         val (_, vm) = scanned()
         vm.save(photos)

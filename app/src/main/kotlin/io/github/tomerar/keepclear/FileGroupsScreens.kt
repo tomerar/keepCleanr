@@ -505,7 +505,7 @@ internal fun FileGroupFormScreen(rule: GroupRule?, host: FileGroupsHost, onBack:
         minBytes = size,
         nameHas = words,
     )
-    LaunchedEffect(edited.copy(name = ""), host.ui.scanned) { host.actions.onPreview(edited) }
+    LaunchedEffect(edited.copy(name = "")) { host.actions.onPreview(edited) }
     DisposableEffect(Unit) { onDispose { host.actions.onPreview(null) } }
     Scaffold(
         topBar = {

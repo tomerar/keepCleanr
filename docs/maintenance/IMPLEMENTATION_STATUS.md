@@ -211,5 +211,6 @@ Later findings, each confirmed in the code. Those of #86 and #87 were reproduced
 | #86 | "Shown" was recorded although Android blocks KeepClear's notifications or this kind of them | The permission, the app's switch and the kind's own switch are all asked |
 | #87 | After a practice found damage, another one was never offered, also when the copies were repaired | A second check that finds every copy right offers it again. Of a copy that was made again the newer one is tried |
 | #87 | What a killed practice left could itself be the reason for "no room" | It is removed before the free space is measured |
+| #88 | The form of a group went on showing what matched before the last scan | It follows every scan while it is open |
 
 CI found two more: the gallery said a stopped comparison could continue although a file action was running (a race in the existing code, C237), and a settings file of S8a was opened outside the allowance for the main thread.
