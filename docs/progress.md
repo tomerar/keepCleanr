@@ -2,6 +2,10 @@
 
 > **Latest test APK (after the final polish round, PRs #53–#62):** [Actions run #180](https://github.com/tomerar/keepCleanr/actions/runs/41715307159), artifact **`keepclear-test-180-96b3c53.apk`** (from `main` at 96b3c53, kept until 2026-12-03). It installs over the previous "KeepClear test" (same public test key) and starts in test mode: nothing is deleted or moved until test mode is turned off under Settings › Advanced. How to install: "Test build for the phone" below. Before/after pictures: [docs/design/gallery.md](design/gallery.md#final-polish-h1h5).
 
+## Storage maintenance S0–S8 — 2027-01-01
+
+Built, tested and waiting for review as a stack of pull requests (#80–#91). Status per milestone: [implementation status](maintenance/IMPLEMENTATION_STATUS.md). Evidence, and the phone checks M-1…M-11 that are still open: [evidence record](verification/maintenance-2027-01-01.md).
+
 ## Gallery direction adopted — 2026-11-08
 
 Owner decisions [D-G1…D-G8](spec/gallery-decisions.md) are accepted: zero extra payment; entirely on-device; similar/duplicate images first; deterministic-first computation; optional AI only for a bounded ambiguous subset; incremental caching; factual keeper advice with abstention; no preselection/deletion or safety-category/proof change. Existing ChatGPT/Claude subscription ideas are later research, not approved network/billing integration.

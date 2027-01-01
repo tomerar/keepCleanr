@@ -17,7 +17,7 @@ The record of the S0–S8 program ([backlog](04-delivery.md), [verification plan
 | S8b | Virtual groups | TESTED | [#88](https://github.com/tomerar/keepCleanr/pull/88), on top of #87 |
 | S8c | App guidance | TESTED | [#89](https://github.com/tomerar/keepCleanr/pull/89), on top of #88 |
 | S8d | Gallery integration | TESTED | [#90](https://github.com/tomerar/keepCleanr/pull/90), on top of #89 |
-| S8e | Final regression and handoff | NOT_STARTED | – |
+| S8e | Final regression and handoff | TESTED; the phone part is open | [#91](https://github.com/tomerar/keepCleanr/pull/91), on top of #90 |
 
 ## S0: baseline
 
@@ -199,6 +199,17 @@ Defects reproduced by a test and fixed here:
   - Exact copies are still only looked for between a messenger's "Sent" folder and the rest of the phone, and only for files read by path. In `play` they are not reported as exact copies.
   - "Keep this version" and "Later" in Downloads are about that list. They don't take a photo out of a comparison; "Don't suggest this again" does.
 - **Rollback**: revert this PR; nothing is stored.
+
+## S8e: final regression and handoff
+
+- **Requirements**: HELP-1 (a twelfth topic, "Keeping space free"). No other behaviour changed.
+- **Evidence**: [the record](../verification/maintenance-2027-01-01.md) has T01–T16, U1–U7 and the S8 drills with their tests, what only a phone can show, and the phone checklist M-1…M-11.
+- **Added while collecting it**: T15 had no test of its own at the choke point, and T11 none for very deep folders. Both exist now; neither found a defect.
+- **Test build**: the CI job "Test APK (fossDebug)", started by hand on this branch. It carries the public test key or the private one from the Actions secrets, as on `main`. Release signing wasn't touched.
+- **Merging**: lowest pull request first (#80, then #81 and so on). Each one is based on the branch below it.
+- **Together with #77** (gallery G4b, open): six files conflict, checked with a trial merge that was thrown away: `CHANGELOG.md`, `AppScreens.kt`, `MainActivity.kt`, `H3HelpTest.kt`, the English `help.xml` and the generated `hebrew-review.md`. In each of them both sides add lines at the same place, so both stay. Whichever is merged second needs a new full test run.
+- **Left open**: everything marked "phone" in the record. Until M-2 is done, SCAN-4 and SCAN-5 are not proven.
+- **Rollback**: each milestone names its own. The whole program: revert the pull requests from the top down. A phone that already ran schema 9 needs a fresh install for an older build (see S3).
 
 ## Automated review of #80–#82 (2027-01-01)
 

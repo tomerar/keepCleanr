@@ -198,4 +198,14 @@ class RefreshBaselineTest {
         items.map { it.path }.toSet() shouldBe names.map { "$download/$it" }.toSet()
         items.map { it.identity }.toSet() shouldHaveSize names.size
     }
+
+    @Test
+    fun `T11 a file under hundreds of nested folders is found once`(): Unit = runBlocking {
+        val g = FakeStorageGateway()
+        val deep = download + "/a".repeat(800) + "/last.pdf"
+        g.addFile(deep, size = 7)
+        g.addFile("$download/first.pdf", size = 8)
+        Scanner(g).run("/storage/emulated/0").items().map { it.path }.sorted() shouldBe
+            listOf(deep, "$download/first.pdf").sorted()
+    }
 }
