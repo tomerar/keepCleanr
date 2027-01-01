@@ -444,6 +444,14 @@ class KeepClearApplication : Application() {
     /** Owner brief H3 item 5: the "What's new" note to show once after a bigger update. */
     val whatsNew = kotlinx.coroutines.flow.MutableStateFlow<WhatsNewEntry?>(null)
 
+    /** Maintenance S6: free space per day, in private storage. */
+    val spaceStore by lazy {
+        SpaceStore(spaceBackend ?: AtomicFileBackend(java.io.File(filesDir, "space/space-v1.txt")))
+    }
+
+    /** Tests only: an in-memory file of daily measurements. */
+    internal var spaceBackend: ActivityHistory.Backend? = null
+
     /** Tests only: an in-memory history file. */
     internal var historyBackend: ActivityHistory.Backend? = null
 

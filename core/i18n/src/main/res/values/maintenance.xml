@@ -56,4 +56,43 @@
     <string name="group_downloads_existing">Large files from before</string>
     <string name="why_downloads_existing">Files over 50 MB that were already in Downloads when KeepClear first looked. Large doesn\'t mean unneeded.</string>
     <string name="if_deleted_downloads_existing">Files that exist only here would be gone. Look first.</string>
+
+    <string name="space_title">Free space goal</string>
+    <string name="space_home_none">Choose how much free space you\'d like, and see how it changes.</string>
+    <string name="space_goal_missing">%1$s missing to your goal of %2$s.</string>
+    <string name="space_goal_reached">Enough space for your goal of %1$s.</string>
+    <string name="space_not_measured">The free space couldn\'t be measured now.</string>
+    <string name="space_goal_set">Set a goal</string>
+    <string name="space_goal_change">Change the goal</string>
+    <string name="space_goal_remove">Remove the goal</string>
+    <string name="space_goal_question">How much free space would you like?</string>
+    <string name="space_goal_note">KeepClear only shows how much is missing. It never deletes anything to reach the goal.</string>
+    <string name="space_goal_field">Free space in GB</string>
+    <string name="space_goal_invalid">Enter a whole number from 1 to %1$s.</string>
+    <string name="space_goal_save">Save the goal</string>
+    <string name="space_help_title">What could help</string>
+    <string name="space_help_note">This is the most it could free. Files you move to the trash free space only when the trash is emptied.</string>
+    <string name="space_help_trash">Waiting in the trash</string>
+    <string name="space_help_uncovered">With all of this, %1$s would still be missing. Backing up photos and videos can help: after a checked backup you can choose to free their space.</string>
+    <string name="space_help_after_scan">After a scan, what could help shows here.</string>
+    <string name="space_days_title">The last 30 days</string>
+    <string name="space_days_start">30 days ago</string>
+    <string name="space_days_end">Today</string>
+    <string name="space_days_goal">The dashed line is your goal of %1$s.</string>
+    <string name="space_days_note">Free space once a day, on days KeepClear was open. Other days stay empty. Everything on the phone changes it, not only KeepClear.</string>
+    <string name="space_days_first">The first measurement is from today. A line shows after another day.</string>
+    <string name="space_days_spoken">Free space from %1$s to %2$s. Lowest %3$s, highest %4$s, last %5$s.</string>
+    <string name="space_days_range">Lowest %1$s · highest %2$s</string>
+    <string name="space_trend_few">An estimate needs measurements from %2$s different days in two weeks. So far: %1$s.</string>
+    <string name="space_trend_steady">Free space is steady or growing.</string>
+    <string name="space_trend_mixed">Free space went up and down, so there is no estimate.</string>
+    <string name="space_trend_down">Down by about %1$s a day over the last %2$s days.</string>
+    <plurals name="space_trend_goal">
+        <item quantity="one">At this pace it would drop to your goal in about a day. This is an estimate.</item>
+        <item quantity="other">At this pace it would drop to your goal in about %1$s days. This is an estimate.</item>
+    </plurals>
+    <string name="space_trend_goal_range">At this pace it would drop to your goal in %1$s to %2$s days. This is an estimate.</string>
+    <string name="space_clear">Clear the measurements</string>
+    <string name="space_clear_question">Clear the daily measurements?</string>
+    <string name="space_clear_note">The daily numbers are deleted for good. Your goal and your files stay as they are.</string>
 </resources>

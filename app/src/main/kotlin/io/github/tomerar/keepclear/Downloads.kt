@@ -135,7 +135,13 @@ class MaintenancePrefs(private val prefs: SharedPreferences) {
         get() = prefs.getLong(LAST_CHECKED, 0).takeIf { it > 0 }
         set(value) = prefs.edit(commit = true) { putLong(LAST_CHECKED, value ?: 0) }
 
+    /** S6: the free space the user would like, in bytes; null without a goal (the default). */
+    var goalBytes: Long?
+        get() = prefs.getLong(GOAL, 0).takeIf { it > 0 }
+        set(value) = prefs.edit(commit = true) { putLong(GOAL, value ?: 0) }
+
     private companion object {
+        const val GOAL = "goalBytes"
         const val LAST_CHECKED = "lastCheckedAt"
     }
 }

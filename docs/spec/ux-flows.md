@@ -159,6 +159,15 @@ Decisions C187–C193 in [progress.md](../progress.md). Nothing here is on the d
 - KeepClear never opens an installer and never claims to know whether its app is installed.
 - At 200% text the selection bar takes at most half the screen and scrolls; its count is no longer broken in the middle.
 
+### S6 (2027-01-01): Free space goal and the last 30 days (maintenance; SCAN-7, SCAN-9)
+
+- **Home** has one card, "Free space goal" / „יעד למקום פנוי”, with one line: an invitation, what is missing, or that there is enough.
+- **The screen**, top to bottom: the same line with "Set a goal" / „לבחור יעד”; "What could help" / „מה יכול לעזור” (only while something is missing); "The last 30 days" / „30 הימים האחרונים”; a link to "What KeepClear did".
+- **What could help** lists, in this order, what waits in the trash, "Clean now" and the largest review groups, only as many as are needed. Each row opens the existing screen with nothing selected. If all of it isn't enough, the screen says how much would still be missing and offers the backup, without counting it.
+- **The chart** is one line from zero up, in ink, with gaps for missing days, a dot on the last day and the goal as a dashed line explained in words. It runs from the right in Hebrew. TalkBack reads its dates, lowest, highest and last value, and "See details" lists every day.
+- **The direction** is a sentence below the chart, or the reason why there is none.
+- **Clearing the measurements** asks first and is red, because those numbers are gone for good. The goal, the files and "What KeepClear did" stay.
+
 ## 1. First launch & onboarding (ONB-1…3)
 
 ### 1.1 Intro (3 pages, skippable)

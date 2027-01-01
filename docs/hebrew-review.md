@@ -11,7 +11,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 **new** and **changed** strings are new since the last review; `reviewed` ones are unchanged. After a review,
 `python3 scripts/hebrew-review.py --mark-reviewed` makes the current texts the new baseline.
 
-929 Hebrew strings; 554 new since the last review (439 new, 115 changed).
+964 Hebrew strings; 589 new since the last review (474 new, 115 changed).
 
 ## Contents
 
@@ -32,7 +32,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 - [Notifications](#notifications) (6, 4 new since last review)
 - [Device check (test builds)](#device-check-test-builds) (9, 1 new since last review)
 - [Launcher shortcuts](#launcher-shortcuts) (6, 6 new since last review)
-- [Other](#other) (20, 20 new since last review)
+- [Other](#other) (55, 55 new since last review)
 - [Explanations (why / if deleted)](#explanations-why--if-deleted) (96, 16 new since last review)
 - [Not used in code](#not-used-in-code) (2, 2 new since last review)
 
@@ -104,7 +104,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `file_count` | [one] %s file / [other] %s files | [one] קובץ אחד / [two] %s קבצים / [other] %s קבצים | Clean now, Review (categories, groups, item preview), Downloads, Move to backup and restore, Trash, Help, history and About | reviewed |
 | `home_all_clean` | All clean ✓ | הכול נקי ✓ |  | **new** (new since last review) |
 | `home_big_win_backup` | The most space comes from backing up your photos: %1$s | הכי הרבה מקום יתפנה מגיבוי התמונות: %1$s |  | **new** (new since last review) |
-| `home_big_win_backup_button` | Back up photos | לגבות תמונות | Review (categories, groups, item preview) | **new** (new since last review) |
+| `home_big_win_backup_button` | Back up photos | לגבות תמונות | Review (categories, groups, item preview), Other | **new** (new since last review) |
 | `home_big_win_review` | The most space comes from choosing what to delete: %1$s | הכי הרבה מקום יתפנה ממה שתבחרו למחוק: %1$s |  | **new** (new since last review) |
 | `home_busy` | Working on it… | KeepClear עובד על זה… |  | **new** (new since last review) |
 | `home_card_counting` | Counting… | סופרים… | Move to backup and restore | reviewed |
@@ -115,8 +115,8 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `home_hero_safe` | %1$s can be freed safely | אפשר לפנות בבטחה %1$s |  | **new** (new since last review) |
 | `home_lane_elsewhere` | None on the phone. Some on the memory card or another drive | אין בטלפון. יש בכרטיס הזיכרון או בכונן אחר |  | **new** (new since last review) |
 | `home_lane_empty` | Nothing here right now | אין כאן כלום כרגע |  | **new** (new since last review) |
-| `home_notice_dismiss` | Close | לסגור | Review (categories, groups, item preview), Downloads | **new** (new since last review) |
-| `home_see_details` | See details | לראות פרטים |  | **new** (new since last review) |
+| `home_notice_dismiss` | Close | לסגור | Review (categories, groups, item preview), Downloads, Other | **new** (new since last review) |
+| `home_see_details` | See details | לראות פרטים | Other | **new** (new since last review) |
 | `home_storage_line` | %1$s used · %2$s free | %1$s בשימוש · %2$s פנויים |  | reviewed |
 | `home_total_move_body` | Photos and videos to back up, check, then free. | תמונות וסרטונים לגבות, לבדוק ואז לפנות. |  | reviewed |
 | `home_total_review_body` | Screenshots, big videos, old-phone folders. Nothing is deleted unless you choose it. | צילומי מסך, סרטונים גדולים, תיקיות מהטלפון הקודם. שום דבר לא נמחק בלי שתבחרו. |  | **changed** (new since last review) |
@@ -239,7 +239,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `risk_REGENERATES` | Rebuilt automatically | נבנה מחדש לבד |  | reviewed |
 | `risk_UNKNOWN` | Look first | כדאי להציץ |  | reviewed |
 | `risk_YOUR_CHATS` | Your chats | הצ'אטים שלכם |  | reviewed |
-| `total_value` | %1$s · %2$s | %1$s · %2$s |  | reviewed |
+| `total_value` | %1$s · %2$s | %1$s · %2$s | Other | reviewed |
 
 ## Swipe review
 
@@ -423,7 +423,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `move_age_12` | More than a year old | מלפני יותר משנה |  | reviewed |
 | `move_age_6` | More than 6 months old | מלפני יותר מחצי שנה |  | reviewed |
 | `move_age_all` | Everything | הכול |  | reviewed |
-| `move_cancel` | Cancel | לבטל | Clean now, Review (categories, groups, item preview), Settings, Nextcloud set-up (Settings › Advanced) | reviewed |
+| `move_cancel` | Cancel | לבטל | Clean now, Review (categories, groups, item preview), Settings, Nextcloud set-up (Settings › Advanced), Other | reviewed |
 | `move_channel` | Backup progress | התקדמות הגיבוי | Notifications | **changed** (new since last review) |
 | `move_check_bad` | [one] %1$s file is damaged or missing on the drive. It stays on the phone and will be copied again. / [other] %1$s files are damaged or missing on the drive. They stay on the phone and will be copied again. | [one] קובץ אחד פגום או חסר בכונן. הוא יישאר בטלפון ויועתק שוב. / [two] שני קבצים פגומים או חסרים בכונן. הם יישארו בטלפון ויועתקו שוב. / [other] %1$s קבצים פגומים או חסרים בכונן. הם יישארו בטלפון ויועתקו שוב. |  | reviewed |
 | `move_check_button` | Check backup | לבדוק את הגיבוי |  | reviewed |
@@ -848,7 +848,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `history_kind_trash_emptied` | Deleted for good from the trash | נמחקו לצמיתות מהסל |  | **new** (new since last review) |
 | `history_kind_trash_expired` | Trash: files older than 30 days deleted for good | סל המחזור: קבצים בני יותר מ-30 יום נמחקו לצמיתות |  | **new** (new since last review) |
 | `history_note` | Only space that really came back counts. Files moved to the trash count once the trash is emptied. | נספר רק מקום שבאמת התפנה. קבצים שעברו לסל נספרים כשהסל מתרוקן. |  | **new** (new since last review) |
-| `history_title` | What KeepClear did | מה KeepClear עשה | Settings | **new** (new since last review) |
+| `history_title` | What KeepClear did | מה KeepClear עשה | Settings, Other | **new** (new since last review) |
 | `history_total` | You have freed up %1$s so far | פיניתם עד היום %1$s |  | **new** (new since last review) |
 | `history_total_label` | freed up so far | פיניתם עד היום |  | **new** (new since last review) |
 | `history_total_none` | No space freed up yet | עוד לא פיניתם מקום |  | **new** (new since last review) |
@@ -955,6 +955,41 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `manage_space_trash` | In the trash: %1$s | בסל המחזור: %1$s |  | **new** (new since last review) |
 | `manage_space_trash_empty` | The trash is empty. | סל המחזור ריק. |  | **new** (new since last review) |
 | `manage_space_trash_note` | Files in the trash are deleted for good after 30 days, or right away when you empty it. | קבצים בסל נמחקים לצמיתות אחרי 30 יום, או מיד כשמרוקנים אותו. |  | **new** (new since last review) |
+| `space_clear` | Clear the measurements | למחוק את המדידות |  | **new** (new since last review) |
+| `space_clear_note` | The daily numbers are deleted for good. Your goal and your files stay as they are. | המספרים היומיים יימחקו לצמיתות. היעד והקבצים שלכם נשארים כמו שהם. |  | **new** (new since last review) |
+| `space_clear_question` | Clear the daily measurements? | למחוק את המדידות היומיות? |  | **new** (new since last review) |
+| `space_days_end` | Today | היום |  | **new** (new since last review) |
+| `space_days_first` | The first measurement is from today. A line shows after another day. | המדידה הראשונה היא מהיום. הקו יופיע אחרי יום נוסף. |  | **new** (new since last review) |
+| `space_days_goal` | The dashed line is your goal of %1$s. | הקו המקווקו הוא היעד שבחרתם: %1$s. |  | **new** (new since last review) |
+| `space_days_note` | Free space once a day, on days KeepClear was open. Other days stay empty. Everything on the phone changes it, not only KeepClear. | המקום הפנוי פעם ביום, בימים שבהם KeepClear היה פתוח. ימים אחרים נשארים ריקים. הכול בטלפון משפיע עליו, לא רק KeepClear. |  | **new** (new since last review) |
+| `space_days_range` | Lowest %1$s · highest %2$s | הכי מעט %1$s · הכי הרבה %2$s |  | **new** (new since last review) |
+| `space_days_spoken` | Free space from %1$s to %2$s. Lowest %3$s, highest %4$s, last %5$s. | המקום הפנוי מ-%1$s עד %2$s. הכי מעט %3$s, הכי הרבה %4$s, ובסוף %5$s. |  | **new** (new since last review) |
+| `space_days_start` | 30 days ago | לפני 30 יום |  | **new** (new since last review) |
+| `space_days_title` | The last 30 days | 30 הימים האחרונים |  | **new** (new since last review) |
+| `space_goal_change` | Change the goal | לשנות את היעד |  | **new** (new since last review) |
+| `space_goal_field` | Free space in GB | מקום פנוי ב-GB |  | **new** (new since last review) |
+| `space_goal_invalid` | Enter a whole number from 1 to %1$s. | צריך מספר שלם בין 1 ל-%1$s. |  | **new** (new since last review) |
+| `space_goal_missing` | %1$s missing to your goal of %2$s. | חסרים %1$s ליעד של %2$s. |  | **new** (new since last review) |
+| `space_goal_note` | KeepClear only shows how much is missing. It never deletes anything to reach the goal. | ‏KeepClear רק מראה כמה חסר. הוא אף פעם לא מוחק משהו כדי להגיע ליעד. |  | **new** (new since last review) |
+| `space_goal_question` | How much free space would you like? | כמה מקום פנוי תרצו שיהיה? |  | **new** (new since last review) |
+| `space_goal_reached` | Enough space for your goal of %1$s. | יש מספיק מקום לפי היעד שבחרתם: %1$s. |  | **new** (new since last review) |
+| `space_goal_remove` | Remove the goal | להסיר את היעד |  | **new** (new since last review) |
+| `space_goal_save` | Save the goal | לשמור את היעד |  | **new** (new since last review) |
+| `space_goal_set` | Set a goal | לבחור יעד |  | **new** (new since last review) |
+| `space_help_after_scan` | After a scan, what could help shows here. | אחרי סריקה יופיע כאן מה יכול לעזור. |  | **new** (new since last review) |
+| `space_help_note` | This is the most it could free. Files you move to the trash free space only when the trash is emptied. | זה המקסימום שיכול להתפנות. קבצים שעוברים לסל מפנים מקום רק כשמרוקנים את הסל. |  | **new** (new since last review) |
+| `space_help_title` | What could help | מה יכול לעזור |  | **new** (new since last review) |
+| `space_help_trash` | Waiting in the trash | מחכה בסל המחזור |  | **new** (new since last review) |
+| `space_help_uncovered` | With all of this, %1$s would still be missing. Backing up photos and videos can help: after a checked backup you can choose to free their space. | גם עם כל זה יחסרו %1$s. גיבוי של תמונות וסרטונים יכול לעזור: אחרי גיבוי שנבדק אפשר לבחור לפנות את המקום שלהם. |  | **new** (new since last review) |
+| `space_home_none` | Choose how much free space you'd like, and see how it changes. | אפשר לבחור כמה מקום פנוי תרצו שיהיה, ולראות איך הוא משתנה. |  | **new** (new since last review) |
+| `space_not_measured` | The free space couldn't be measured now. | לא היה אפשר למדוד עכשיו את המקום הפנוי. |  | **new** (new since last review) |
+| `space_title` | Free space goal | יעד למקום פנוי |  | **new** (new since last review) |
+| `space_trend_down` | Down by about %1$s a day over the last %2$s days. | ירד בערך ב-%1$s ליום ב-%2$s הימים האחרונים. |  | **new** (new since last review) |
+| `space_trend_few` | An estimate needs measurements from %2$s different days in two weeks. So far: %1$s. | כדי להעריך כיוון צריך מדידות מ-%2$s ימים שונים בתוך שבועיים. עד עכשיו: %1$s. |  | **new** (new since last review) |
+| `space_trend_goal` | [one] At this pace it would drop to your goal in about a day. This is an estimate. / [other] At this pace it would drop to your goal in about %1$s days. This is an estimate. | [one] בקצב הזה הוא ירד אל היעד בעוד יום בערך. זו הערכה. / [two] בקצב הזה הוא ירד אל היעד בעוד יומיים בערך. זו הערכה. / [other] בקצב הזה הוא ירד אל היעד בעוד %1$s ימים בערך. זו הערכה. |  | **new** (new since last review) |
+| `space_trend_goal_range` | At this pace it would drop to your goal in %1$s to %2$s days. This is an estimate. | בקצב הזה הוא ירד אל היעד בעוד %1$s עד %2$s ימים. זו הערכה. |  | **new** (new since last review) |
+| `space_trend_mixed` | Free space went up and down, so there is no estimate. | המקום הפנוי עלה וירד, ולכן אין הערכה. |  | **new** (new since last review) |
+| `space_trend_steady` | Free space is steady or growing. | המקום הפנוי יציב או גדל. |  | **new** (new since last review) |
 | `test_build_use_test_account` | This is a test build, and anyone can make an update for it. Use a test account here, not your real one. | זו גרסת ניסיון, וכל אחד יכול ליצור לה עדכון. כדאי להשתמש כאן בחשבון ניסיון, לא בחשבון האמיתי שלכם. |  | **new** (new since last review) |
 
 ## Explanations (why / if deleted)

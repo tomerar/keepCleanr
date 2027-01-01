@@ -10,8 +10,8 @@ The record of the S0–S8 program ([backlog](04-delivery.md), [verification plan
 | S2 | Incremental engine (pure Kotlin) | TESTED | [#81](https://github.com/tomerar/keepCleanr/pull/81), on top of #80 |
 | S3 | Inventory persistence (schema 9) | TESTED | [#82](https://github.com/tomerar/keepCleanr/pull/82), on top of #81 |
 | S4 | Foreground integration, both flavors | TESTED | [#83](https://github.com/tomerar/keepCleanr/pull/83), on top of #82 |
-| S5 | Downloads review | TESTED | on top of #83 |
-| S6 | Goal, history and trend | NOT_STARTED | – |
+| S5 | Downloads review | TESTED | [#84](https://github.com/tomerar/keepCleanr/pull/84), on top of #83 |
+| S6 | Goal, history and trend | TESTED | on top of #84 |
 | S7 | Optional background maintenance | NOT_STARTED | – |
 | S8 | S8a–S8e | NOT_STARTED | – |
 
@@ -120,7 +120,23 @@ Defects reproduced by a test and fixed here:
 - **U5** applies to every review group, not only to downloads: a selected file that changed or went away before the next scan isn't selected any more.
 - **Found while checking the screens**: at 200% text on a 320 dp phone the selection bar broke "954MB" in the middle and covered the files. It did the first before S5. The bar now wraps and takes at most half the window.
 - **Limit**: a download that was trashed, scanned as gone and restored can be listed as new again (E-DL-6).
+- **Fixed after the first commit**: lint found a date function that Android has only from version 14, so "Remind me later" would have crashed on Android 11–13. The automated review found that a cancelled scan kept saying "nothing new"; now the card says that the last look didn't finish.
 - **Rollback**: revert this PR. Decisions stay in their table, unused.
+
+## S6: free-space goal, history and trend
+
+- **Requirements**: SCAN-7 (made precise), SCAN-9 (new); T14; E-SP-1…7.
+- **Code**: `engine/classify` `SpaceHistory`, `SpaceTrend`, `SpaceGoal` (pure); `DayLine` in the design system; `Space.kt` and `SpaceScreen.kt` in the app; `HomeViewModel.setGoal/clearSpaceHistory`. `CleanPlanner.copies` is the piece that already knew which files are copies of each other, now with a name.
+- **Decisions**
+  - The measurements are one small text file in private storage, like "What KeepClear did", and not a database table: 30 lines of five numbers don't justify a migration. Schema stays 9.
+  - A measurement is taken when Home reads the free space anyway. Nothing runs for it.
+  - The plan asked for a trend in "shadow mode" before predictions are shown. Each phone does that for itself: the days before the last three must have foretold today's free space within 2% of the phone, otherwise no number of days is shown.
+  - Three more reasons to stay silent than planned: the days lie further from the line than it falls, a quarter of them point up, or the goal is more than 30 days away. An uneven fall gives a range.
+  - The trash comes first in "What could help", because the user already decided about those files.
+- **Kept apart**: measured free space, what could be freed, copies (never counted) and the trash (its own row). What KeepClear really freed stays in its own screen.
+- **Do the tests catch anything?** Ten deliberate defects in the engine, one at a time (series joined, last copy counted, unconfirmed estimate shown, …): all caught.
+- **Limits**: free space is only measured on days KeepClear is open. The thresholds are reasoned, not tuned on real phones.
+- **Rollback**: revert this PR. The file and the goal stay unused in private storage.
 
 ## Automated review of #80–#82 (2027-01-01)
 

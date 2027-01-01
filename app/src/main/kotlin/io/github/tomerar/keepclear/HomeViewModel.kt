@@ -20,6 +20,7 @@ import io.github.tomerar.keepclear.engine.classify.ClassificationSummary
 import io.github.tomerar.keepclear.engine.classify.ClassifiedItem
 import io.github.tomerar.keepclear.engine.classify.Classifier
 import io.github.tomerar.keepclear.engine.classify.DownloadsReview
+import io.github.tomerar.keepclear.engine.classify.SpaceGoal
 import io.github.tomerar.keepclear.engine.classify.Total
 import io.github.tomerar.keepclear.engine.enrich.CleanPlanner
 import io.github.tomerar.keepclear.engine.enrich.Enrichment
@@ -119,6 +120,10 @@ data class HomeUiState(
     val downloadsNotice: DownloadsNotice? = null,
     /** U1: when the phone was last read to the end, also in an earlier run of the app; null when never. */
     val lastCheckedAt: Long? = null,
+    /** Maintenance S6: free space over time and the optional goal; null until it was read. */
+    val space: SpaceUi? = null,
+    /** Paths of the last scan that hold the same content; one of each group always stays (SAFETY-8). */
+    val copyGroups: List<Set<String>> = emptyList(),
 )
 
 /** E4: the key of a group's selection. */
@@ -206,6 +211,9 @@ sealed interface Screen {
     data object Backup : Screen
 
     data class CategoryList(val category: Category) : Screen
+
+    /** Maintenance S6: free space over time, and the goal. */
+    data object Space : Screen
 
     /** Maintenance S5: what is new in Downloads, in lists that open as [Group]. */
     data object Downloads : Screen
@@ -350,12 +358,15 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         val granted: List<String>,
         val cloned: ClonedStorage,
         val lastChecked: Long?,
+        val space: SpaceUi,
     )
 
     private suspend fun probe(): Probe = withContext(Dispatchers.IO) {
         val stat = StatFs(app.filesDir.absolutePath)
         app.refreshGrantedFolders()
         val allFiles = if (BuildConfig.FLAVOR == "foss") MediaAccess.hasAllFiles() else null
+        val now = System.currentTimeMillis()
+        val zone = java.time.ZoneId.systemDefault()
         Probe(
             total = stat.totalBytes,
             free = stat.availableBytes,
@@ -369,6 +380,12 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 canList = { java.io.File(it).list() != null },
             ),
             lastChecked = app.maintenancePrefs.lastCheckedAt,
+            space = SpaceUi.of(
+                app.spaceStore.record(stat.availableBytes, stat.totalBytes, now, zone),
+                app.maintenancePrefs.goalBytes,
+                now,
+                zone,
+            ),
         )
     }
 
@@ -391,6 +408,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 spaceMode = SpaceMode.of(p.free),
                 cloned = p.cloned,
                 lastCheckedAt = p.lastChecked,
+                space = p.space,
             )
         }
         // U7: names and selections found with wider access are never shown after it is taken back.
@@ -547,6 +565,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         _state.update {
             it.copy(
                 summary = summary,
+                copyGroups = CleanPlanner.copies(ev).values.toList(),
                 trash = it.trash.copy(android = androidTrash),
                 downloads = downloads,
                 selections = SelectionVersions.stillSame(it.selections, it.summary, summary),
@@ -593,6 +612,31 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     } catch (e: Exception) {
         android.util.Log.w("KeepClear-Downloads", "not saved or read: ${e.javaClass.simpleName}")
         null
+    }
+
+    /** S6: the user's goal in bytes, or none. Only what Home says changes; nothing is selected or cleaned for it. */
+    fun setGoal(bytes: Long?) {
+        if (bytes != null && !SpaceGoal.isValid(bytes, _state.value.totalBytes)) return
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { runCatching { app.maintenancePrefs.goalBytes = bytes } }
+            showSpace()
+        }
+    }
+
+    /** S6: forgets the daily measurements (not the goal, and not what KeepClear did), and starts again from today. */
+    fun clearSpaceHistory() {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { app.spaceStore.clear() }
+            refreshNow()
+        }
+    }
+
+    private suspend fun showSpace() {
+        val space = withContext(Dispatchers.IO) {
+            val now = System.currentTimeMillis()
+            SpaceUi.of(app.spaceStore.load(), app.maintenancePrefs.goalBytes, now, java.time.ZoneId.systemDefault())
+        }
+        _state.update { it.copy(space = space) }
     }
 
     /** S5: "Keep this version" of the downloads at [paths]. A note of KeepClear's own; no file is touched. */

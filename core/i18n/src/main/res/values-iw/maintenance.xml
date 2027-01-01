@@ -59,4 +59,44 @@
     <string name="group_downloads_existing">קבצים גדולים מקודם</string>
     <string name="why_downloads_existing">קבצים של יותר מ-50MB שכבר היו בהורדות כש-KeepClear הסתכל בפעם הראשונה. גדול זה לא בהכרח מיותר.</string>
     <string name="if_deleted_downloads_existing">קבצים שנמצאים רק כאן יימחקו. כדאי להציץ קודם.</string>
+
+    <string name="space_title">יעד למקום פנוי</string>
+    <string name="space_home_none">אפשר לבחור כמה מקום פנוי תרצו שיהיה, ולראות איך הוא משתנה.</string>
+    <string name="space_goal_missing">חסרים %1$s ליעד של %2$s.</string>
+    <string name="space_goal_reached">יש מספיק מקום לפי היעד שבחרתם: %1$s.</string>
+    <string name="space_not_measured">לא היה אפשר למדוד עכשיו את המקום הפנוי.</string>
+    <string name="space_goal_set">לבחור יעד</string>
+    <string name="space_goal_change">לשנות את היעד</string>
+    <string name="space_goal_remove">להסיר את היעד</string>
+    <string name="space_goal_question">כמה מקום פנוי תרצו שיהיה?</string>
+    <string name="space_goal_note">‏KeepClear רק מראה כמה חסר. הוא אף פעם לא מוחק משהו כדי להגיע ליעד.</string>
+    <string name="space_goal_field">מקום פנוי ב-GB</string>
+    <string name="space_goal_invalid">צריך מספר שלם בין 1 ל-%1$s.</string>
+    <string name="space_goal_save">לשמור את היעד</string>
+    <string name="space_help_title">מה יכול לעזור</string>
+    <string name="space_help_note">זה המקסימום שיכול להתפנות. קבצים שעוברים לסל מפנים מקום רק כשמרוקנים את הסל.</string>
+    <string name="space_help_trash">מחכה בסל המחזור</string>
+    <string name="space_help_uncovered">גם עם כל זה יחסרו %1$s. גיבוי של תמונות וסרטונים יכול לעזור: אחרי גיבוי שנבדק אפשר לבחור לפנות את המקום שלהם.</string>
+    <string name="space_help_after_scan">אחרי סריקה יופיע כאן מה יכול לעזור.</string>
+    <string name="space_days_title">30 הימים האחרונים</string>
+    <string name="space_days_start">לפני 30 יום</string>
+    <string name="space_days_end">היום</string>
+    <string name="space_days_goal">הקו המקווקו הוא היעד שבחרתם: %1$s.</string>
+    <string name="space_days_note">המקום הפנוי פעם ביום, בימים שבהם KeepClear היה פתוח. ימים אחרים נשארים ריקים. הכול בטלפון משפיע עליו, לא רק KeepClear.</string>
+    <string name="space_days_first">המדידה הראשונה היא מהיום. הקו יופיע אחרי יום נוסף.</string>
+    <string name="space_days_spoken">המקום הפנוי מ-%1$s עד %2$s. הכי מעט %3$s, הכי הרבה %4$s, ובסוף %5$s.</string>
+    <string name="space_days_range">הכי מעט %1$s · הכי הרבה %2$s</string>
+    <string name="space_trend_few">כדי להעריך כיוון צריך מדידות מ-%2$s ימים שונים בתוך שבועיים. עד עכשיו: %1$s.</string>
+    <string name="space_trend_steady">המקום הפנוי יציב או גדל.</string>
+    <string name="space_trend_mixed">המקום הפנוי עלה וירד, ולכן אין הערכה.</string>
+    <string name="space_trend_down">ירד בערך ב-%1$s ליום ב-%2$s הימים האחרונים.</string>
+    <plurals name="space_trend_goal">
+        <item quantity="one">בקצב הזה הוא ירד אל היעד בעוד יום בערך. זו הערכה.</item>
+        <item quantity="two">בקצב הזה הוא ירד אל היעד בעוד יומיים בערך. זו הערכה.</item>
+        <item quantity="other">בקצב הזה הוא ירד אל היעד בעוד %1$s ימים בערך. זו הערכה.</item>
+    </plurals>
+    <string name="space_trend_goal_range">בקצב הזה הוא ירד אל היעד בעוד %1$s עד %2$s ימים. זו הערכה.</string>
+    <string name="space_clear">למחוק את המדידות</string>
+    <string name="space_clear_question">למחוק את המדידות היומיות?</string>
+    <string name="space_clear_note">המספרים היומיים יימחקו לצמיתות. היעד והקבצים שלכם נשארים כמו שהם.</string>
 </resources>
