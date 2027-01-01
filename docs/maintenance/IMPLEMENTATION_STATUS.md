@@ -8,8 +8,8 @@ The record of the S0–S8 program ([backlog](04-delivery.md), [verification plan
 | S0 | Baseline audit | TESTED | [#80](https://github.com/tomerar/keepCleanr/pull/80) |
 | S1 | Correctness tests and defects found by them | TESTED | [#80](https://github.com/tomerar/keepCleanr/pull/80) |
 | S2 | Incremental engine (pure Kotlin) | TESTED | [#81](https://github.com/tomerar/keepCleanr/pull/81), on top of #80 |
-| S3 | Inventory persistence (schema 9) | TESTED | this PR, on top of #81 |
-| S4 | Foreground integration, both flavors | NOT_STARTED | – |
+| S3 | Inventory persistence (schema 9) | TESTED | [#82](https://github.com/tomerar/keepCleanr/pull/82), on top of #81 |
+| S4 | Foreground integration, both flavors | TESTED | this PR, on top of #82 |
 | S5 | Downloads review | NOT_STARTED | – |
 | S6 | Goal, history and trend | NOT_STARTED | – |
 | S7 | Optional background maintenance | NOT_STARTED | – |
@@ -80,3 +80,28 @@ Defects reproduced by a test and fixed here:
 - **Changed in the S2 engine while building this**: walked rows store a three-state favourite flag. The first version would have answered "not a favourite" for a new file whenever MediaStore fell back to the older reader. The device number of a file's identity is no longer stored, because a restart would have rewritten every row.
 - **Do the tests catch anything?** Four deliberate defects in the store: two were caught, two got through (a cleared run that publishes; flags of an absent card). Both now have a test that catches them (checked by putting the defects back).
 - **Rollback**: revert before a release. An installed build that already opened schema 9 can't be downgraded to schema 8 (Android refuses a lower version and Room has no downgrade); that is the same as for every earlier schema, and no user data is in the new tables until S5.
+
+## S4: Home uses it
+
+- **Requirements**: SCAN-3, SCAN-5, LOW-1/3/4, P2, U7; T01–T05, T09, T12, T13 through Home's real ViewModel, in both flavors.
+- **Code**: `MediaStoreCatalog` and `MediaQueries` (`core/storage-media`), `app/Inventory.kt` (access scope, refresher, "Selected photos" check, log line), `HomeViewModel.scan`, `KeepClearApplication.favourites`, device check section "Repeated scan".
+- **What changed for the user**: nothing to look at. Repeated scans write only what changed. After access is taken back *while* a scan runs, nothing of that scan is shown. With "Selected photos", taking a photo out of the selection removes it from the screen on return.
+- **Safe fallbacks**: no answer from the page-by-page reader → the older one-query reader; no volume at all counts as no answer; a full disk → the scan goes on in memory and says "incomplete"; under 500 MB free → nothing is saved (LOW-1).
+- **The old index** (`scan_item`, `scan_run`) is no longer written. It answers MOVE's favourites until the first refresh after the update is saved, then it is emptied. It held nothing a user chose or did.
+- **The oracle**: after each of 12 random rounds of changes Home must show exactly what an independent full scan shows through the same rules. On the phone, "Device check" does the same comparison read-only and reports the two times and the number of differences.
+- **Measured on the development computer, not on a phone** (100,000 real empty files, half of them in one folder; real database file; median of three runs; `MaintenanceMeasureTest`, run by hand with `KEEPCLEAR_MEASURE=100000`):
+
+  | | Before S4 | S4 |
+  |---|---|---|
+  | First scan, saved | 1.7 s | 2.6 s (rows are staged, then published) |
+  | Unchanged scan, saved | 8.5 s | 1.7 s |
+  | 100 files changed | – | 1.7 s |
+  | MediaStore rows read, unchanged | 100,000 | 0 (and 100,000 ids) |
+  | Rows written, unchanged | 100,000 | 0 |
+  | Most memory in use while reading | 34 MB | 61 MB |
+  | Database file | not measured | 34 MB |
+
+  Reading alone, with nothing saved, takes 0.65 s there. SCAN-4 (60 s) and SCAN-5 (10 s) are phone targets and stay **unproven until Device check runs on the owner's phone**.
+- **Not incremental**: the folder walk (`foss`), and the second pass that looks into archives in every scan, as before.
+- **Limits**: with "Selected photos", and for photo access without All files access, MediaStore doesn't show everything; files it hides have no favourite flag. Their stored flag is "unknown" for MOVE. The classification of a granted WhatsApp folder in that mode is unchanged by this program.
+- **Rollback**: revert this PR; Home then scans as before and the old index fills again at the next scan.
