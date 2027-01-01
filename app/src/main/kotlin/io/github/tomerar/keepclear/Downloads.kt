@@ -12,7 +12,6 @@ import io.github.tomerar.keepclear.engine.scan.inventory.ContentVersion
 import io.github.tomerar.keepclear.engine.scan.inventory.RefreshReport
 import io.github.tomerar.keepclear.engine.scan.inventory.ReviewDecision
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 
 /** Maintenance S5: "What changed since my last review?" for the download folders. */
@@ -52,10 +51,8 @@ internal enum class LaterChoice(val days: Long) {
     ;
 
     fun dueAt(now: Long, zone: ZoneId): Long =
-        LocalDate.ofInstant(
-            Instant.ofEpochMilli(now),
-            zone,
-        ).plusDays(days).atStartOfDay(zone).toInstant().toEpochMilli()
+        Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+            .plusDays(days).atStartOfDay(zone).toInstant().toEpochMilli()
 }
 
 internal object Downloads {

@@ -85,6 +85,26 @@ class MaintenanceS5Test {
     }
 
     @Test
+    fun `U1 after a cancelled scan nothing is called up to date until a scan finishes`() {
+        val vm = known()
+        p.scan(vm)
+        assertTrue(vm.ui.upToDate)
+        p.add("$download/app.apk", size = 5_000, mtime = recent)
+        vm.scan()
+        vm.cancelScan()
+        TestApp.settle(150)
+        assertEquals(ScanState.Idle, vm.state.value.scan)
+        assertEquals(false, vm.ui.upToDate)
+        // Working the lists out again doesn't bring the old answer back.
+        vm.keepDownloads(setOf("$download/film.mkv"))
+        await("the decision is saved") { vm.state.value.downloadsNotice != null }
+        assertEquals(false, vm.ui.upToDate)
+        p.scan(vm)
+        assertTrue(vm.ui.upToDate)
+        assertEquals(listOf("$download/app.apk"), vm.pending)
+    }
+
+    @Test
     fun `U3 a file that arrived waits, whatever else the scan found`() {
         val vm = withNewApk()
         assertEquals(false, vm.ui.firstLook)

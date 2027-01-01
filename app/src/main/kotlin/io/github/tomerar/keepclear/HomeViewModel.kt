@@ -1213,7 +1213,9 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     fun cancelScan() {
         scanCancelled = true
         scanJob?.cancel()
-        _state.update { it.copy(scan = ScanState.Idle) }
+        // U1: the last look at the phone didn't finish, so nothing can say "nothing new" until one does.
+        lastRefresh = lastRefresh?.copy(second = false)
+        _state.update { it.copy(scan = ScanState.Idle, downloads = it.downloads?.copy(upToDate = false)) }
     }
 }
 
