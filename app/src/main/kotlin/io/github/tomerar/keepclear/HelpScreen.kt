@@ -77,6 +77,8 @@ object HelpTopics {
             listOf(HelpLink.TRASH),
         ),
         HelpTopic("private_space", R.string.help_private_space_title, R.string.help_private_space_body),
+        // Maintenance S8e: Downloads, the goal, the user's groups and the daily look.
+        HelpTopic("upkeep", R.string.help_upkeep_title, R.string.help_upkeep_body),
         // G4a: the read-only comparison ("Find similar photos").
         HelpTopic(SIMILAR, R.string.help_similar_title, R.string.help_similar_body),
     )

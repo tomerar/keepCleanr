@@ -11,6 +11,7 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.tomerar.keepclear.core.designsystem.KeepClearTheme
 import io.github.tomerar.keepclear.core.i18n.R
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -54,6 +55,8 @@ class H3HelpTest {
                 // PR H4: its two topics come after the brief's eight.
                 "המקום של KeepClear והסרת ההתקנה",
                 "מרחב פרטי",
+                // Maintenance S8e.
+                "איך שומרים על מקום פנוי",
                 // G4a: after PR H4's two.
                 "תמונות דומות",
             ),
@@ -65,7 +68,8 @@ class H3HelpTest {
     fun `every topic has a body of paragraphs in English and Hebrew, and the ids are unique`() {
         for (foss in listOf(true, false)) {
             val topics = HelpTopics.all(foss)
-            assertEquals(11, topics.size) // the brief's eight, PR H4's two and G4a's similar photos
+            // The brief's eight, PR H4's two, the maintenance one and G4a's similar photos.
+            assertEquals(12, topics.size)
             assertEquals(topics.size, topics.map { it.id }.toSet().size)
             for (lang in listOf("en", "iw")) {
                 val c = inLanguage(lang)
@@ -109,6 +113,22 @@ class H3HelpTest {
         assertTrue(he.getString(R.string.intro_restore) in he.getString(R.string.help_new_phone_body))
         assertTrue(he.getString(R.string.restore_start) in he.getString(R.string.help_get_back_body))
         assertTrue(he.getString(R.string.move_continue) in he.getString(R.string.help_stopped_body))
+        // Maintenance S8e: the real labels, and the daily look is off until it is turned on and needs charging.
+        for (res in listOf(en, he)) {
+            val body = res.getString(R.string.help_upkeep_body)
+            for (label in listOf(
+                R.string.downloads_title,
+                R.string.downloads_keep,
+                R.string.downloads_later_button,
+                R.string.space_title,
+                R.string.groups_title,
+                R.string.look_setting,
+            )) {
+                assertTrue(res.getString(label), res.getString(label) in body)
+            }
+        }
+        assertTrue(MaintenanceWork.look().workSpec.constraints.requiresCharging())
+        assertFalse(MaintenanceSwitches(context.getSharedPreferences("help", 0)).lookInBackground)
         // G4a: the similar-photos topic quotes the real entry, lane and marker labels.
         for (res in listOf(en, he)) {
             val body = res.getString(R.string.help_similar_body)
