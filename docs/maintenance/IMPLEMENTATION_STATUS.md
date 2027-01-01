@@ -7,8 +7,8 @@ The record of the S0–S8 program ([backlog](04-delivery.md), [verification plan
 |---|---|---|---|
 | S0 | Baseline audit | TESTED | [#80](https://github.com/tomerar/keepCleanr/pull/80) |
 | S1 | Correctness tests and defects found by them | TESTED | [#80](https://github.com/tomerar/keepCleanr/pull/80) |
-| S2 | Incremental engine (pure Kotlin) | TESTED | this PR, on top of #80 |
-| S3 | Inventory persistence (schema 9) | NOT_STARTED | – |
+| S2 | Incremental engine (pure Kotlin) | TESTED | [#81](https://github.com/tomerar/keepCleanr/pull/81), on top of #80 |
+| S3 | Inventory persistence (schema 9) | TESTED | this PR, on top of #81 |
 | S4 | Foreground integration, both flavors | NOT_STARTED | – |
 | S5 | Downloads review | NOT_STARTED | – |
 | S6 | Goal, history and trend | NOT_STARTED | – |
@@ -69,3 +69,14 @@ Defects reproduced by a test and fixed here:
 - **Cost, counted not timed**: 10,000 rows with seven changes read 7 rows and 10,004 ids, against 10,004 rows at the baseline. An unchanged refresh reads and writes no row and opens no file.
 - **Limits**: see "Consequences" in the ADR.
 - **Rollback**: revert; nothing stored, nothing wired.
+
+## S3: persistence
+
+- **Requirements**: SCAN-3 ("no partial DB state visible"), SCAN-5, MIG-1/2, P2; T07–T09 on a real database file.
+- **Code**: `core/database/Inventory.kt` (`RoomInventoryStore`, `ReviewDecisions`), schema 9 as an auto-migration that only adds tables. No existing table, column or row changes; the migration test compares every authoritative row (trash, backup proofs, hashes, scan index) before and after.
+- **Nothing in the app uses it yet.**
+- **How failure was tested**: an SQL trigger makes each statement of a publication fail in turn (eight places); the database file and its log are copied while rows are staged and again just before the commit, and the copies are opened as a new process would find them. Each time the last publication is intact and the next run works.
+- **Model test**: 300 random runs on Room and on the in-memory contract give the same inventory after every step.
+- **Changed in the S2 engine while building this**: walked rows store a three-state favourite flag. The first version would have answered "not a favourite" for a new file whenever MediaStore fell back to the older reader. The device number of a file's identity is no longer stored, because a restart would have rewritten every row.
+- **Do the tests catch anything?** Four deliberate defects in the store: two were caught, two got through (a cleared run that publishes; flags of an absent card). Both now have a test that catches them (checked by putting the defects back).
+- **Rollback**: revert before a release. An installed build that already opened schema 9 can't be downgraded to schema 8 (Android refuses a lower version and Room has no downgrade); that is the same as for every earlier schema, and no user data is in the new tables until S5.

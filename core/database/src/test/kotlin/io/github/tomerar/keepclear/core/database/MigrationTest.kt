@@ -20,7 +20,16 @@ import java.io.File
 @Config(sdk = [36])
 class MigrationTest {
     private companion object {
-        const val LATEST = 8
+        const val LATEST = 9
+        val NEW_IN_9 = listOf(
+            "inventory_source",
+            "inventory_row",
+            "inventory_stage",
+            "inventory_run",
+            "inventory_meta",
+            "review_item",
+            "review_decision",
+        )
     }
 
     @get:Rule
@@ -212,6 +221,25 @@ class MigrationTest {
         helper.runMigrationsAndValidate("m78", LATEST, true, *KeepClearDatabase.MIGRATIONS).use { db ->
             AuthoritativeRows.dump(db) shouldBe before
             listOf("gallery_feature", "gallery_state").forEach { table ->
+                db.query("SELECT COUNT(*) FROM $table").use { c ->
+                    c.moveToFirst()
+                    c.getInt(0) shouldBe 0
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `8 to 9 adds only empty inventory and review tables and keeps every other row intact (ADR 0016)`() {
+        File("schemas/${KeepClearDatabase::class.java.name}/9.json").exists() shouldBe true
+        val before = helper.createDatabase("m89", 8).use { db ->
+            AuthoritativeRows.insert(db)
+            AuthoritativeRows.dump(db)
+        }
+        before.values.forEach { it.size shouldBe 1 }
+        helper.runMigrationsAndValidate("m89", LATEST, true, *KeepClearDatabase.MIGRATIONS).use { db ->
+            AuthoritativeRows.dump(db) shouldBe before
+            NEW_IN_9.forEach { table ->
                 db.query("SELECT COUNT(*) FROM $table").use { c ->
                     c.moveToFirst()
                     c.getInt(0) shouldBe 0

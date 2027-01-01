@@ -5,6 +5,7 @@ import io.github.tomerar.keepclear.core.storage.FakeStorageGateway
 import io.github.tomerar.keepclear.core.storage.FakeStorageGateway.Op
 import io.github.tomerar.keepclear.core.storage.KPath
 import io.github.tomerar.keepclear.core.storage.StorageException
+import io.github.tomerar.keepclear.core.storage.StorageGateway
 import io.github.tomerar.keepclear.engine.scan.CountingGateway
 import io.github.tomerar.keepclear.engine.scan.FakeMediaStore
 import io.github.tomerar.keepclear.engine.scan.MediaUnavailableException
@@ -16,6 +17,7 @@ import io.github.tomerar.keepclear.engine.scan.inventory.RefreshReport.Outcome
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
@@ -358,7 +360,7 @@ class InventoryRefresherTest {
         events.done().complete shouldBe false
         val (rows, states, ledger) = p.store.published()
         rows.getValue(SourceId.media(primary)).size shouldBe 2
-        states.single { it.source == SourceId.media(primary) }.available shouldBe true
+        states.single { it.source == SourceId.media(primary) }.available shouldBe false
         rows.getValue(SourceId.walk(root)).keys shouldBe setOf("$download/a.zip")
         ledger.keys shouldBe setOf("$download/a.zip")
     }
@@ -548,5 +550,55 @@ class InventoryRefresherTest {
         p.store.published().first[SourceId.walk(card)] shouldBe null
         p.store.published().second.map { it.source.name }.toSet() shouldBe setOf(root, primary)
         p.store.published().third.keys.shouldBeEmpty()
+    }
+
+    @Test
+    fun `P2 a walked file's favourite flag is stored as known only when MediaStore could say`(): Unit = runBlocking {
+        val p = Phone()
+        val a = p.add("$download/a.jpg")
+        p.refresh()
+
+        fun flag(path: String) = p.store.published().first.getValue(SourceId.walk(root)).getValue(path).isFavorite
+        flag("$download/a.jpg") shouldBe false
+        // No catalog, but the older reader answers: the flag is as good as ever.
+        p.catalog.before = { throw MediaUnavailableException("gone") }
+        p.media.update(a) { it.copy(isFavorite = true) }
+        p.refresh().report().fallback shouldBe "MediaUnavailableException"
+        flag("$download/a.jpg") shouldBe true
+        // Nobody answers: what was known stays, and a new file is unknown, not "no".
+        p.media.failure = { MediaUnavailableException("gone") }
+        p.add("$download/b.jpg")
+        p.refresh()
+        flag("$download/a.jpg") shouldBe true
+        flag("$download/b.jpg") shouldBe null
+        // "Selected photos": a file MediaStore doesn't show could still be a favourite.
+        p.catalog.before = null
+        p.media.failure = null
+        p.scope = AccessScope("some", AccessScope.Media.SELECTED)
+        p.files.addFile("$download/c.jpg", 5)
+        p.refresh()
+        flag("$download/c.jpg") shouldBe null
+    }
+
+    @Test
+    fun `a restart that renumbers the storage device rewrites nothing, another inode does`(): Unit = runBlocking {
+        val p = Phone()
+        (1..20).forEach { p.add("$download/$it.zip") }
+        var device = 1
+        val inodes = HashMap<String, Int>()
+        val numbered = object : StorageGateway by p.files {
+            override fun list(dir: KPath) = p.files.list(dir).map {
+                val path = (it.path as KPath.Local).absolute
+                it.copy(identity = "(dev=$device,ino=${inodes.getOrPut(path) { inodes.size }})")
+            }
+        }
+
+        suspend fun refresh() = InventoryRefresher(p.store, p.catalog, p.media, { Scanner(numbered, it) }, { p.scope })
+            .refresh(listOf(KPath.Local(root))).toList().report()
+        refresh().rowsWritten shouldBe 40
+        device = 2
+        refresh().rowsWritten shouldBe 0
+        inodes["$download/4.zip"] = 99
+        refresh().rowsWritten shouldBe 1
     }
 }
