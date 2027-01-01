@@ -74,6 +74,9 @@ class KeepClearApplication : Application() {
         MainThreadPolicy.settings { MaintenanceSwitches(getSharedPreferences("maintenance-work", MODE_PRIVATE)) }
     }
 
+    /** S9: the user's scan and the background look never read at the same time. */
+    internal val refreshTurn = RefreshTurn()
+
     val backgroundLook by lazy { BackgroundLook(this) }
 
     /** Tests only: WorkManager is not there. */
@@ -89,6 +92,7 @@ class KeepClearApplication : Application() {
     fun setWeeklySummary(on: Boolean) {
         maintenance.weeklySummary = on
         schedule(MaintenanceWork.SUMMARY, on)
+        if (!on) WeeklySummary.dismiss(this)
     }
 
     val fileGateway by lazy { FileGateway() }

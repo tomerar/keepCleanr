@@ -30,17 +30,21 @@ import io.github.tomerar.keepclear.engine.scan.SpaceMode
 import io.github.tomerar.keepclear.engine.scan.inventory.RefreshReport
 import io.github.tomerar.keepclear.engine.scan.inventory.ReviewArea
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.ZoneId
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Maintenance S7 (ADR 0017): two separate opt-ins, both off until the user turns them on.
@@ -160,7 +164,8 @@ class BackgroundLook(private val app: KeepClearApplication) {
         INCOMPLETE,
     }
 
-    private val running = AtomicReference<Deferred<Outcome>?>(null)
+    /** Tests only: [Dispatchers.Unconfined] makes every step happen in a fixed order. */
+    internal var dispatcher: CoroutineDispatcher = Dispatchers.IO
 
     /** Tests only: whether KeepClear is on screen. */
     internal var onScreen: () -> Boolean = {
@@ -169,13 +174,12 @@ class BackgroundLook(private val app: KeepClearApplication) {
     }
 
     /** Ends a running look and returns when it can't publish any more. */
-    suspend fun stop() {
-        running.get()?.cancelAndJoin()
-    }
+    suspend fun stop() = app.refreshTurn.endLook()
 
     suspend fun run(): Outcome = supervisorScope {
-        val look = async(Dispatchers.IO) { look() }
-        if (!running.compareAndSet(null, look)) {
+        // Lazy: nothing of a look happens before it has the turn, and from then on [stop] finds it (S9).
+        val look = async(dispatcher, CoroutineStart.LAZY) { look() }
+        if (!app.refreshTurn.claim(look)) {
             look.cancel()
             return@supervisorScope Outcome.SKIPPED
         }
@@ -187,7 +191,7 @@ class BackgroundLook(private val app: KeepClearApplication) {
             Outcome.STOPPED
         } finally {
             withContext(NonCancellable) { look.cancelAndJoin() }
-            running.set(null)
+            app.refreshTurn.release(look)
         }
     }
 
@@ -196,7 +200,7 @@ class BackgroundLook(private val app: KeepClearApplication) {
         if (!app.maintenance.lookInBackground || onScreen()) return Outcome.SKIPPED
         val allFiles = BuildConfig.FLAVOR == "foss" && MediaAccess.hasAllFiles()
         if (!allFiles && MediaAccess.current(app) == MediaAccess.NONE) {
-            app.maintenance.waiting = null
+            WeeklySummary.forget(app)
             return Outcome.SKIPPED
         }
         if (!SpaceMode.of(phoneFreeBytes(app)).persistScanResults) return Outcome.SKIPPED
@@ -227,7 +231,7 @@ class BackgroundLook(private val app: KeepClearApplication) {
                 }
             }
         val saved = report?.outcome == RefreshReport.Outcome.PUBLISHED
-        if (saved) remember(found, complete)
+        if (saved) remember(found, complete, checkNotNull(report).scope)
         report?.let {
             android.util.Log.i("KeepClear-Maintenance", RefreshLog.line(it, SystemClock.elapsedRealtime() - started))
         }
@@ -240,7 +244,8 @@ class BackgroundLook(private val app: KeepClearApplication) {
     }
 
     /** What the summary and Home need of this look. The rules run on names, sizes and dates only: nothing is opened. */
-    private suspend fun remember(found: List<ScanItem>, complete: Boolean) {
+    private suspend fun remember(found: List<ScanItem>, complete: Boolean, scope: String) {
+        stillWanted()
         val now = System.currentTimeMillis()
         if (complete) runCatching { app.maintenancePrefs.lastCheckedAt = now }
         val stat = android.os.StatFs(app.filesDir.absolutePath)
@@ -251,12 +256,19 @@ class BackgroundLook(private val app: KeepClearApplication) {
         val summary = ClassificationSummary.of(found.map { classifier.classify(it, now = now) })
         try {
             val review = DownloadsReview.of(summary, app.inventory.ledger(), app.reviewDecisions.all(), now)
-            app.maintenance.waiting = WaitingFacts.of(review, InventoryAccess.current(app).tag, now)
+            stillWanted()
+            WeeklySummary.remember(app, WaitingFacts.of(review, scope, now))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             android.util.Log.w("KeepClear-Maintenance", "nothing to summarise: ${e.javaClass.simpleName}")
         }
+    }
+
+    /** Off means off also between saving and counting. */
+    private suspend fun stillWanted() {
+        currentCoroutineContext().ensureActive()
+        if (!app.maintenance.lookInBackground) throw CancellationException("turned off")
     }
 }
 
@@ -329,12 +341,40 @@ object WeeklySummary {
     /** Home opens the Downloads screen for this intent, and nothing else happens. */
     const val EXTRA_DOWNLOADS = "io.github.tomerar.keepclear.DOWNLOADS"
 
-    suspend fun check(app: KeepClearApplication, now: Long, zone: ZoneId) {
+    /** One check at a time: two together would both find that nothing has been shown yet. */
+    private val checking = Mutex()
+
+    /** What waits according to the latest count. A summary on the screen that says otherwise goes away. */
+    fun remember(app: KeepClearApplication, facts: WaitingFacts) {
+        app.maintenance.waiting = facts
+        if (facts.files == 0) dismiss(app)
+    }
+
+    /** Access was taken back: the count is forgotten, and so is a summary made from it. */
+    fun forget(app: KeepClearApplication) {
+        app.maintenance.waiting = null
+        dismiss(app)
+    }
+
+    /** The user has seen what waits. */
+    fun seen(app: KeepClearApplication, now: Long) {
+        app.maintenance.seenAt = now
+        dismiss(app)
+    }
+
+    fun dismiss(app: Context) = app.getSystemService(NotificationManager::class.java).cancel(ID)
+
+    /** True when a summary was shown. */
+    suspend fun check(app: KeepClearApplication, now: Long, zone: ZoneId): Boolean = checking.withLock {
+        checkNow(app, now, zone)
+    }
+
+    private suspend fun checkNow(app: KeepClearApplication, now: Long, zone: ZoneId): Boolean {
         val switches = app.maintenance
         // A clock that was ahead once must not silence the summary until it gets there again.
         if (switches.summaryShownAt > now) switches.summaryShownAt = now
         if (switches.seenAt > now) switches.seenAt = now
-        val waiting = switches.waiting ?: return
+        val waiting = switches.waiting ?: return false
         val scope = InventoryAccess.current(app).tag
         val show = SummaryPolicy.shouldShow(
             switches.weeklySummary,
@@ -345,12 +385,18 @@ object WeeklySummary {
             now,
             zone,
         )
-        if (!show || !NotificationChannels.shows(app, NotificationChannels.SUMMARY)) return
+        if (!show || !NotificationChannels.shows(app, NotificationChannels.SUMMARY)) return false
         val stat = android.os.StatFs(app.filesDir.absolutePath)
         val gap = app.maintenancePrefs.goalBytes?.let { SpaceGoal.gap(it, stat.availableBytes, stat.totalBytes) }
         show(app, waiting, gap)
+        // Turned off, or forgotten, while this was being prepared: whoever did that dismissed it a moment too early.
+        if (!switches.weeklySummary || switches.waiting != waiting) {
+            dismiss(app)
+            return false
+        }
         switches.summaryShownAt = now
         switches.seenAt = now
+        return true
     }
 
     /** Counts and sizes only: never a file's name. */
