@@ -876,6 +876,16 @@ class MoveViewModel(application: Application) : AndroidViewModel(application) {
         controller.runTask(app, TaskKind.CHECK) { progress -> checkNow(jobId, progress) }
     }
 
+    /** The place [job] is on, or null. Another drive or computer in its stead isn't this backup (E-MOVE-2). */
+    private suspend fun openPlaceOf(job: MoveJob): io.github.tomerar.keepclear.backup.BackupTarget? {
+        val ref = job.targetRef ?: return null
+        val opened = withContext(Dispatchers.IO) { app.openTargetRef(ref, job.targetLabel) } as? OpenedTarget.Ok
+        val target = opened?.target ?: return null
+        if (target.id == job.targetId) return target
+        target.useTarget { }
+        return null
+    }
+
     private fun showCheck(step: BackupCheck?) = controller.results.update { it.copy(check = step) }
 
     private suspend fun checkNow(jobId: String, progress: (done: Int, total: Int) -> Unit) {
@@ -885,13 +895,7 @@ class MoveViewModel(application: Application) : AndroidViewModel(application) {
             val ref = job.targetRef ?: return
 
             // Each call opens the target anew (for a network drive: a brand-new connection).
-            suspend fun attached(): io.github.tomerar.keepclear.backup.BackupTarget? {
-                val opened = withContext(Dispatchers.IO) { app.openTargetRef(ref, job.targetLabel) } as? OpenedTarget.Ok
-                val target = opened?.target ?: return null
-                if (target.id == job.targetId) return target
-                target.useTarget { }
-                return null
-            }
+            suspend fun attached() = openPlaceOf(job)
 
             // Polling only asks whether the drive is there; each probe is released at once.
             suspend fun present(): Boolean = attached()?.useTarget { true } ?: false
@@ -986,7 +990,7 @@ class MoveViewModel(application: Application) : AndroidViewModel(application) {
         controller.runTask(app, TaskKind.TRIAL, onCancelled = { show(null) }) { progress ->
             show(TrialUi.Running(jobId))
             val job = controller.store.job(jobId)
-            val report = job?.let { app.trialTarget(it)?.useTarget { target -> tryOut(target, job, progress) } }
+            val report = job?.let { openPlaceOf(it)?.useTarget { target -> tryOut(target, job, progress) } }
             if (job != null && report != null) app.trials.save(job, report, System.currentTimeMillis())
             show(if (report == null) TrialUi.NotThere(jobId) else TrialUi.Done(jobId, report))
         }

@@ -4,6 +4,7 @@ package io.github.tomerar.keepclear
 import io.github.tomerar.keepclear.backup.BackupTarget
 import io.github.tomerar.keepclear.backup.GatewayBackupTarget
 import io.github.tomerar.keepclear.backup.TargetCaps
+import io.github.tomerar.keepclear.backup.saf.TargetKind
 import io.github.tomerar.keepclear.core.storage.KPath
 import io.github.tomerar.keepclear.core.storage.StorageException
 import io.github.tomerar.keepclear.core.storage.file.FileGateway
@@ -49,7 +50,7 @@ class MaintenanceS8aTest {
         t = TestApp(tmp.newFolder("phone"))
         home = tmp.newFolder("home")
         app.trialSpace = { Space(allocatable = 50_000_000_000, total = 128_000_000_000) }
-        app.trialTarget = { place() }
+        answers()
         backUp()
         vm = t.viewModel(MoveViewModel::class.java)
         TestApp.awaitMain("the backup is shown") { vm.state.value.jobs.isNotEmpty() }
@@ -58,8 +59,12 @@ class MaintenanceS8aTest {
     @After
     fun tearDown() = t.close()
 
-    private fun place(read: ((String, InputStream) -> InputStream)? = null): BackupTarget {
-        val plain = GatewayBackupTarget(FileGateway(), KPath.Local(home.path), "home-1", "pc", TargetCaps(true))
+    private fun answers(target: BackupTarget = place()) {
+        app.targetOpener = { _, _ -> OpenedTarget.Ok(target, TargetKind.NETWORK) }
+    }
+
+    private fun place(id: String = "home-1", read: ((String, InputStream) -> InputStream)? = null): BackupTarget {
+        val plain = GatewayBackupTarget(FileGateway(), KPath.Local(home.path), id, "pc", TargetCaps(true))
         if (read == null) return plain
         return object : BackupTarget by plain {
             override suspend fun openRead(rel: String) = read(rel, plain.openRead(rel))
@@ -125,14 +130,23 @@ class MaintenanceS8aTest {
     fun `no answer, another drive and a lost connection say nothing and keep what was known`() {
         assertTrue(report().passed)
         val known = app.trials.load()
-        app.trialTarget = { null }
+        app.targetOpener = { _, _ -> OpenedTarget.Unavailable }
         assertEquals(TrialUi.NotThere("j"), practise())
-        app.trialTarget = {
+        // Another computer with the same name and folder: not read, and its connection closed again.
+        var closed = false
+        answers(object : BackupTarget by place(id = "home-2", read = { rel, _ -> error("read $rel") }) {
+            override suspend fun close() {
+                closed = true
+            }
+        })
+        assertEquals(TrialUi.NotThere("j"), practise())
+        assertTrue(closed)
+        answers(
             place { rel, input ->
                 if (rel.endsWith(".jpg")) throw StorageException.Disconnected(KPath.Local("/$rel"))
                 input
-            }
-        }
+            },
+        )
         assertTrue(report().interrupted)
         assertEquals(known, app.trials.load())
         assertEquals(emptyMap<String, Any>(), files(scratch))
@@ -151,15 +165,15 @@ class MaintenanceS8aTest {
     @Test
     fun `stopping it leaves no copy and no result, and it can be started again`() {
         val reading = CountDownLatch(1)
-        app.trialTarget = {
+        answers(
             place { rel, input ->
                 if (rel.endsWith(".jpg")) {
                     reading.countDown()
                     Thread.sleep(300)
                 }
                 input
-            }
-        }
+            },
+        )
         vm.tryRestore("j")
         assertTrue(reading.await(5, TimeUnit.SECONDS))
         TestApp.awaitMain("shown as running") { vm.state.value.trial is TrialUi.Running }
@@ -167,7 +181,7 @@ class MaintenanceS8aTest {
         TestApp.awaitMain("ended") { vm.state.value.task == null && vm.state.value.trial == null }
         assertEquals(emptyMap<String, Any>(), files(scratch))
         assertNull(app.trials.load())
-        app.trialTarget = { place() }
+        answers()
         assertTrue(report().passed)
     }
 }

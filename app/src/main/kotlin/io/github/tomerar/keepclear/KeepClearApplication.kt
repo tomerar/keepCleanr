@@ -84,17 +84,6 @@ class KeepClearApplication : Application() {
         measurePhoneSpace(this, cacheDir.absolutePath)
     }
 
-    /**
-     * S8a: opens the place a backup is on. Another drive or computer under the same name is not this backup (E-MOVE-2).
-     * Tests put a folder in its stead.
-     */
-    internal var trialTarget: suspend (io.github.tomerar.keepclear.engine.move.MoveJob) ->
-    io.github.tomerar.keepclear.backup.BackupTarget? = { job ->
-        val opened = job.targetRef?.let { openTargetRef(it, job.targetLabel) } as? OpenedTarget.Ok
-        if (opened != null && opened.target.id != job.targetId) opened.target.useTarget { }
-        opened?.target?.takeIf { it.id == job.targetId }
-    }
-
     /** Tests only: WorkManager is not there. */
     internal var schedule: (String, Boolean) -> Unit = { name, on -> MaintenanceWork.schedule(this, name, on) }
 
