@@ -264,7 +264,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application as KeepClearApplication
     private val _state = MutableStateFlow(HomeUiState())
     val state: StateFlow<HomeUiState> = _state
-    private var scanJob: Job? = null
+    internal var scanJob: Job? = null
+        private set
 
     /** E13: the user cancelled the scan; it stays cancelled (also on resume) until they start one again. */
     private var scanCancelled = false
