@@ -373,6 +373,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 cloned = p.cloned,
             )
         }
+        // U7: names and selections found with wider access are never shown after it is taken back.
+        if (AccessChange.reduced(before, _state.value)) hideResults()
         val after = _state.value
         val gainedAccess = before.mediaAccess != after.mediaAccess || before.allFiles != after.allFiles ||
             before.cloned.readable != after.cloned.readable ||
@@ -381,6 +383,15 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         // E13: a scan the user cancelled is not started again by coming back to KeepClear.
         if (canScan && !scanCancelled && (after.scan == ScanState.Idle || gainedAccess)) scan()
         if (after.allFiles == true || after.grantedFolders.isNotEmpty()) loadTrash()
+    }
+
+    /** U7: forgets everything the last scan found; a scan or classification still running can't bring it back. */
+    private fun hideResults() {
+        scanJob?.cancel()
+        classifyRuns.start()
+        lastItems = emptyList()
+        evidence = emptyMap()
+        _state.update { AccessChange.hideResults(it) }
     }
 
     fun scan() {
@@ -439,6 +450,13 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                         val complete = event.complete && !storageFailed && finished
                         _state.update { it.copy(scan = ScanState.Done(event.files, event.bytes, complete)) }
                         classify(runItems.toList())
+                    }
+
+                    is ScanEvent.MediaUnavailable -> {
+                        // Nobody knows which files are favourites in this run: keep the index (and its favourites,
+                        // P2) as it was, and show the result as incomplete.
+                        runId = null
+                        storageFailed = true
                     }
 
                     is ScanEvent.Unreadable, is ScanEvent.VolumeLost -> {

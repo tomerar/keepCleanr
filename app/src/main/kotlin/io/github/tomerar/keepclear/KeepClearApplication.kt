@@ -36,6 +36,7 @@ class KeepClearApplication : Application() {
     internal var gatewayWrapper: (io.github.tomerar.keepclear.core.storage.StorageGateway) ->
     io.github.tomerar.keepclear.core.storage.StorageGateway = { it }
     internal var volumeRootsOverride: List<String>? = null
+    internal var mediaSourceOverride: io.github.tomerar.keepclear.engine.scan.MediaSource? = null
     internal var targetOpener: (suspend (ref: String, label: String) -> OpenedTarget)? = null
 
     val database by lazy { databaseFactory(this) }
@@ -97,7 +98,9 @@ class KeepClearApplication : Application() {
     val localGateway by lazy {
         gatewayWrapper(io.github.tomerar.keepclear.core.storage.MountedGateway(fileGateway) { grantedFolders })
     }
-    val mediaSource by lazy { MediaStoreSource(contentResolver) }
+    val mediaSource: io.github.tomerar.keepclear.engine.scan.MediaSource by lazy {
+        mediaSourceOverride ?: MediaStoreSource(contentResolver)
+    }
 
     /** SET-3: the opt-in low-space reminder. */
     val reminderPrefs by lazy {
