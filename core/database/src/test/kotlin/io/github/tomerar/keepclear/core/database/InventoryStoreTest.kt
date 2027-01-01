@@ -306,6 +306,23 @@ class InventoryStoreTest {
     }
 
     @Test
+    fun `P2 a folder nobody can read any more answers nothing, unless another source sees it (PR 82)`(): Unit =
+        runBlocking {
+            val both = row(1).copy(path = file(2).path)
+            store.publishAll(
+                listOf(state(media), state(walk)),
+                LedgerDelta(),
+                media to SourceDelta(listOf(both), emptyList()),
+                walk to SourceDelta(listOf(file(1), file(2)), emptyList()),
+            )
+            val asked = listOf(file(1).path, file(2).path)
+            store.favourites(asked).keys shouldBe asked.toSet()
+            val hole = file(1).path.substringBeforeLast('/')
+            store.publishAll(listOf(state(media), state(walk).copy(holes = listOf(hole))))
+            store.favourites(asked) shouldBe mapOf(file(2).path to false)
+        }
+
+    @Test
     fun `decisions belong to the user and survive every publication`(): Unit = runBlocking {
         val decisions = ReviewDecisions(db)
         val keep = ReviewDecision(file(1).path, ContentVersion(1, 1, 1), ReviewDecision.Kind.KEEP, 100)

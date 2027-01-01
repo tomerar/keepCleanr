@@ -117,7 +117,7 @@ data class ReviewDecisionEntity(
 )
 
 /** One row of [InventoryDao.flags]. */
-data class FavouriteFlag(val path: String, val isFavorite: Boolean)
+data class FavouriteFlag(val path: String, val source: String, val isFavorite: Boolean)
 
 @Dao
 interface InventoryDao {
@@ -222,16 +222,16 @@ interface InventoryDao {
     @Query("DELETE FROM review_decision WHERE decidedAt < :before AND path NOT IN (SELECT path FROM review_item)")
     suspend fun dropOldDecisions(before: Long)
 
-    /** The favourite flag of every path some readable source could say it for; a "yes" from any of them wins. */
+    /** Every favourite flag an available source has for [paths]; its unreadable folders are the caller's check. */
     @Query(
-        "SELECT path, MAX(isFavorite) AS isFavorite FROM (" +
-            "SELECT r.path AS path, r.isFavorite AS isFavorite FROM inventory_row r " +
+        "SELECT path, source, isFavorite FROM (" +
+            "SELECT r.path AS path, s.sourceKey AS source, r.isFavorite AS isFavorite FROM inventory_row r " +
             "JOIN inventory_source s ON s.id = r.source " +
             "WHERE r.path IN (:paths) AND s.published = 1 AND s.available = 1 " +
-            "UNION ALL SELECT r.rowKey, r.isFavorite FROM inventory_source s " +
+            "UNION ALL SELECT r.rowKey, s.sourceKey, r.isFavorite FROM inventory_source s " +
             "JOIN inventory_row r ON r.source = s.id " +
             "WHERE r.rowKey IN (:paths) AND r.path IS NULL AND s.published = 1 AND s.available = 1" +
-            ") WHERE isFavorite IS NOT NULL GROUP BY path",
+            ") WHERE isFavorite IS NOT NULL",
     )
     suspend fun flags(paths: List<String>): List<FavouriteFlag>
 }
@@ -322,8 +322,18 @@ class RoomInventoryStore(private val db: KeepClearDatabase) : InventoryStore {
      * Owner decision P2: favourite or not, for the paths the published inventory can answer for. A path that is
      * missing from the result is unknown (never read, hidden, or read without MediaStore), and counts as a favourite.
      */
-    suspend fun favourites(paths: Collection<String>): Map<String, Boolean> =
-        paths.distinct().chunked(FLAG_CHUNK).flatMap { dao.flags(it) }.associate { it.path to it.isFavorite }
+    suspend fun favourites(paths: Collection<String>): Map<String, Boolean> = db.withTransaction {
+        val states = states().associateBy { it.source.key }
+        val answers = HashMap<String, Boolean>()
+        for (chunk in paths.distinct().chunked(FLAG_CHUNK)) {
+            // Rows below a folder nobody could read are kept but hidden: what they once said is not known now.
+            for (flag in dao.flags(chunk).filter { states[it.source]?.shows(it.path) == true }) {
+                // A "yes" from any source wins.
+                answers.merge(flag.path, flag.isFavorite, Boolean::or)
+            }
+        }
+        answers
+    }
 
     private fun unpublished(source: SourceId) = InventorySourceEntity(
         sourceKey = source.key,
