@@ -10,6 +10,7 @@ All notable changes to KeepClear are documented here. Format: [Keep a Changelog]
 - Adopt the owner's 2026-11-08 gallery scope: zero additional payment, on-device-only similar/duplicate grouping, deterministic-first selective local AI, incremental reuse and reasoned keeper advice. Add requirements/architecture/accepted ADR policies, edge/threat/test/benchmark/phase annexes, source evidence and a complete builder handoff; link them from the main specs and record G1a as the next unimplemented milestone. No application feature, ML dependency, runtime approval or measured device result is included in this documentation change.
 
 ### Fixed
+- Similar photos: "Compare again" tapped at the very moment a comparison ends is no longer lost (maintenance S8d).
 - Apps that Android has no record of are no longer listed as "Not opened in about 6 months". They have their own list, without a suggestion to remove them (maintenance S8c).
 - A button that opens a screen of Android or another app says so when the phone doesn't have that screen, instead of doing nothing (maintenance S8c).
 - Stopping a restore in the middle no longer leaves an unfinished file among the photos (maintenance S8a).
@@ -22,6 +23,7 @@ All notable changes to KeepClear are documented here. Format: [Keep a Changelog]
 - Thumbnails, temp files, WhatsApp statuses older than 24 hours and OS junk now stay in "Clean now" even when they are recent (owner decision B1; rules v3). Favourites and everything else recent still go to Review.
 
 ### Added
+- Free space goal: "What could help" also leads to the comparison of similar photos, when there are photos to compare (maintenance S8d).
 - Apps: tap an app to see what takes its space and where each part can be cleared. At the end of the list there is a way to Android's own storage screen (maintenance S8c).
 - Your groups: see files from all over the phone by rules you choose (kind, place, age, size, a word in the name), with a preview before you save. You can take files out of a group and be reminded about one later. A group only shows files: nothing is moved, deleted or selected (maintenance S8b).
 - "Can you rely on your backup?" on the Backup tab: what is done, what comes next, and a practice restore of up to 3 files into KeepClear's own storage. It changes none of your files and frees nothing (maintenance S8a).

@@ -168,6 +168,16 @@ Test kinds: **U** = JVM unit/property with `FakeStorageGateway`, **I** = instrum
 | E-AP-3 | An app's size can't be read | It isn't listed; no size is guessed. | I |
 | E-AP-4 | The phone has no such settings screen, keeps it to itself, or the app was just removed | A notice says so. Space that becomes free later isn't credited to that app. | I, UI |
 
+### The gallery comparison and the saved list of files (maintenance S8d)
+
+| ID | Trigger | Behaviour | Test |
+|---|---|---|---|
+| E-GC-1 | One photo is in a comparison group, in the user's own groups and among the files to back up | Each total counts it once, and a comparison changes none of them. | I |
+| E-GC-2 | A scan finds nothing changed and takes the photos from the saved list | They have the same MediaStore row and version, so the next comparison reads none of them again. | I |
+| E-GC-3 | A photo became a favourite, was replaced or went away since the comparison | It leaves its group after the next scan; one photo alone is no group. | I |
+| E-GC-4 | Photos were found by walking folders (All files access) | The comparison can't open them yet, so the free-space screen has no link to it. Exact copies are looked for only among such files, so no photo is ever in both. | I, UI |
+| E-GC-5 | A new comparison is started at the very moment the last one ends | It starts. Before, it was lost without a word. | U |
+
 ### The user's own groups (maintenance S8b)
 
 | ID | Trigger | Behaviour | Test |

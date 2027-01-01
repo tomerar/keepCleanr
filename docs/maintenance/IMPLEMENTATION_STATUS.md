@@ -16,7 +16,7 @@ The record of the S0–S8 program ([backlog](04-delivery.md), [verification plan
 | S8a | Guided backup and practice restore | TESTED | [#87](https://github.com/tomerar/keepCleanr/pull/87), on top of #86 |
 | S8b | Virtual groups | TESTED | [#88](https://github.com/tomerar/keepCleanr/pull/88), on top of #87 |
 | S8c | App guidance | TESTED | [#89](https://github.com/tomerar/keepCleanr/pull/89), on top of #88 |
-| S8d | Gallery integration | NOT_STARTED | – |
+| S8d | Gallery integration | TESTED | PR_LINK_S8D, on top of #89 |
 | S8e | Final regression and handoff | NOT_STARTED | – |
 
 ## S0: baseline
@@ -187,6 +187,17 @@ Defects reproduced by a test and fixed here:
 - **Code**: `AppsReport.unknownUse` in `engine:classify`; `AppGuideSheet.kt` and `SystemScreens.kt` in the app. Opening another app no longer crashes when it was removed a moment before.
 - **Reused**: the sizes Android reports, the hints per app (SAFE-9), Android's own uninstall and archive windows, and the rule that test mode opens neither (SAFETY-9).
 - **Limits**: which screens a phone has differs by maker. What a OnePlus shows for "Open Android's storage screen" has to be looked at on the phone.
+- **Rollback**: revert this PR; nothing is stored.
+
+## S8d: similar photos
+
+- **Requirements**: REV-14 (new); E-GC-1…5. The gallery's own rules are unchanged (GAL-1, GAL-4, GAL-10, GAL-21).
+- **What was integrated**: the free-space screen leads to the existing comparison, and only when it has photos to open. Everything else here is verification: the comparison works on what the inventory saved, counts stay single, favourites and changed files leave, and access taken back hides the groups.
+- **Kept small on purpose**: the gallery is developed in its own open pull request (#77). This one changes its coordinator in one place, a defect that CI hit on #85: a start at the moment the previous run ends was dropped.
+- **Limits**:
+  - With All files access (the usual `foss` setup) photos are found by walking folders, and the gallery has no reader for those yet (an open item of G1b/G4a). The link then doesn't show.
+  - Exact copies are still only looked for between a messenger's "Sent" folder and the rest of the phone, and only for files read by path. In `play` they are not reported as exact copies.
+  - "Keep this version" and "Later" in Downloads are about that list. They don't take a photo out of a comparison; "Don't suggest this again" does.
 - **Rollback**: revert this PR; nothing is stored.
 
 ## Automated review of #80–#82 (2027-01-01)
