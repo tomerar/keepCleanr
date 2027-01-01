@@ -88,6 +88,9 @@ class FileGroupsViewModel(application: Application) : AndroidViewModel(applicati
     /** Changes and their results one after the other, so a slow look never covers a newer change. */
     private val turn = Mutex()
     private var shown: ClassificationSummary? = null
+
+    /** What the open form asks for; null when it is closed. */
+    private var form: GroupRule? = null
     private var previewing: Job? = null
 
     fun actions(remind: (path: String, dueAt: Long) -> Unit, forget: (path: String) -> Unit) = FileGroupsActions(
@@ -106,8 +109,8 @@ class FileGroupsViewModel(application: Application) : AndroidViewModel(applicati
     /** The scan to look at; null when there is none, or when access was taken back: then no file stays on screen. */
     fun show(summary: ClassificationSummary?) {
         shown = summary
+        preview(form)
         if (summary == null) {
-            previewing?.cancel()
             _state.update { FileGroupsUi(it.groups.map { g -> FileGroup(g.rule) }, loaded = it.loaded) }
         }
         look()
@@ -150,8 +153,9 @@ class FileGroupsViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    /** What [rule] would show now; null when the form is closed. */
+    /** What [rule] would show now, and after every later scan until the form is closed (null). */
     fun preview(rule: GroupRule?) {
+        form = rule
         previewing?.cancel()
         val summary = shown
         if (rule == null || summary == null) {
