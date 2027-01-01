@@ -277,6 +277,16 @@ class MaintenanceS9ConcurrencyTest {
     @Test
     fun `turned off while it is being saved, the look counts nothing`() {
         atPublication { p.app.setBackgroundLook(false) }
+        assertCountsNothing()
+    }
+
+    @Test
+    fun `the switch alone is enough, before anyone has come to stop the look`() {
+        atPublication { switches.lookInBackground = false }
+        assertCountsNothing()
+    }
+
+    private fun assertCountsNothing() {
         assertEquals(BackgroundLook.Outcome.STOPPED, start().result())
         assertEquals(null, switches.waiting)
         assertEquals(null, p.app.maintenancePrefs.lastCheckedAt)
