@@ -126,9 +126,34 @@ class GalleryCoordinator(
 
     private var session: Session? = null
 
+    /** The active run has published its end and is only leaving. */
+    @Volatile private var ending = false
+
+    @Volatile private var entered = 0
+
+    /**
+     * One run at a time; false when one is active. A run publishes its end just before it leaves, so a start that
+     * answers that end waits for it instead of being lost.
+     */
+    private suspend fun enter(): Boolean {
+        if (!active.tryLock()) {
+            val leaving = entered
+            if (!ending) return false
+            active.lock()
+            if (entered != leaving) {
+                // Another start was waiting too, and had its run.
+                active.unlock()
+                return false
+            }
+        }
+        entered++
+        ending = false
+        return true
+    }
+
     /** Starts a new run over [snapshot]; returns null when a run is already active (E-G25). */
     suspend fun start(snapshot: GallerySnapshot): GalleryProgress? {
-        if (!active.tryLock()) return null
+        if (!enter()) return null
         try {
             interrupt = null
             session = null
@@ -148,7 +173,7 @@ class GalleryCoordinator(
 
     /** Resumes the stopped or paused run with the same epoch and completed records; null when busy. */
     suspend fun continueRun(): GalleryProgress? {
-        if (!active.tryLock()) return null
+        if (!enter()) return null
         try {
             val s = session ?: return _progress.value
             if (s.state !in RESUMABLE) return _progress.value
@@ -375,6 +400,7 @@ class GalleryCoordinator(
 
     private fun publish(progress: GalleryProgress): GalleryProgress {
         session?.state = progress.state
+        ending = progress.state != GalleryRunState.RUNNING
         _progress.value = progress
         return progress
     }
