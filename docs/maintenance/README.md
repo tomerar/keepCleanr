@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # KeepClear storage maintenance program
 
-2027-01-01 · Proposed architecture and delivery plan · Android only · Documentation only
+2027-01-01 · Owner-directed S0–S8 implementation plan · Android only · Documentation only
 
-**Start here.** The first deliverable is evidence about refresh correctness. The first user-facing milestone is a Downloads review that survives rescans and explains what is actually visible. The long-term outcome is more days at a user-chosen free-space goal without sacrificing personal files. Read [the Opus handoff](OPUS.md) for the bounded first assignment.
+**Start here.** The first deliverable is evidence about refresh correctness. The first user-facing milestone is a Downloads review that survives rescans and explains what is actually visible. The long-term outcome is more days at a user-chosen free-space goal without sacrificing personal files. Read [the Opus handoff](OPUS.md) for the complete S0–S8 assignment.
 
 ## Reading order
 
@@ -14,13 +14,13 @@
 | [03 Research](03-research.md) | What can Android expose and what can we reuse? | Platform matrix, upstream references, privacy and recovery tests |
 | [04 Delivery](04-delivery.md) | What goes first and when do we stop? | S0–S8 dependencies, estimates, approval gates and rollback |
 | [05 Verification](05-verification.md) | What proves correctness and improvement? | T01–T16, lab method, phone walkthrough and evidence record |
-| [Opus](OPUS.md) | What should the builder do now? | Copyable first-session instructions and resumption rules |
+| [Opus](OPUS.md) | What should the builder do now? | Copyable end-to-end instructions and resumption rules |
 
 Read alongside [repository evidence and reuse](../research/storage-maintenance-plan.md), [delta research](../research/storage-maintenance-deltas.md), [approved requirements](../spec/requirements.md), [tasks](../spec/tasks.md) and [project rules](../../CLAUDE.md).
 
 ## Baseline and authority
 
-Reviewed main at [738eafd](https://github.com/tomerar/keepCleanr/commit/738eafd660fa74fd4accf6eb13bb29c8ce7bf1c5). At review [#77](https://github.com/tomerar/keepCleanr/pull/77) was separate open gallery work, [#78](https://github.com/tomerar/keepCleanr/pull/78) held the research and this plan, and [#79](https://github.com/tomerar/keepCleanr/pull/79) was a draft test change. Verify status before acting. Repository milestone text can lag actual implementation. No feature approval, migration, new dependency, app change or measured performance gain is implied by this package.
+Reviewed main at [738eafd](https://github.com/tomerar/keepCleanr/commit/738eafd660fa74fd4accf6eb13bb29c8ce7bf1c5). At review [#77](https://github.com/tomerar/keepCleanr/pull/77) was separate open gallery work, [#78](https://github.com/tomerar/keepCleanr/pull/78) held the research and this plan, and [#79](https://github.com/tomerar/keepCleanr/pull/79) was a draft test change. Verify status before acting. Repository milestone text can lag actual implementation. The owner subsequently assigned the entire S0–S8 maintenance program to Opus. This supersedes the earlier S1 stop. This documentation change itself ships no app behavior. Track implementation and verification separately.
 
 ## Product validation before investing further
 
