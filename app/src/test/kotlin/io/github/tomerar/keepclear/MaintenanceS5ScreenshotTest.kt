@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.tomerar.keepclear
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import io.github.tomerar.keepclear.core.model.Category
 import org.junit.Rule
 import org.junit.Test
@@ -35,9 +36,12 @@ class MaintenanceS5ScreenshotTest(private val locale: String, private val night:
     private fun on(vararg screens: Screen) =
         DownloadsPhone.state(DownloadsPhone.full).copy(screens = listOf(Screen.Home) + screens)
 
+    /** Without a touch: a touch leaves a fading ripple, and how much of it is in the picture depends on the machine. */
+    private fun press(tag: String) = compose.onNodeWithTag(tag).performSemanticsAction(SemanticsActions.OnClick)
+
     private fun selected(s: Shots) {
         s.app(on(Screen.Downloads, group))
-        compose.onNodeWithTag("selectAll").performClick()
+        press("selectAll")
     }
 
     @Test
@@ -70,7 +74,7 @@ class MaintenanceS5ScreenshotTest(private val locale: String, private val night:
         val s = Shots(compose, locale, night)
         selected(s)
         s.capture("downloads_group")
-        compose.onNodeWithTag("remindLater").performClick()
+        press("remindLater")
         s.capture("downloads_later")
     }
 
