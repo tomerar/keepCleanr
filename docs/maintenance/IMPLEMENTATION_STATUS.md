@@ -155,7 +155,7 @@ Defects reproduced by a test and fixed here:
 
 ## S8a: guided backup and a practice restore
 
-- **Requirements**: MOVE-25, MOVE-26 (new); E-PR-1…6. Safety rules unchanged: a passed practice is no proof for freeing originals (SAFETY-5), and nothing is deleted when a transfer ends.
+- **Requirements**: MOVE-25, MOVE-26 (new); E-PR-1…7. Safety rules unchanged: a passed practice is no proof for freeing originals (SAFETY-5), and nothing is deleted when a transfer ends.
 - **Code**: `RestoreDrill.kt` and `VerifiedCopy.kt` in `engine:restore`; `BackupGuide.kt` in the app (the four steps, the stored result, the card); `TaskKind.TRIAL`. `RestoreEngine` now reads files through the same `fetchVerified`, so the practice tests what a real restore does.
 - **Reused**: the backup places, the capacity check and resuming (MOVE-5), the name rules, the second check (MOVE-15), guest places as copy-only, and the task runner with its stop button. None of them was written again.
 - **Defect found in the existing restore and fixed here**: stopping a restore in the middle left an unfinished `.kc-restore-…` file in the photo folder. The clean-up ran in a coroutine that was already cancelled, and the phone's storage refuses such calls. The tests didn't see it because the fake storage accepted them; now it refuses them too, for every module.

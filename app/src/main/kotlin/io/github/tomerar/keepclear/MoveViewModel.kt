@@ -967,6 +967,7 @@ class MoveViewModel(application: Application) : AndroidViewModel(application) {
             val step = if (result == null || result.interrupted) {
                 BackupCheck.Interrupted(jobId)
             } else {
+                withContext(Dispatchers.IO) { app.trials.checkedAgain(job, result) }
                 BackupCheck.Done(jobId, result)
             }
             showCheck(step)

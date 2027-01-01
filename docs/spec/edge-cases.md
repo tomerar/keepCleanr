@@ -141,9 +141,9 @@ Test kinds: **U** = JVM unit/property with `FakeStorageGateway`, **I** = instrum
 | E-BG-1 | The look is turned off while it reads | It ends; rows, checkpoints, dates and counts stay as they were. | U |
 | E-BG-2 | The user scans while a look runs | The look is stopped first and saves nothing; the user's scan is complete. | U |
 | E-BG-3 | Access was taken back | No look and no count; a count made with another access isn't shown. | U |
-| E-BG-4 | MediaStore doesn't answer, or a folder can't be read | Two more tries with growing pauses, then tomorrow. "Last checked" doesn't move. | U |
+| E-BG-4 | MediaStore doesn't answer, or a folder can't be read | Two more tries with growing pauses, then tomorrow. "Last checked" and the count of what waits stay those of the last whole look. | U |
 | E-BG-5 | Less than 500 MB free, KeepClear on screen, or a backup running | The look is skipped, not retried. | U |
-| E-BG-6 | Notifications are refused or blocked | The switch stays off with the reason; nothing is marked as shown. | U |
+| E-BG-6 | Notifications are refused, or KeepClear or this kind is turned off in Android's settings | Without the permission the switch stays off with the reason. Nothing is marked as shown, so it can still come once it is allowed. | U |
 | E-BG-7 | The clock was far ahead once | The summary isn't silenced until then: later dates are set to now. | U |
 | E-BG-8 | The phone restarts, or Android restricts KeepClear in the background | WorkManager keeps the schedule; with restrictions the look may not run at all, and everything still works by hand. | D |
 
@@ -154,9 +154,10 @@ Test kinds: **U** = JVM unit/property with `FakeStorageGateway`, **I** = instrum
 | E-PR-1 | A chosen file is missing, shorter, longer or different on the place | It counts as "didn't come back"; the guide asks to keep the originals and check the whole backup. | U |
 | E-PR-2 | The place doesn't answer, or another drive or computer answers under the same name | Nothing is tried; what was known before stays. | U |
 | E-PR-3 | The connection is lost in the middle | "Nothing is known yet". Neither a pass nor damage is recorded, and no copy stays on the phone. | U |
-| E-PR-4 | The phone is nearly full, or its free space can't be measured | Nothing is tried. | U |
+| E-PR-4 | The phone is nearly full, or its free space can't be measured | Nothing is tried. What an earlier practice left is removed first, so it can't be the reason. | U |
 | E-PR-5 | The user stops it, or Android ends KeepClear | The unfinished copy is removed, at the latest when the next practice starts. | U |
 | E-PR-6 | The drive could still answer from the phone's memory | The practice is offered only after the second check (MOVE-15). For a place that isn't read back it is never offered. | U |
+| E-PR-7 | A practice found damage, and the copies were repaired | Another practice is offered after a second check found every copy right, and not before: a practice that happens to read other files proves nothing. A copy that was made again is tried instead of the damaged one that stays beside it. | U, I |
 
 ### The user's own groups (maintenance S8b)
 

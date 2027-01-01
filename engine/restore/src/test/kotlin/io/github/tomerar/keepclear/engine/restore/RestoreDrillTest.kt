@@ -175,7 +175,7 @@ class RestoreDrillTest {
         val list = entries()
         for (s in listOf(null, Space(allocatable = 6_400_000_000, total = 128_000_000_000))) {
             space = s
-            fake.beforeOp = { _, path -> error("nothing should happen, but: $path") }
+            fake.beforeOp = { op, path -> check(op == Op.LIST) { "nothing should happen, but: $op $path" } }
             trial(list) shouldBe DrillReport(notEnoughRoom = true)
             fake.beforeOp = null
         }
@@ -211,6 +211,16 @@ class RestoreDrillTest {
         }
 
     @Test
+    fun `a copy left by a killed app is removed before the free space is measured`(): Unit = runBlocking {
+        backUp()
+        val list = entries()
+        fake.addFile("$scratch/.kc-restore-old", 5_000)
+        space = Space(allocatable = 6_400_000_000, total = 128_000_000_000)
+        trial(list) shouldBe DrillReport(notEnoughRoom = true)
+        fake.files(scratch).shouldBeEmpty()
+    }
+
+    @Test
     fun `lost before the check, continued, tried, and still not free to delete (S8a drill)`(): Unit = runBlocking {
         // The home computer disappears while the third file is copied: before anything about it was verified.
         fake.failAfterBytes(Op.WRITE, 5_000, matches = { it.toString().endsWith("/.kc-tmp-j-2") })
@@ -236,10 +246,26 @@ class RestoreDrillTest {
         trial(listOf(entry("Other/app.apk"), entry("Other/.nomedia"))) shouldBe DrillReport(noBackup = true)
     }
 
-    private fun entry(rel: String, size: Long = 1_000) = BackupEntry(
+    private fun entry(rel: String, size: Long = 1_000, content: String = rel) = BackupEntry(
         rootRel,
-        Manifest.Line(rel, "$phone/$rel", size, mtime = 1, "a".repeat(64), verifiedAt = 1, nameChanged = false),
+        Manifest.Line(
+            rel,
+            "$phone/$rel",
+            size,
+            mtime = 1,
+            sha256 = "%064x".format(content.hashCode().toLong() and 0xffffffffL),
+            verifiedAt = 1,
+            nameChanged = false,
+        ),
     )
+
+    @Test
+    fun `of a copy that was made again the newer one is tried`() {
+        val list = listOf(entry("A/1.jpg"), entry("A/2.jpg"), entry("A/1 (2).jpg", content = "A/1.jpg"))
+        repeat(10) { seed ->
+            RestoreDrill.choose(list, Random(seed)).map { it.name }.toSet() shouldBe setOf("2.jpg", "1 (2).jpg")
+        }
+    }
 
     @Test
     fun `the choice mixes folders and kinds, stays small and changes from trial to trial`() {

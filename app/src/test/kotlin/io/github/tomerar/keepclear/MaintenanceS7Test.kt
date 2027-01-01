@@ -176,10 +176,18 @@ class MaintenanceS7Test {
         switches.lookInBackground = true
         run()
         val checked = p.app.maintenancePrefs.lastCheckedAt
+        p.add("$download/app.apk", size = 5_000, mtime = System.currentTimeMillis() - 1_000)
+        run()
+        val waiting = switches.waiting!!
+        assertEquals(1, waiting.files)
+        val checkedAgain = p.app.maintenancePrefs.lastCheckedAt
+        assertTrue(checkedAgain!! >= checked!!)
+        p.remove("$download/app.apk")
         p.catalog.before = { error("MediaStore is away") }
         p.media.failure = { IllegalStateException("away") }
         assertEquals(BackgroundLook.Outcome.INCOMPLETE, run())
-        assertEquals(checked, p.app.maintenancePrefs.lastCheckedAt)
+        assertEquals(checkedAgain, p.app.maintenancePrefs.lastCheckedAt)
+        assertEquals("half a look doesn't replace what a whole one counted", waiting, switches.waiting)
         val retry = ListenableWorker.Result.retry()
         val done = ListenableWorker.Result.success()
         val incomplete = BackgroundLook.Outcome.INCOMPLETE
@@ -255,6 +263,28 @@ class MaintenanceS7Test {
         assertEquals(0L, switches.summaryShownAt)
         assertEquals("what is older than two weeks says nothing", false, policy(at = noon - 15 * day))
         assertTrue(policy(at = noon - 13 * day))
+    }
+
+    @Test
+    fun `T16 turned off in Android's settings, nothing is marked as shown, and it shows once it is allowed`() {
+        switches.weeklySummary = true
+        val scope = runBlocking { InventoryAccess.current(p.app) }.tag
+        switches.waiting = WaitingFacts(2, 5, noon - 1_000, scope, noon)
+        val manager = p.app.getSystemService(NotificationManager::class.java)
+
+        fun channel(importance: Int) = manager.createNotificationChannel(
+            android.app.NotificationChannel(NotificationChannels.SUMMARY, "x", importance),
+        )
+        channel(NotificationManager.IMPORTANCE_NONE)
+        summary(noon)
+        manager.deleteNotificationChannel(NotificationChannels.SUMMARY)
+        shadowOf(manager).setNotificationsEnabled(false)
+        summary(noon)
+        assertEquals(0, shown().size)
+        assertEquals(0L to 0L, switches.summaryShownAt to switches.seenAt)
+        shadowOf(manager).setNotificationsEnabled(true)
+        summary(noon)
+        assertEquals(1, shown().size)
     }
 
     private fun policy(at: Long) =

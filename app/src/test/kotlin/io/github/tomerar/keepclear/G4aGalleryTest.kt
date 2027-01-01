@@ -38,7 +38,9 @@ class G4aGalleryTest {
     val tmp = TemporaryFolder()
 
     private val fakes = GalleryFakes()
-    private val work = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** One thing at a time, like the main thread the app's controller runs on. */
+    private val work = CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1))
     private var created = 0
     private val controller = GalleryController(
         coordinator = lazyCoordinator(),
@@ -303,6 +305,29 @@ class G4aGalleryTest {
         busy = false
         controller.continueRun()
         assertEquals(2, until { it.phase == GalleryPhase.DONE }.groups.size)
+    }
+
+    @Test
+    fun `the end of a stopped run never replaces that Continue waits for a file action (C237)`() {
+        // The controller's own thread, moved on by hand: the run's result arrives after the user tapped Continue.
+        val queue = java.util.concurrent.LinkedBlockingQueue<Runnable>()
+        val byHand = object : kotlinx.coroutines.CoroutineDispatcher() {
+            override fun dispatch(context: kotlin.coroutines.CoroutineContext, block: Runnable) = queue.put(block)
+        }
+        val scope = CoroutineScope(SupervisorJob() + byHand)
+        val c = GalleryController(lazyCoordinator(), { fakes.scope }, { { live } }, scope, fileActionActive = { busy })
+
+        fun step() = checkNotNull(queue.poll(10, java.util.concurrent.TimeUnit.SECONDS)) { "nothing to do" }.run()
+        blockRead(3, CompletableDeferred())
+        c.start(GalleryFakes.summary(library()), scanComplete = true)
+        while (!(c.state.value.running && c.state.value.done >= 2)) step()
+        c.stop()
+        while (c.state.value.phase != GalleryPhase.STOPPED) step()
+        busy = true
+        c.continueRun()
+        step()
+        assertEquals(GalleryPhase.PAUSED_FOR_FILE_ACTION, c.state.value.phase)
+        scope.cancel()
     }
 
     @Test

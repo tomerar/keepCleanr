@@ -28,6 +28,7 @@ import io.github.tomerar.keepclear.core.designsystem.component.KcButtonStyle
 import io.github.tomerar.keepclear.core.designsystem.component.KcCard
 import io.github.tomerar.keepclear.core.i18n.R
 import io.github.tomerar.keepclear.engine.classify.Total
+import io.github.tomerar.keepclear.engine.move.CheckResult
 import io.github.tomerar.keepclear.engine.move.MoveJob
 import io.github.tomerar.keepclear.engine.restore.DrillReport
 import java.time.Instant
@@ -153,6 +154,15 @@ class TrialStore(private val prefs: SharedPreferences) {
             putInt(TRIED, report.tried)
             putInt(DAMAGED, report.damaged)
         }
+    }
+
+    /**
+     * A second check of every copy found them all right, so an earlier practice with damage says nothing about now.
+     * Another practice doesn't clear it: that one reads other files.
+     */
+    fun checkedAgain(job: MoveJob, result: CheckResult) {
+        val whole = result.ok > 0 && result.damaged + result.missing + result.unproven == 0 && !result.interrupted
+        if (whole && load()?.let { it.isOf(job) && !it.passed } == true) prefs.edit(commit = true) { clear() }
     }
 
     private companion object {
