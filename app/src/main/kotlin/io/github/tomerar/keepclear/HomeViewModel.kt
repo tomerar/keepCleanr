@@ -118,6 +118,8 @@ data class HomeUiState(
     /** Maintenance S5: the downloads waiting for the user; null before a scan. */
     val downloads: DownloadsUi? = null,
     val downloadsNotice: DownloadsNotice? = null,
+    /** S8c: a screen of Android or another app couldn't be opened. */
+    val screenMissing: Boolean = false,
     /** S8b: goes up when a reminder was set or taken back, so the groups look again. */
     val decisionsVersion: Int = 0,
     /** U1: when the phone was last read to the end, also in an earlier run of the app; null when never. */
@@ -345,7 +347,15 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     /** SAFE-10: the user is about to open Android's app-info screen for [pkg]. */
     fun openingAppInfo(pkg: String) {
-        viewModelScope.launch { appInfoOpened = pkg to freeNow() }
+        measuring = viewModelScope.launch { appInfoOpened = pkg to freeNow() }
+    }
+
+    private var measuring: Job? = null
+
+    /** S8c: Android's screen didn't open, so what becomes free later has nothing to do with that app. */
+    fun appInfoNotOpened() {
+        measuring?.cancel()
+        appInfoOpened = null
     }
 
     fun setApps(apps: List<AppEntry>) = _state.update { it.copy(apps = apps) }
@@ -741,6 +751,9 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             recomputeDownloads()
         }
     }
+
+    /** S8c: [opened] is false when the phone doesn't have the screen that was asked for. */
+    fun screenOpened(opened: Boolean) = _state.update { it.copy(screenMissing = !opened) }
 
     fun dismissDownloadsNotice() = _state.update { it.copy(downloadsNotice = null) }
 

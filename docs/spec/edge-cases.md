@@ -159,6 +159,15 @@ Test kinds: **U** = JVM unit/property with `FakeStorageGateway`, **I** = instrum
 | E-PR-6 | The drive could still answer from the phone's memory | The practice is offered only after the second check (MOVE-15). For a place that isn't read back it is never offered. | U |
 | E-PR-7 | A practice found damage, and the copies were repaired | Another practice is offered after a second check found every copy right, and not before: a practice that happens to read other files proves nothing. A copy that was made again is tried instead of the damaged one that stays beside it. | U, I |
 
+### Apps and Android's own screens (maintenance S8c)
+
+| ID | Trigger | Behaviour | Test |
+|---|---|---|---|
+| E-AP-1 | Android has no record of when an app was last opened (history lost, a restored phone, an app used only through its widgets) | "No record of use", apart from the unused ones; nothing suggests removing it. | U, I, UI |
+| E-AP-2 | Usage access is off, was never decided, or was taken back | Nothing about any app is read; the tab explains what the access is for. | I |
+| E-AP-3 | An app's size can't be read | It isn't listed; no size is guessed. | I |
+| E-AP-4 | The phone has no such settings screen, keeps it to itself, or the app was just removed | A notice says so. Space that becomes free later isn't credited to that app. | I, UI |
+
 ### The user's own groups (maintenance S8b)
 
 | ID | Trigger | Behaviour | Test |

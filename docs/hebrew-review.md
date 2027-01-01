@@ -11,7 +11,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 **new** and **changed** strings are new since the last review; `reviewed` ones are unchanged. After a review,
 `python3 scripts/hebrew-review.py --mark-reviewed` makes the current texts the new baseline.
 
-1066 Hebrew strings; 691 new since the last review (576 new, 115 changed).
+1076 Hebrew strings; 701 new since the last review (586 new, 115 changed).
 
 ## Contents
 
@@ -25,14 +25,14 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 - [Downloads](#downloads) (43, 43 new since last review)
 - [Move to backup and restore](#move-to-backup-and-restore) (243, 141 new since last review)
 - [Trash](#trash) (54, 27 new since last review)
-- [Apps](#apps) (34, 7 new since last review)
+- [Apps](#apps) (43, 16 new since last review)
 - [Settings](#settings) (61, 39 new since last review)
 - [Help, history and About](#help-history-and-about) (71, 71 new since last review)
 - [Nextcloud set-up (Settings › Advanced)](#nextcloud-set-up-settings--advanced) (25, 11 new since last review)
 - [Notifications](#notifications) (7, 5 new since last review)
 - [Device check (test builds)](#device-check-test-builds) (9, 1 new since last review)
 - [Launcher shortcuts](#launcher-shortcuts) (6, 6 new since last review)
-- [Other](#other) (154, 154 new since last review)
+- [Other](#other) (155, 155 new since last review)
 - [Explanations (why / if deleted)](#explanations-why--if-deleted) (96, 16 new since last review)
 - [Not used in code](#not-used-in-code) (2, 2 new since last review)
 
@@ -116,7 +116,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `home_lane_elsewhere` | None on the phone. Some on the memory card or another drive | אין בטלפון. יש בכרטיס הזיכרון או בכונן אחר |  | **new** (new since last review) |
 | `home_lane_empty` | Nothing here right now | אין כאן כלום כרגע |  | **new** (new since last review) |
 | `home_notice_dismiss` | Close | לסגור | Review (categories, groups, item preview), Downloads, Other | **new** (new since last review) |
-| `home_see_details` | See details | לראות פרטים | Other | **new** (new since last review) |
+| `home_see_details` | See details | לראות פרטים | Apps, Other | **new** (new since last review) |
 | `home_storage_line` | %1$s used · %2$s free | %1$s בשימוש · %2$s פנויים |  | reviewed |
 | `home_total_move_body` | Photos and videos to back up, check, then free. | תמונות וסרטונים לגבות, לבדוק ואז לפנות. |  | reviewed |
 | `home_total_review_body` | Screenshots, big videos, old-phone folders. Nothing is deleted unless you choose it. | צילומי מסך, סרטונים גדולים, תיקיות מהטלפון הקודם. שום דבר לא נמחק בלי שתבחרו. |  | **changed** (new since last review) |
@@ -699,8 +699,8 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `app_hint_spotify` | In Spotify: Settings › Storage › Remove all downloads. | ב-Spotify: הגדרות › אחסון › הסרת כל ההורדות. |  | reviewed |
 | `app_hint_telegram` | In Telegram: Settings › Data and Storage › Storage Usage › Clear cache. | בטלגרם: הגדרות › נתונים ואחסון › שימוש באחסון › ניקוי מטמון. |  | reviewed |
 | `app_hint_youtube` | In YouTube: You › Downloads, then remove what you don't need. | ביוטיוב: אתם › הורדות, ואז להסיר את מה שלא צריך. |  | reviewed |
-| `app_info` | Open app info | לפתוח את פרטי האפליקציה |  | reviewed |
-| `app_open` | Open app | לפתוח את האפליקציה |  | reviewed |
+| `app_info` | Open app info | לפתוח את פרטי האפליקציה | Other | reviewed |
+| `app_open` | Open app | לפתוח את האפליקציה | Other | reviewed |
 | `apps_access_body` | To show apps you haven't opened in months. Read on this phone only. Turn on "Usage access" for KeepClear on the next screen. | כדי להראות אפליקציות שלא נפתחו כבר חודשים. המידע נקרא רק בטלפון. במסך הבא צריך להפעיל „גישה לנתוני שימוש” עבור KeepClear. |  | reviewed |
 | `apps_access_button` | Turn on usage access | להפעיל גישה לנתוני שימוש |  | reviewed |
 | `apps_access_title` | See app sizes and when you last used them | לראות כמה מקום כל אפליקציה תופסת ומתי השתמשו בה |  | reviewed |
@@ -711,9 +711,18 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `apps_last_used` | [one] Last opened about %1$s month ago / [other] Last opened about %1$s months ago | [one] נפתחה לאחרונה לפני בערך חודש / [two] נפתחה לאחרונה לפני בערך חודשיים / [other] נפתחה לאחרונה לפני בערך %1$s חודשים |  | reviewed |
 | `apps_loading` | Reading the list of apps… | KeepClear קורא את רשימת האפליקציות… |  | **new** (new since last review) |
 | `apps_never_used` | No record of use | אין תיעוד של שימוש |  | reviewed |
+| `apps_no_record_body` | Android can't say when these apps were last opened. They may well be in use. | אנדרואיד לא יודע מתי האפליקציות האלה נפתחו לאחרונה. ייתכן מאוד שהן בשימוש. |  | **new** (new since last review) |
 | `apps_open_app_content` | See files inside apps' own folders | לראות קבצים בתוך התיקיות של אפליקציות |  | **new** (new since last review) |
 | `apps_others` | Other apps by size | שאר האפליקציות, לפי גודל |  | **new** (new since last review) |
+| `apps_part` | %1$s: %2$s | %1$s: %2$s | Other | **new** (new since last review) |
+| `apps_part_app` | The app itself | האפליקציה עצמה | Other | **new** (new since last review) |
+| `apps_part_app_body` | This space comes back only when the app is removed. | המקום הזה מתפנה רק כשמסירים את האפליקציה. | Other | **new** (new since last review) |
+| `apps_part_cache` | Temporary files | קבצים זמניים | Other | **new** (new since last review) |
+| `apps_part_cache_body` | The app makes them again. On Android's app info screen: "Storage", then "Clear cache". | האפליקציה יוצרת אותם מחדש. במסך פרטי האפליקציה של אנדרואיד: „אחסון” ואז „ניקוי מטמון”. | Other | **new** (new since last review) |
+| `apps_part_data` | The app's data | הנתונים של האפליקציה | Other | **new** (new since last review) |
+| `apps_part_data_body` | This can be chats, downloads and settings, and KeepClear can't see inside. Be careful with "Clear storage" on Android's screen: it deletes all of it for good. | אלה יכולים להיות צ׳אטים, הורדות והגדרות, ו-KeepClear לא רואה מה יש שם. כדאי להיזהר עם „ניקוי נפח האחסון” במסך של אנדרואיד: זה מוחק את הכול לצמיתות. | Other | **new** (new since last review) |
 | `apps_split` | App %1$s · Data %2$s · Temporary files %3$s | אפליקציה %1$s · נתונים %2$s · קבצים זמניים %3$s |  | **new** (new since last review) |
+| `apps_storage_button` | Open Android's storage screen | לפתוח את מסך האחסון של אנדרואיד |  | **new** (new since last review) |
 | `apps_title` | Apps | אפליקציות |  | reviewed |
 | `apps_total` | Apps take %1$s. | אפליקציות תופסות %1$s. |  | reviewed |
 | `apps_uninstall` | Uninstall | להסיר |  | reviewed |
@@ -1053,6 +1062,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `manage_space_trash` | In the trash: %1$s | בסל המחזור: %1$s |  | **new** (new since last review) |
 | `manage_space_trash_empty` | The trash is empty. | סל המחזור ריק. |  | **new** (new since last review) |
 | `manage_space_trash_note` | Files in the trash are deleted for good after 30 days, or right away when you empty it. | קבצים בסל נמחקים לצמיתות אחרי 30 יום, או מיד כשמרוקנים אותו. |  | **new** (new since last review) |
+| `screen_missing` | This phone doesn't have that screen, or doesn't let KeepClear open it. | אין בטלפון הזה מסך כזה, או שהוא לא נותן ל-KeepClear לפתוח אותו. |  | **new** (new since last review) |
 | `space_clear` | Clear the measurements | למחוק את המדידות |  | **new** (new since last review) |
 | `space_clear_note` | The daily numbers are deleted for good. Your goal and your files stay as they are. | המספרים היומיים יימחקו לצמיתות. היעד והקבצים שלכם נשארים כמו שהם. |  | **new** (new since last review) |
 | `space_clear_question` | Clear the daily measurements? | למחוק את המדידות היומיות? |  | **new** (new since last review) |

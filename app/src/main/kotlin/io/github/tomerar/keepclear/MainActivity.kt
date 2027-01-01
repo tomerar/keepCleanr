@@ -440,19 +440,16 @@ class MainActivity : ComponentActivity() {
                             onScanAgain = vm::scan,
                         ),
                         appsActions = AppsActions(
-                            onAllowUsageAccess = {
-                                runCatching {
-                                    startActivity(Intent(android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS))
-                                }
-                            },
+                            onAllowUsageAccess = { open(vm, SystemScreens.usageAccess()) },
+                            onOpenApp = { pkg -> open(vm, SystemScreens.app(this@MainActivity, pkg)) },
+                            onOpenStorage = { open(vm, SystemScreens.storage()) },
+                            onMissingSeen = { vm.screenOpened(true) },
                             onUninstall = { pkg ->
                                 // Android's own uninstall window; KeepClear never removes an app itself.
                                 // SAFETY-9: never in trial mode (the screen explains; this is the backstop).
-                                if (!app.testMode.isOn) {
-                                    runCatching { startActivity(Intent(Intent.ACTION_DELETE, "package:$pkg".toUri())) }
-                                }
+                                if (!app.testMode.isOn) open(vm, SystemScreens.uninstall(pkg))
                             },
-                            onOpenAppInfo = ::openAppInfo,
+                            onOpenAppInfo = { pkg -> open(vm, SystemScreens.appInfo(pkg)) },
                             testModeOn = testModeOn,
                             // Owner brief H4 item 8: Android 15+ archive, where the app's store supports it.
                             canArchive = { pkg -> AppArchive.canArchive(this@MainActivity, pkg) },
@@ -471,10 +468,10 @@ class MainActivity : ComponentActivity() {
                                     startActivity(Intent(android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS))
                                 }
                             },
-                            onOpenApp = { pkg -> packageManager.getLaunchIntentForPackage(pkg)?.let(::startActivity) },
+                            onOpenApp = { pkg -> open(vm, SystemScreens.app(this@MainActivity, pkg)) },
                             onOpenAppInfo = { pkg ->
                                 vm.openingAppInfo(pkg)
-                                openAppInfo(pkg)
+                                if (!open(vm, SystemScreens.appInfo(pkg))) vm.appInfoNotOpened()
                             },
                         ),
                         testMode = TestModeUi(
@@ -731,13 +728,9 @@ class MainActivity : ComponentActivity() {
         packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
     }.getOrDefault(pkg)
 
-    private fun openAppInfo(pkg: String) {
-        runCatching {
-            startActivity(
-                Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$pkg".toUri()),
-            )
-        }
-    }
+    /** S8c: a phone without the screen says so. */
+    private fun open(vm: HomeViewModel, screens: List<Intent>): Boolean =
+        SystemScreens.open(this, screens).also { vm.screenOpened(it) }
 
     /**
      * Owner brief H4 item 7: the in-app language. Android 13+ keeps it per app (LocaleManager); on Android 11–12

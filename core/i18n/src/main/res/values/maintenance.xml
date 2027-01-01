@@ -212,4 +212,15 @@
     <string name="groups_forget_reminder">Remove the reminder</string>
     <string name="groups_notice_no_reminder">The reminder was removed.</string>
     <string name="groups_exclude_full">1,000 files were taken out of this group, which is the most it can keep. Changing its rules may work better.</string>
+
+    <string name="apps_no_record_body">Android can\'t say when these apps were last opened. They may well be in use.</string>
+    <string name="apps_storage_button">Open Android\'s storage screen</string>
+    <string name="apps_part">%1$s: %2$s</string>
+    <string name="apps_part_data">The app\'s data</string>
+    <string name="apps_part_data_body">This can be chats, downloads and settings, and KeepClear can\'t see inside. Be careful with \"Clear storage\" on Android\'s screen: it deletes all of it for good.</string>
+    <string name="apps_part_cache">Temporary files</string>
+    <string name="apps_part_cache_body">The app makes them again. On Android\'s app info screen: \"Storage\", then \"Clear cache\".</string>
+    <string name="apps_part_app">The app itself</string>
+    <string name="apps_part_app_body">This space comes back only when the app is removed.</string>
+    <string name="screen_missing">This phone doesn\'t have that screen, or doesn\'t let KeepClear open it.</string>
 </resources>

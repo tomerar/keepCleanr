@@ -189,6 +189,13 @@ Decisions C187–C193 in [progress.md](../progress.md). Nothing here is on the d
 - **The form**: name, kind, place, age, size and a word in the name, with what it matches right now. Saving needs a name and at least one rule.
 - The wording never suggests folders: "every file stays in its folder".
 
+### S8c (2027-01-01): what an app keeps (maintenance; REV-6, REV-12, REV-13)
+
+- **Apps tab**, three lists: "Not opened in about 6 months" (only with a recorded last use), "No record of use" / „אין תיעוד של שימוש” with "They may well be in use", and the other apps.
+- **A tap on an app** opens a sheet: its data, temporary files and the app itself, the largest first, each with its size and where it is cleared. Under it "Open app" and "Open app info".
+- **At the end of the list**: "Open Android's storage screen" / „לפתוח את מסך האחסון של אנדרואיד”.
+- A screen the phone doesn't have is said in a short notice. A button never does nothing.
+
 ## 1. First launch & onboarding (ONB-1…3)
 
 ### 1.1 Intro (3 pages, skippable)
