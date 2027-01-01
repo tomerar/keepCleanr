@@ -53,7 +53,7 @@ keepclear/
 │   ├─ storage-media/  (Android)# MediaStore queries, generations, trash/delete requests
 │   ├─ safety/         (JVM)    # SafetyGuard, ProtectedPaths, ActionExecutor (delegates to gateways), dry-run
 │   ├─ hash/           (JVM)    # streaming SHA-256 (java.security), HashCache logic
-│   ├─ database/       (Android)# Room: ScanItem, HashCacheEntry, TrashEntry, MoveJob, MoveFile, Receipt, Exclusion
+│   ├─ database/       (Android)# Room: ScanItem, HashCacheEntry, TrashEntry, MoveJob, MoveFile, Receipt, Exclusion, inventory and review (ADR 0016)
 │   ├─ rules/          (JVM)    # classification rules + junk filters + recycle-bin DB (JSON assets) + loader
 │   ├─ jobs/           (Android)# WorkManager workers, FGS (dataSync), UIDT wrapper (API 34+)
 │   ├─ i18n/           (Android)# strings (en, he), plurals, locale config, formatter wrappers
@@ -176,6 +176,8 @@ data class ActionPlan(id: UUID, ops: List<PlannedOp>, totalBytes: Long, confirme
 3. **Present**: feature ViewModels aggregate by `group` into cards with count/bytes; Home shows SAFE/REVIEW/MOVE totals.
 4. **Act**: user selection → `ActionPlan` → confirm sheet → guard → executor.
 5. **Trash**: executor calls `TrashManager.trash(op)`; trash index updated; Home recomputes.
+
+Inventory storage (Room schema 9, ADR 0016, `RoomInventoryStore`): `inventory_source` (one checkpoint per MediaStore volume or walked root), `inventory_row` (published rows), `inventory_stage` and `inventory_run` (one unfinished run, invisible), `inventory_meta` (the revision every publication must find unchanged), `review_item` (written only by a publication) and `review_decision` (written only by the user's tap). Everything except the decisions can be read again from the phone. A later run drops what an abandoned one left behind.
 
 Hashing policy: SAFE duplicate decisions use size → 4 KiB head+tail prehash → **full SHA-256**; never partial hashes for a decision ([02](../research/02-reference-apps.md), [03](../research/03-other-oss.md) czkawka pipeline). Hash cache keyed by `(KPath, size, mtime, mediaGeneration)`.
 
