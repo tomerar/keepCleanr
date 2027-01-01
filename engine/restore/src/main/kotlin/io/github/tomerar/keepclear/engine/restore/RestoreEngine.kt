@@ -11,7 +11,6 @@ import io.github.tomerar.keepclear.engine.move.Manifest
 import io.github.tomerar.keepclear.engine.trash.RestorePathValidator
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import java.security.MessageDigest
 import java.time.Instant
 import java.time.ZoneOffset
 import java.util.UUID
@@ -444,11 +443,7 @@ class RestoreEngine(
     /** D1: free space reached the reserve; the restore stops before this file. */
     private class OutOfRoom : Exception()
 
-    /** D1: the drive sent more bytes than the manifest says the file has. */
-    private class TooLong : Exception()
-
     private suspend fun restoreOne(entry: BackupEntry): Outcome {
-        val expected = entry.line.sha256
         // Resolved again right before acting (SAFETY-6): the phone may have changed since the plan.
         val placement = resolve(entry)
         when (placement.where) {
@@ -462,8 +457,7 @@ class RestoreEngine(
 
             Where.ORIGINAL, Where.RESTORE_FOLDER -> {}
         }
-        val onDrive = target.stat(entry.targetRel)
-        if (onDrive == null || !onDrive.isFile || onDrive.size != entry.line.size) return Outcome.Damaged
+        if (!isWhole(target, entry)) return Outcome.Damaged
 
         val destination = placement.path!!
         val redirected = placement.where == Where.RESTORE_FOLDER
@@ -473,46 +467,19 @@ class RestoreEngine(
         }
         // D1: measured again right before writing; stop cleanly instead of eating into the reserve.
         val now = runCatching { space.measure() }.getOrNull()
+        currentCoroutineContext().ensureActive()
         if (now == null || entry.line.size > now.room) throw OutOfRoom()
         val dest = KPath.Local(destination)
         val dir = mkdirs(dest.parent!!)
-        val temp = ".kc-restore-${newId()}"
-        val tempPath = dir.child(temp)
-        val digest = MessageDigest.getInstance("SHA-256")
-        try {
-            phone.create(dir, temp).use { out ->
-                target.openRead(entry.targetRel).use { input ->
-                    val buf = ByteArray(BUFFER)
-                    var total = 0L
-                    while (true) {
-                        currentCoroutineContext().ensureActive()
-                        val n = input.read(buf)
-                        if (n < 0) break
-                        total += n
-                        // D1: never write past the size the manifest gives (a hostile server can stream forever).
-                        if (total > entry.line.size) throw TooLong()
-                        digest.update(buf, 0, n)
-                        out.write(buf, 0, n)
-                    }
-                }
-            }
-            val copied = digest.digest().joinToString("") { "%02x".format(it) }
-            // Read from the drive must match the manifest, and the file on the phone must match again.
-            if (copied != expected || hashOnPhone(tempPath.absolute) != expected) {
-                runCatching { phone.delete(tempPath) }
-                return Outcome.Damaged
-            }
-            val final = rename(tempPath, dir, dest.name)
-            return Outcome.Restored(final, redirected)
-        } catch (e: TooLong) {
-            runCatching { phone.delete(tempPath) }
-            return Outcome.Damaged
+        val temp = dir.child("$TEMP_PREFIX${newId()}")
+        if (!fetchVerified(target, phone, entry, temp)) return Outcome.Damaged
+        return try {
+            Outcome.Restored(rename(temp, dir, dest.name), redirected)
         } catch (e: java.io.IOException) {
-            // Includes raw stream failures (a full phone): never leave a partial temporary file behind.
-            runCatching { phone.delete(tempPath) }
+            removeTemp(phone, temp)
             throw e
         } catch (e: kotlinx.coroutines.CancellationException) {
-            runCatching { phone.delete(tempPath) }
+            removeTemp(phone, temp)
             throw e
         }
     }
@@ -577,7 +544,6 @@ class RestoreEngine(
     companion object {
         const val ROOT = "KeepClear"
         const val RESTORE_DIR = "Pictures/KeepClear Restored"
-        private const val BUFFER = 256 * 1024
         private const val MAX_NAME_TRIES = 100
     }
 }
