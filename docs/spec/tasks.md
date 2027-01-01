@@ -12,6 +12,10 @@ Rules for every milestone:
 
 ---
 
+## Storage maintenance assignment (owner 2027-01-01)
+
+The owner requests full S0–S8 delivery by Opus. Follow [delivery](../maintenance/04-delivery.md) and [builder handoff](../maintenance/OPUS.md). This is a scoped exception to the earlier freeze. The first test package is a checkpoint, not the end of the assignment. Keep this work isolated from ongoing gallery changes. Preserve all existing safety, CI, review and device gates. Record actual completion separately.
+
 ## Current gallery milestone (owner 2026-11-08)
 
 **G0 baseline reconciled; G1a internal JVM implementation exists; CI passed on `d079573` and the current PR head requires its applicable CI/review gate.** See [verification](../verification/gallery-g1a-2026-11-08.md). G1b is the next implementation milestone after that gate; it has not started. The owner accepted [D-G1…D-G8](gallery-decisions.md), asked for documentation on main and a complete builder handoff, and authorized staged gallery development as a scoped exception to the older freeze. Existing physical-device, safety and release gates remain pending. Do not request the same scope approval again or pretend those checks passed.
