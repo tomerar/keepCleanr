@@ -87,6 +87,8 @@ class MaintenanceS9ConcurrencyTest {
         fun open() = go.countDown()
     }
 
+    private fun Thread.isWaiting() = state == Thread.State.WAITING || state == Thread.State.TIMED_WAITING
+
     private fun start(): Deferred<BackgroundLook.Outcome> = scope.async(Dispatchers.IO) { look.run() }
 
     private fun <T> Deferred<T>.result(): T = runBlocking { await() }
@@ -119,6 +121,11 @@ class MaintenanceS9ConcurrencyTest {
     @Test
     fun `of many looks asked for together exactly one reads`() {
         val gate = Gate()
+        val readers = AtomicInteger()
+        look.onScreen = {
+            readers.incrementAndGet()
+            false
+        }
         val all = List(8) { start() }
         gate.awaitReader()
         // All the others end while the one that reads is still held.
@@ -134,7 +141,8 @@ class MaintenanceS9ConcurrencyTest {
         assertEquals(List(7) { BackgroundLook.Outcome.SKIPPED }, others)
         gate.open()
         assertEquals(1, all.map { it.result() }.count { it == BackgroundLook.Outcome.DONE })
-        assertEquals(1L, revision())
+        assertEquals("looks that took a step", 1, readers.get())
+        assertEquals("saved", 1L, revision())
     }
 
     @Test
@@ -146,7 +154,7 @@ class MaintenanceS9ConcurrencyTest {
                 // It must wait for this look. If it believes that nothing is running, it is back at once.
                 stopper = Thread { runBlocking { look.stop() } }.apply {
                     start()
-                    join(300)
+                    while (state != Thread.State.TERMINATED && !isWaiting()) Thread.onSpinWait()
                 }
             }
             false
@@ -225,6 +233,59 @@ class MaintenanceS9ConcurrencyTest {
         assertEquals(0, staged())
         assertEquals(BackgroundLook.Outcome.DONE, start().result())
         assertEquals(1L, revision())
+    }
+
+    @Test
+    fun `after a provider or a database that failed the next look has its turn and is saved`() {
+        val failures = listOf<Pair<String, () -> Unit>>(
+            "MediaStore" to {
+                p.catalog.before = { throw IllegalStateException("away") }
+                p.media.failure = { IllegalStateException("away") }
+            },
+            "the database" to {
+                p.app.database.openHelper.writableDatabase.execSQL(
+                    "CREATE TRIGGER full BEFORE INSERT ON inventory_run BEGIN SELECT RAISE(ABORT, 'disk full'); END",
+                )
+            },
+        )
+        for ((who, fail) in failures) {
+            val before = states()
+            val revision = revision()
+            fail()
+            assertEquals(who, BackgroundLook.Outcome.INCOMPLETE, start().result())
+            if (who == "the database") assertEquals(before to revision, states() to revision())
+            p.catalog.before = null
+            p.media.failure = null
+            p.app.database.openHelper.writableDatabase.execSQL("DROP TRIGGER IF EXISTS full")
+            assertEquals("$who is back", BackgroundLook.Outcome.DONE, start().result())
+            assertEquals(0, staged())
+        }
+    }
+
+    @Test
+    fun `ended at the moment of saving, either all of it is saved or nothing`() {
+        lateinit var running: Deferred<BackgroundLook.Outcome>
+        val known = CountDownLatch(1)
+        atPublication {
+            known.await(20, TimeUnit.SECONDS)
+            running.cancel()
+        }
+        running = start()
+        known.countDown()
+        runBlocking { running.join() }
+        val saved = runBlocking { p.app.inventory.ledger().keys }
+        when (revision()) {
+            1L -> assertEquals(
+                setOf("$ROOT/Download/old.pdf") to 1,
+                saved to states().count { it.source.name == ROOT || !p.walks },
+            )
+
+            else -> assertEquals(emptySet<String>() to emptyList<Any>(), saved to states())
+        }
+        assertEquals(0, staged())
+        assertEquals("nothing is counted for a look that was ended", null, switches.waiting)
+        assertEquals(BackgroundLook.Outcome.DONE, start().result())
+        assertEquals(setOf("$ROOT/Download/old.pdf"), runBlocking { p.app.inventory.ledger().keys })
     }
 
     @Test
