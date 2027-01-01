@@ -16,7 +16,7 @@ The record of the S0–S8 program ([backlog](04-delivery.md), [verification plan
 | S8a | Guided backup and practice restore | TESTED | [#87](https://github.com/tomerar/keepCleanr/pull/87), on top of #86 |
 | S8b | Virtual groups | TESTED | [#88](https://github.com/tomerar/keepCleanr/pull/88), on top of #87 |
 | S8c | App guidance | TESTED | [#89](https://github.com/tomerar/keepCleanr/pull/89), on top of #88 |
-| S8d | Gallery integration | TESTED | PR_LINK_S8D, on top of #89 |
+| S8d | Gallery integration | TESTED | [#90](https://github.com/tomerar/keepCleanr/pull/90), on top of #89 |
 | S8e | Final regression and handoff | NOT_STARTED | – |
 
 ## S0: baseline
