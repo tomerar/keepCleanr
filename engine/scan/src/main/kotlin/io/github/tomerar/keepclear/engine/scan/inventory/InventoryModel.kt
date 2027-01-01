@@ -76,7 +76,7 @@ data class SourceState(
     val version: String? = null,
     /** Every change up to this generation has been read; null for a walk. */
     val generation: Long? = null,
-    /** When the whole source was last read completely; null until that has happened once in this [scope]. */
+    /** When the whole source was last read, except its [holes]; null until that happened once in this [scope]. */
     val lastFullAt: Long? = null,
     val available: Boolean = true,
     /** When the source stopped being available; null while it is. */

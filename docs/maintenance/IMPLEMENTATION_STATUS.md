@@ -9,7 +9,7 @@ The record of the S0–S8 program ([backlog](04-delivery.md), [verification plan
 | S1 | Correctness tests and defects found by them | TESTED | [#80](https://github.com/tomerar/keepCleanr/pull/80) |
 | S2 | Incremental engine (pure Kotlin) | TESTED | [#81](https://github.com/tomerar/keepCleanr/pull/81), on top of #80 |
 | S3 | Inventory persistence (schema 9) | TESTED | [#82](https://github.com/tomerar/keepCleanr/pull/82), on top of #81 |
-| S4 | Foreground integration, both flavors | TESTED | this PR, on top of #82 |
+| S4 | Foreground integration, both flavors | TESTED | [#83](https://github.com/tomerar/keepCleanr/pull/83), on top of #82 |
 | S5 | Downloads review | NOT_STARTED | – |
 | S6 | Goal, history and trend | NOT_STARTED | – |
 | S7 | Optional background maintenance | NOT_STARTED | – |
@@ -105,3 +105,16 @@ Defects reproduced by a test and fixed here:
 - **Not incremental**: the folder walk (`foss`), and the second pass that looks into archives in every scan, as before.
 - **Limits**: with "Selected photos", and for photo access without All files access, MediaStore doesn't show everything; files it hides have no favourite flag. Their stored flag is "unknown" for MOVE. The classification of a granted WhatsApp folder in that mode is unchanged by this program.
 - **Rollback**: revert this PR; Home then scans as before and the old index fills again at the next scan.
+
+## Automated review of #80–#82 (2027-01-01)
+
+Six findings, all confirmed in the code and fixed on the PR they were about, then merged upwards. All but the second were reproduced by a failing test first.
+
+| PR | Found | Now |
+|---|---|---|
+| #80 | Losing photo access while music stays allowed is "partial" before and after, so names stayed on screen | The single permissions are compared |
+| #80 | A running classification could show its result after access was taken back (a suspension between the check and the update) | Check and update are one step. No test forces this timing; the order of the code rules it out |
+| #81 | One volume's changes were saved without their checkpoint when a later volume failed | Nothing is staged until every volume answered |
+| #81 | The fallback reader never re-checked "Selected photos" | It is asked again at the end; no answer counts as changed. S4 also compares again on return |
+| #81 | A folder unreadable the first time counted as read: old files would later be "new" | They are baseline |
+| #82 | Favourite flags below an unreadable folder were still answered | Unknown, unless another source sees the file |

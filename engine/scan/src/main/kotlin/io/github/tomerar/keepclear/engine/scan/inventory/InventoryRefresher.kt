@@ -73,7 +73,8 @@ class InventoryRefresher(
             val media = readMedia(scope, saving)
             val walks = roots.associate { it.absolute to Walk(it.absolute) }
             val review = ArrayList<ScanItem>()
-            scanner(MediaSource { media.rows ?: trusted.query(null) }).scan(roots).collect { event ->
+            val rows = MediaSource { media.rows ?: trusted.query(null).also { media.fallbackRows = it } }
+            scanner(rows).scan(roots).collect { event ->
                 when (event) {
                     is ScanEvent.Batch -> {
                         emit(event)
@@ -115,7 +116,10 @@ class InventoryRefresher(
         }
     }
 
-    private class Media(val rows: List<MediaRow>?, val readings: List<MediaReading.Read>, val fallback: String?)
+    private class Media(val rows: List<MediaRow>?, val readings: List<MediaReading.Read>, val fallback: String?) {
+        /** What the trusted reader showed instead; null when it wasn't needed or couldn't answer either. */
+        var fallbackRows: List<MediaRow>? = null
+    }
 
     /** One walked root in this refresh. */
     private class Walk(val root: String) {
@@ -139,6 +143,7 @@ class InventoryRefresher(
         // The phone's own storage is always a volume: no volume at all is no answer, not an empty phone.
         if (volumes.isEmpty()) return Media(null, emptyList(), "no volumes")
         val readings = ArrayList<MediaReading.Read>()
+        val staging = ArrayList<suspend () -> Unit>()
         for (volume in volumes) {
             val source = SourceId.media(volume)
             // An unreadable store means nothing is known: the volume is then simply read in full.
@@ -147,7 +152,8 @@ class InventoryRefresher(
             when (val reading = reader.read(volume, state, scope, known.orEmpty())) {
                 is MediaReading.Read -> {
                     readings += reading
-                    saving.stage(source, reading.delta, known.orEmpty())
+                    val new = reading.delta.upserts.count { known == null || it.key !in known }
+                    staging += { saving.stage(source, reading.delta, new) }
                 }
 
                 // One volume without an answer: read everything the trusted way, and conclude nothing from it.
@@ -156,6 +162,8 @@ class InventoryRefresher(
                 }
             }
         }
+        // Only now: a change of one volume is never saved when its checkpoint won't be (another volume didn't answer).
+        staging.forEach { it() }
         return Media(readings.flatMap { it.rows }, readings, null)
     }
 
@@ -192,7 +200,9 @@ class InventoryRefresher(
             read[source] = SourceState(source, scope.tag, r.mark.version, r.mark.generation, lastFull)
         }
         for (w in walks.filter { it.finished }) {
-            read[w.source] = SourceState(w.source, WALK_SCOPE, lastFullAt = now, holes = w.holes.toList())
+            // A root that couldn't be listed at all wasn't read, however far the walk "got".
+            val lastFull = if (w.root in w.holes) before[w.source]?.lastFullAt else now
+            read[w.source] = SourceState(w.source, WALK_SCOPE, lastFullAt = lastFull, holes = w.holes.toList())
         }
         // The trusted reader says nothing about single volumes either: their rows wait, hidden, with their checkpoints.
         val states = read.values + before.values.filter { it.source !in read }.map { it.unavailable(now) }
@@ -203,6 +213,9 @@ class InventoryRefresher(
             val old = before[source]
             return old?.lastFullAt == null || old.scope != (read[source]?.scope ?: old.scope)
         }
+
+        /** What was hidden below an unreadable folder last time may be old: it is never announced as new. */
+        fun wasHole(source: SourceId, path: String) = before[source]?.copy(available = true)?.shows(path) == false
         val ledger = saving.read { ledger() }?.let { known ->
             val bySource = walks.associateBy { it.root }
             val sightings = review.mapNotNull { item ->
@@ -212,7 +225,8 @@ class InventoryRefresher(
                 } ?: return@mapNotNull null
                 // Seen by a source whose reading doesn't count (fallback, lost root): a fact for next time.
                 if (source !in read) return@mapNotNull null
-                ReviewSighting(item.path, source.key, ContentVersion.of(item), startsBaseline(source))
+                val old = startsBaseline(source) || wasHole(source, item.path)
+                ReviewSighting(item.path, source.key, ContentVersion.of(item), baseline = old)
             }
             val seenAnywhere = review.mapTo(HashSet()) { it.path }
             val kept = states.mapTo(HashSet()) { it.source.key }
@@ -241,7 +255,16 @@ class InventoryRefresher(
     private suspend fun stillAllowed(scope: AccessScope, media: Media): Boolean {
         if (access().tag != scope.tag) return false
         if (scope.media != AccessScope.Media.SELECTED) return true
-        return media.readings.all { reader.sameMembers(it.volume, it.rows) }
+        if (!media.readings.all { reader.sameMembers(it.volume, it.rows) }) return false
+        val shown = media.fallbackRows ?: return true
+        return try {
+            trusted.query(null).mapTo(HashSet()) { it.volume to it.id } == shown.mapTo(HashSet()) { it.volume to it.id }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Nobody can say whether a photo was taken back meanwhile.
+            false
+        }
     }
 
     /** The store for one refresh. The first failure ends saving, never the refresh; a cancellation always passes. */
@@ -263,11 +286,11 @@ class InventoryRefresher(
 
         suspend fun <T> read(block: suspend InventoryStore.() -> T): T? = if (run == null) null else attempt(block)
 
-        suspend fun stage(source: SourceId, delta: SourceDelta, known: Map<String, InventoryRow>) {
+        /** [new] of the rows in [delta] are not known yet; for the report only. */
+        suspend fun stage(source: SourceId, delta: SourceDelta, new: Int) {
             val r = run ?: return
             if (delta.isEmpty) return
             attempt { stage(r, source, delta) } ?: return
-            val new = delta.upserts.count { it.key !in known }
             added += new
             changed += delta.upserts.size - new
             removed += delta.removed.size
@@ -287,7 +310,8 @@ class InventoryRefresher(
                 val inode = ContentVersion.of(it).inode?.let { n -> "ino=$n" }
                 InventoryRow(it.path, it.path, it.size, it.mtimeMillis, inode, isFavorite = favourite)
             }
-            stage(walk.source, SourceDelta(rows.filter { known[it.key] != it }, emptyList()), known)
+            val upserts = rows.filter { known[it.key] != it }
+            stage(walk.source, SourceDelta(upserts, emptyList()), upserts.count { it.key !in known })
         }
 
         /** Everything published for a fully walked root that the walk didn't meet is gone, except below its holes. */
@@ -299,7 +323,7 @@ class InventoryRefresher(
                 if (keys.isEmpty()) return
                 after = keys.last()
                 val gone = keys.filter { it !in walk.seen && state.shows(it) }
-                stage(walk.source, SourceDelta(emptyList(), gone), emptyMap())
+                stage(walk.source, SourceDelta(emptyList(), gone), 0)
             }
         }
 

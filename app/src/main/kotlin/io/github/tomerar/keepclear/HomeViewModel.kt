@@ -58,6 +58,8 @@ data class HomeUiState(
     val totalBytes: Long = 0,
     val freeBytes: Long = 0,
     val mediaAccess: MediaAccess = MediaAccess.NONE,
+    /** U7: the single media permissions behind [mediaAccess]; "partial" before and after can still be less. */
+    val mediaGrants: Set<String> = emptySet(),
     /** null in the `play` flavor (no all-files access there, ADR 0005). */
     val allFiles: Boolean? = null,
     /** MSG-3: cloned-app storage that can be scanned, or that exists but is hidden from KeepClear. */
@@ -332,6 +334,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         val total: Long,
         val free: Long,
         val media: MediaAccess,
+        val grants: Set<String>,
         val allFiles: Boolean?,
         val granted: List<String>,
         val cloned: ClonedStorage,
@@ -345,6 +348,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             total = stat.totalBytes,
             free = stat.availableBytes,
             media = MediaAccess.current(app),
+            grants = MediaAccess.granted(app),
             allFiles = allFiles,
             granted = app.grantedFolders.keys.sorted(),
             cloned = ClonedApps.probe(
@@ -369,6 +373,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 totalBytes = p.total,
                 freeBytes = p.free,
                 mediaAccess = p.media,
+                mediaGrants = p.grants,
                 allFiles = p.allFiles,
                 spaceMode = SpaceMode.of(p.free),
                 cloned = p.cloned,
@@ -378,6 +383,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         if (AccessChange.reduced(before, _state.value) || selectionChanged()) hideResults()
         val after = _state.value
         val gainedAccess = before.mediaAccess != after.mediaAccess || before.allFiles != after.allFiles ||
+            before.mediaGrants != after.mediaGrants ||
             before.cloned.readable != after.cloned.readable ||
             before.grantedFolders != after.grantedFolders
         val canScan = after.mediaAccess != MediaAccess.NONE || after.grantedFolders.isNotEmpty()
@@ -386,11 +392,15 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         if (after.allFiles == true || after.grantedFolders.isNotEmpty()) loadTrash()
     }
 
-    /** "Selected photos": the user changed the selection since the shown result was made (no permission changes). */
+    /**
+     * "Selected photos": the user changed the selection since the shown result was made (no permission changes). When
+     * it can't be compared, because MediaStore didn't answer then or now, the phone is read again to be sure.
+     */
     private suspend fun selectionChanged(): Boolean {
-        val shown = selectedShown ?: return false
         val s = _state.value
-        return onlySelected(s) && s.scan is ScanState.Done && SelectedPhotos.visible(app.mediaCatalog) != shown
+        if (!onlySelected(s) || s.scan !is ScanState.Done) return false
+        val now = SelectedPhotos.visible(app.mediaCatalog)
+        return now == null || now != selectedShown
     }
 
     /** U7: forgets everything the last scan found; a scan or classification still running can't bring it back. */
@@ -466,7 +476,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     /** Android 14+ "Selected photos", without All files access (which shows everything anyway). */
     private fun onlySelected(s: HomeUiState) = s.mediaAccess == MediaAccess.PARTIAL && s.allFiles != true
 
-    /** The photos KeepClear was allowed to see when the shown result was made; null when that isn't the question. */
+    /** The photos KeepClear was allowed to see when the shown result was made; null when that isn't known. */
     private var selectedShown: Map<String, Set<Long>>? = null
 
     /** Refreshes in a row that ended because access changed meanwhile. */
@@ -498,14 +508,15 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             classifyRun(app.localGateway, classifier, items, System.currentTimeMillis(), app.hashCache)
         }
         if (!classifyRuns.isLatest(run)) return
+        // U7: nothing may suspend between this check and showing the result, or access taken back meanwhile is missed.
         evidence = ev
+        // M12: what is in Android's own trash right now (MediaStore IS_TRASHED), for the Trash screen.
+        val androidTrash = items.filter { it.isTrashed && it.ref is KPath.Media }
+        _state.update { it.copy(summary = summary, trash = it.trash.copy(android = androidTrash)) }
         // SET-3: the reminder can say how much is ready to clean without scanning in the background.
         withContext(Dispatchers.IO) {
             runCatching { app.reminderPrefs.lastJunkBytes = summary.phoneTotal(Category.SAFE).bytes }
         }
-        // M12: what is in Android's own trash right now (MediaStore IS_TRASHED), for the Trash screen.
-        val androidTrash = items.filter { it.isTrashed && it.ref is KPath.Media }
-        _state.update { it.copy(summary = summary, trash = it.trash.copy(android = androidTrash)) }
     }
 
     @Volatile private var trashRecovered = false

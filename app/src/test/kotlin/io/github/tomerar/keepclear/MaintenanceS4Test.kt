@@ -197,6 +197,22 @@ class MaintenanceS4Test {
     }
 
     @Test
+    fun `T05 U7 the same holds while MediaStore answers only the old way (PR 81 review)`() {
+        if (p.walks) p.allFiles(false)
+        p.deny(*MaintenancePhone.MEDIA)
+        p.grant(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
+        fill()
+        p.catalog.before = { throw MediaUnavailableException("no catalog") }
+        val vm = p.home()
+        vm.refresh()
+        p.awaitShown(vm)
+        assertTrue("$shots/7.png" in vm.names())
+        p.media.delete(p.media.truth().single { it.path == "$shots/7.png" }.id)
+        vm.refresh()
+        TestApp.awaitMain("read again") { vm.state.value.summary != null && "$shots/7.png" !in vm.names() }
+    }
+
+    @Test
     fun `LOW-1 T09 a nearly full phone is scanned and nothing is saved`() {
         p.free(blocks = 50_000) // 200 MB
         val vm = first()
