@@ -128,8 +128,11 @@ class MaintenanceS7Test {
             val vm = p.home()
             val reading = java.util.concurrent.CountDownLatch(1)
             val goOn = java.util.concurrent.CountDownLatch(1)
+            val together = java.util.concurrent.atomic.AtomicBoolean()
             val name = Thread.currentThread().name
             p.catalog.before = {
+                // Anything read while the look still stands at its first question is the user's scan next to it.
+                if (reading.count == 0L && goOn.count > 0) together.set(true)
                 if (reading.count > 0 && Thread.currentThread().name != name) {
                     reading.countDown()
                     goOn.await(5, java.util.concurrent.TimeUnit.SECONDS)
@@ -145,6 +148,7 @@ class MaintenanceS7Test {
             stop(vm)
             runBlocking { job.join() }
             assertEquals(BackgroundLook.Outcome.STOPPED, outcome.get())
+            assertFalse("the look ends before the user's scan reads anything", together.get())
             p.catalog.before = {}
         }
     }

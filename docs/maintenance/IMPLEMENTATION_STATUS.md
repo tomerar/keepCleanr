@@ -12,7 +12,7 @@ The record of the S0–S8 program ([backlog](04-delivery.md), [verification plan
 | S4 | Foreground integration, both flavors | TESTED | [#83](https://github.com/tomerar/keepCleanr/pull/83), on top of #82 |
 | S5 | Downloads review | TESTED | [#84](https://github.com/tomerar/keepCleanr/pull/84), on top of #83 |
 | S6 | Goal, history and trend | TESTED | [#85](https://github.com/tomerar/keepCleanr/pull/85), on top of #84 |
-| S7 | Optional background maintenance | TESTED, off by default | on top of #85 |
+| S7 | Optional background maintenance | TESTED, off by default | [#86](https://github.com/tomerar/keepCleanr/pull/86), on top of #85 |
 | S8 | S8a–S8e | NOT_STARTED | – |
 
 ## S0: baseline
