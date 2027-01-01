@@ -106,4 +106,37 @@
         <item quantity="other">%1$s new downloads wait for you · %2$s.</item>
     </plurals>
     <string name="summary_goal">%1$s missing to your goal.</string>
+
+    <string name="guide_title">Can you rely on your backup?</string>
+    <string name="guide_done">Done</string>
+    <string name="guide_next">Next step</string>
+    <string name="guide_later">Later</string>
+    <string name="guide_problem">Needs attention</string>
+    <string name="guide_cant">Not possible here</string>
+    <string name="guide_place">A place for the backup</string>
+    <string name="guide_place_how">A USB drive, or a computer at home over Wi-Fi.</string>
+    <string name="guide_copy">Files copied</string>
+    <string name="guide_copy_how">Choose what to back up above. KeepClear first checks that there is room, and never replaces a file that is already there.</string>
+    <string name="guide_copy_stopped">Not finished. What was copied stays there, and the backup goes on from the same file.</string>
+    <string name="guide_copy_partial">Some files weren\'t copied. They are listed in the summary above and stay on the phone.</string>
+    <string name="guide_check">Copies checked a second time</string>
+    <string name="guide_check_how">Every copy is read again and compared. Until then the originals stay on the phone.</string>
+    <string name="guide_check_guest">KeepClear connects to this computer without a name and password, so it only copies. The originals stay on the phone.</string>
+    <string name="guide_check_cant">This place can\'t be read again reliably, so the originals stay on the phone.</string>
+    <string name="guide_trial">A practice restore</string>
+    <string name="guide_trial_how">KeepClear restores up to 3 files to its own storage, compares them with the originals\' record and removes them again. Your own files don\'t change.</string>
+    <string name="guide_trial_cant">What comes back from this place may not be what is really stored there, so practising would prove nothing.</string>
+    <string name="guide_trial_passed">%1$s files came back exactly as they were · %2$s. This speaks for these files only.</string>
+    <string name="guide_trial_failed">%1$s of %2$s files didn\'t come back as they were. Keep the originals and check the whole backup.</string>
+    <string name="guide_trial_running">Practising a restore…</string>
+    <string name="guide_trial_not_there">This backup\'s place doesn\'t answer. Connect the drive, or check that the computer is on and on the same Wi-Fi.</string>
+    <string name="guide_trial_interrupted">The connection was lost in the middle, so nothing is known yet. Nothing was changed.</string>
+    <string name="guide_trial_no_backup">There is no KeepClear backup in this place to practise with.</string>
+    <string name="guide_trial_no_room">There is too little free space on the phone to practise.</string>
+    <string name="guide_trial_phone">The phone couldn\'t read or write a practice file, so nothing is known about the backup.</string>
+    <string name="guide_set_up">Set up a place at home</string>
+    <string name="guide_check_now">Check backup</string>
+    <string name="guide_try">Practise a restore</string>
+    <string name="guide_try_again">Practise again</string>
+    <string name="guide_stop">Stop</string>
 </resources>

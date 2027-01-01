@@ -10,6 +10,7 @@ All notable changes to KeepClear are documented here. Format: [Keep a Changelog]
 - Adopt the owner's 2026-11-08 gallery scope: zero additional payment, on-device-only similar/duplicate grouping, deterministic-first selective local AI, incremental reuse and reasoned keeper advice. Add requirements/architecture/accepted ADR policies, edge/threat/test/benchmark/phase annexes, source evidence and a complete builder handoff; link them from the main specs and record G1a as the next unimplemented milestone. No application feature, ML dependency, runtime approval or measured device result is included in this documentation change.
 
 ### Fixed
+- Stopping a restore in the middle no longer leaves an unfinished file among the photos (maintenance S8a).
 - Scans: when Android's media index can't answer, or a folder fails to open, the result is now marked incomplete instead of looking like an empty phone, a favourite is never offered under "Clean now" because its flag couldn't be read, and a failing media index no longer ends the scan (maintenance S1).
 - Privacy: after you take a permission back, names, previews and selections found with it leave the screen as soon as you return to KeepClear. The same happens when you take single photos out of "Selected photos" (maintenance U7).
 
@@ -19,6 +20,7 @@ All notable changes to KeepClear are documented here. Format: [Keep a Changelog]
 - Thumbnails, temp files, WhatsApp statuses older than 24 hours and OS junk now stay in "Clean now" even when they are recent (owner decision B1; rules v3). Favourites and everything else recent still go to Review.
 
 ### Added
+- "Can you rely on your backup?" on the Backup tab: what is done, what comes next, and a practice restore of up to 3 files into KeepClear's own storage. It changes none of your files and frees nothing (maintenance S8a).
 - Two new switches in Settings, both off: "Check once a day what's new" looks at names, sizes and dates in the background while the phone charges, and "Weekly summary" shows at most one notification a week, never at night. Neither deletes, moves or sends anything (maintenance S7, ADR 0017).
 - Free space goal: if you like, say how much free space you want. KeepClear shows what is missing, what could help and what would still be missing, and never cleans anything for it. The last 30 days of free space show as a line, with an estimate only when the days really carry one. You can clear the measurements at any time (maintenance S6).
 - What's new in Downloads: after a scan, Home says how many new or changed downloads wait for a decision. They are listed as installers, archives, documents and other files. You can keep a version, be reminded later, or move files to the trash in the usual way. Nothing is selected for you, files from before are never called new, and a file that changes is asked about again (maintenance S5).

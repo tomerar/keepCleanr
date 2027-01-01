@@ -188,6 +188,9 @@ data class MoveUiState(
     val drive: RemovableDrive? = null,
     /** Owner brief H1 item 11: the reminder was tapped: the job whose backup to check again, or null. */
     val recheck: String? = null,
+    /** Maintenance S8a: a trial restore that runs or just ended, and the last one that said something. */
+    val trial: TrialUi? = null,
+    val lastTrial: TrialRecord? = null,
 )
 
 /** F2: the computer at home is set up in Settings › Advanced: KeepClear opens it once, and saves it only then. */
@@ -253,7 +256,13 @@ class MoveViewModel(application: Application) : AndroidViewModel(application) {
                         check = r.check,
                         freeResult = r.freeResult,
                         restore = r.restore ?: it.restore?.takeUnless { s -> s.fromTask },
+                        trial = r.trial,
                     )
+                }
+                // Read after it ended: the trial writes its record before its result.
+                if (r.trial !is TrialUi.Running) {
+                    val last = withContext(Dispatchers.IO) { app.trials.load() }
+                    _state.update { it.copy(lastTrial = last) }
                 }
             }
         }
@@ -967,6 +976,50 @@ class MoveViewModel(application: Application) : AndroidViewModel(application) {
 
     /** The re-check offer was used or closed. */
     fun clearRecheck() = _state.update { it.copy(recheck = null) }
+
+    /**
+     * Maintenance S8a: restores a few files of this backup into KeepClear's own storage, compares them and removes
+     * them again. No file of the user is touched, so it also runs in test mode. It is no proof for freeing anything.
+     */
+    fun tryRestore(jobId: String) {
+        fun show(trial: TrialUi?) = controller.results.update { it.copy(trial = trial) }
+        controller.runTask(app, TaskKind.TRIAL, onCancelled = { show(null) }) { progress ->
+            show(TrialUi.Running(jobId))
+            val job = controller.store.job(jobId)
+            val report = job?.let { app.trialTarget(it)?.useTarget { target -> tryOut(target, job, progress) } }
+            if (job != null && report != null) app.trials.save(job, report, System.currentTimeMillis())
+            show(if (report == null) TrialUi.NotThere(jobId) else TrialUi.Done(jobId, report))
+        }
+    }
+
+    private suspend fun tryOut(
+        target: io.github.tomerar.keepclear.backup.BackupTarget,
+        job: MoveJob,
+        progress: (Int, Int) -> Unit,
+    ): io.github.tomerar.keepclear.engine.restore.DrillReport? {
+        val engine = io.github.tomerar.keepclear.engine.restore.RestoreEngine(
+            target,
+            app.localGateway,
+            app.protectedPaths,
+            phoneRoot,
+            phoneSpace,
+        )
+        val scratch = java.io.File(app.cacheDir, "trial").apply { mkdirs() }
+        return try {
+            io.github.tomerar.keepclear.engine.restore.RestoreDrill(
+                target,
+                app.localGateway,
+                io.github.tomerar.keepclear.core.storage.KPath.Local(scratch.absolutePath),
+                space = { app.trialSpace() },
+            ).run(engine.catalog(job.rootRel).orEmpty(), progress)
+        } catch (e: java.io.IOException) {
+            null
+        }
+    }
+
+    fun stopTrial() {
+        if (controller.task.value?.kind == TaskKind.TRIAL) controller.cancelTask()
+    }
 
     fun cancelCheck() {
         if (controller.task.value?.kind == TaskKind.CHECK) controller.cancelTask()
