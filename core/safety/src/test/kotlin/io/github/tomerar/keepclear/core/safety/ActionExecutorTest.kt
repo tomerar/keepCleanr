@@ -203,6 +203,29 @@ class ActionExecutorTest {
     }
 
     @Test
+    fun `T15 a folder renamed, swapped or made a backup after the preview leaves nothing to delete`(): Unit =
+        runBlocking {
+            val folder = "$ROOT/Download/old"
+            val shown = "$folder/Media/clip.mp4"
+            fake.addFile(shown, size = 30, mtime = 3)
+            val preview = fake.op(shown)
+            // Renamed: what was shown is not there any more, and where it went is protected.
+            fake.rename(KPath.Local("$folder/Media"), KPath.Local(folder), "Databases")
+            ran(executor().run(plan(preview))).skipped.single().reason shouldBe SkipReason.MISSING
+            // Another file took the place of the one that was shown.
+            fake.addFile(shown, size = 30, mtime = 3, seed = 9)
+            ran(executor().run(plan(preview))).skipped.single().reason shouldBe SkipReason.IDENTITY_CHANGED
+            // The folder became a backup place while the preview was open: the rules of the moment decide.
+            val before = fake.op(shown)
+            val now = ProtectedPaths(listOf(folder))
+            val report = ran(ActionExecutor(fake, SafetyGuard(now), now, handler, SESSION).run(plan(before)))
+            report.skipped.single().reason shouldBe SkipReason.PROTECTED
+            handler.performed.shouldBeEmpty()
+            fake.exists(shown) shouldBe true
+            fake.exists("$folder/Databases/clip.mp4") shouldBe true
+        }
+
+    @Test
     fun `a protected item is skipped with a reason, the rest of the plan still runs (D5)`(): Unit = runBlocking {
         val db = "$ROOT/Android/media/com.whatsapp/WhatsApp/Databases/msgstore.db.crypt14"
         val chats = "$ROOT/Android/media/com.whatsapp/WhatsApp"
