@@ -1,0 +1,460 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.tomerar.keepclear.core.database
+
+import androidx.room.Dao
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.PrimaryKey
+import androidx.room.Query
+import androidx.room.Upsert
+import androidx.room.withTransaction
+import io.github.tomerar.keepclear.engine.scan.inventory.Arrival
+import io.github.tomerar.keepclear.engine.scan.inventory.ContentVersion
+import io.github.tomerar.keepclear.engine.scan.inventory.InventoryRow
+import io.github.tomerar.keepclear.engine.scan.inventory.InventoryRun
+import io.github.tomerar.keepclear.engine.scan.inventory.InventoryStore
+import io.github.tomerar.keepclear.engine.scan.inventory.LedgerDelta
+import io.github.tomerar.keepclear.engine.scan.inventory.Publication
+import io.github.tomerar.keepclear.engine.scan.inventory.ReviewDecision
+import io.github.tomerar.keepclear.engine.scan.inventory.ReviewEntry
+import io.github.tomerar.keepclear.engine.scan.inventory.SourceDelta
+import io.github.tomerar.keepclear.engine.scan.inventory.SourceId
+import io.github.tomerar.keepclear.engine.scan.inventory.SourceState
+
+/**
+ * The published checkpoint of one source (ADR 0016). [published] is false for a source that was only staged so far:
+ * it has an id for its staged rows and is invisible. [holes] are folders joined with "//", which no path contains (a
+ * file name can hold a line break, but never a slash).
+ */
+@Entity(tableName = "inventory_source", indices = [Index("sourceKey", unique = true)])
+data class InventorySourceEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val sourceKey: String,
+    val published: Boolean,
+    val scope: String,
+    val version: String?,
+    val generation: Long?,
+    val lastFullAt: Long?,
+    val available: Boolean,
+    val unavailableSince: Long?,
+    val holes: String,
+)
+
+/**
+ * One published row. [path] is null when it is the row's own key (a walked file), so it isn't stored twice.
+ * [isFavorite] is null while nobody could say.
+ */
+@Entity(tableName = "inventory_row", primaryKeys = ["source", "rowKey"], indices = [Index("path")])
+data class InventoryRowEntity(
+    val source: Long,
+    val rowKey: String,
+    val path: String?,
+    val size: Long,
+    val mtimeMillis: Long,
+    val identity: String?,
+    val mime: String?,
+    val isFavorite: Boolean?,
+    val isTrashed: Boolean,
+    val generation: Long?,
+)
+
+/** What a run wants to change; no query but the publishing one reads it. [removal]: the row is gone. */
+@Entity(tableName = "inventory_stage", primaryKeys = ["run", "source", "rowKey"])
+data class InventoryStageEntity(
+    val run: Long,
+    val source: Long,
+    val rowKey: String,
+    val removal: Boolean,
+    val path: String?,
+    val size: Long,
+    val mtimeMillis: Long,
+    val identity: String?,
+    val mime: String?,
+    val isFavorite: Boolean?,
+    val isTrashed: Boolean,
+    val generation: Long?,
+)
+
+/** A run being prepared. Gone when it was published, dropped, or replaced by a later one. */
+@Entity(tableName = "inventory_run")
+data class InventoryRunEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val base: Long,
+)
+
+/** One row (id 0): the published revision, which every publication has to find unchanged. */
+@Entity(tableName = "inventory_meta")
+data class InventoryMetaEntity(
+    @PrimaryKey val id: Int = 0,
+    val revision: Long,
+)
+
+/** What refreshes know about a file in the review area. Written only by a publication. */
+@Entity(tableName = "review_item")
+data class ReviewItemEntity(
+    @PrimaryKey val path: String,
+    val source: String,
+    val size: Long,
+    val mtimeSeconds: Long,
+    val inode: Long?,
+    val arrival: String,
+    val firstSeenAt: Long,
+    val versionSeenAt: Long,
+)
+
+/** What the user decided about one version of a file. Written only by the user's tap. */
+@Entity(tableName = "review_decision")
+data class ReviewDecisionEntity(
+    @PrimaryKey val path: String,
+    val size: Long,
+    val mtimeSeconds: Long,
+    val inode: Long?,
+    val kind: String,
+    val decidedAt: Long,
+    val dueAt: Long?,
+)
+
+/** One row of [InventoryDao.flags]. */
+data class FavouriteFlag(val path: String, val isFavorite: Boolean)
+
+@Dao
+interface InventoryDao {
+    @Query("SELECT revision FROM inventory_meta WHERE id = 0")
+    suspend fun revision(): Long?
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun createMeta(meta: InventoryMetaEntity)
+
+    /** The compare-and-set every publication depends on: 0 when someone else published first. */
+    @Query("UPDATE inventory_meta SET revision = revision + 1 WHERE id = 0 AND revision = :expected")
+    suspend fun claim(expected: Long): Int
+
+    @Insert
+    suspend fun createRun(run: InventoryRunEntity): Long
+
+    @Query("SELECT COUNT(*) FROM inventory_run WHERE id = :run")
+    suspend fun hasRun(run: Long): Int
+
+    @Query("DELETE FROM inventory_run")
+    suspend fun dropRuns()
+
+    @Query("DELETE FROM inventory_run WHERE id = :run")
+    suspend fun dropRun(run: Long)
+
+    @Query("DELETE FROM inventory_stage")
+    suspend fun dropStages()
+
+    @Query("DELETE FROM inventory_stage WHERE run = :run")
+    suspend fun dropStage(run: Long)
+
+    @Query("SELECT COUNT(*) FROM inventory_stage")
+    suspend fun stagedRows(): Int
+
+    @Query("SELECT * FROM inventory_source WHERE published = 1 ORDER BY id")
+    suspend fun sources(): List<InventorySourceEntity>
+
+    @Query("SELECT id FROM inventory_source WHERE sourceKey = :key")
+    suspend fun sourceId(key: String): Long?
+
+    @Insert
+    suspend fun createSource(source: InventorySourceEntity): Long
+
+    @Upsert
+    suspend fun putSource(source: InventorySourceEntity)
+
+    @Query("DELETE FROM inventory_source WHERE id NOT IN (:keep)")
+    suspend fun dropSourcesExcept(keep: List<Long>)
+
+    @Query("DELETE FROM inventory_row WHERE source NOT IN (SELECT id FROM inventory_source)")
+    suspend fun dropRowsWithoutSource()
+
+    /** One page of a source's rows in key order; pages keep the cursor window small. */
+    @Query("SELECT * FROM inventory_row WHERE source = :source AND rowKey > :after ORDER BY rowKey LIMIT :limit")
+    suspend fun rows(source: Long, after: String, limit: Int): List<InventoryRowEntity>
+
+    @Query("SELECT * FROM inventory_row WHERE source = :source AND rowKey IN (:keys)")
+    suspend fun rows(source: Long, keys: List<String>): List<InventoryRowEntity>
+
+    @Query("SELECT rowKey FROM inventory_row WHERE source = :source AND rowKey > :after ORDER BY rowKey LIMIT :limit")
+    suspend fun keys(source: Long, after: String, limit: Int): List<String>
+
+    @Query("SELECT COUNT(*) FROM inventory_row")
+    suspend fun countRows(): Int
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun stage(rows: List<InventoryStageEntity>)
+
+    @Query(
+        "INSERT OR REPLACE INTO inventory_row " +
+            "(source, rowKey, path, size, mtimeMillis, identity, mime, isFavorite, isTrashed, generation) " +
+            "SELECT source, rowKey, path, size, mtimeMillis, identity, mime, isFavorite, isTrashed, generation " +
+            "FROM inventory_stage WHERE run = :run AND removal = 0",
+    )
+    suspend fun applyUpserts(run: Long)
+
+    @Query(
+        "DELETE FROM inventory_row WHERE rowid IN (SELECT r.rowid FROM inventory_stage s " +
+            "CROSS JOIN inventory_row r ON r.source = s.source AND r.rowKey = s.rowKey " +
+            "WHERE s.run = :run AND s.removal = 1)",
+    )
+    suspend fun applyRemovals(run: Long)
+
+    @Query("SELECT * FROM review_item")
+    suspend fun reviewItems(): List<ReviewItemEntity>
+
+    @Upsert
+    suspend fun putReviewItems(items: List<ReviewItemEntity>)
+
+    @Query("DELETE FROM review_item WHERE path IN (:paths)")
+    suspend fun dropReviewItems(paths: List<String>)
+
+    @Query("SELECT * FROM review_decision")
+    suspend fun decisions(): List<ReviewDecisionEntity>
+
+    @Upsert
+    suspend fun putDecisions(decisions: List<ReviewDecisionEntity>)
+
+    @Query("DELETE FROM review_decision WHERE path IN (:paths)")
+    suspend fun dropDecisions(paths: List<String>)
+
+    @Query("DELETE FROM review_decision WHERE decidedAt < :before AND path NOT IN (SELECT path FROM review_item)")
+    suspend fun dropOldDecisions(before: Long)
+
+    /** The favourite flag of every path some readable source could say it for; a "yes" from any of them wins. */
+    @Query(
+        "SELECT path, MAX(isFavorite) AS isFavorite FROM (" +
+            "SELECT r.path AS path, r.isFavorite AS isFavorite FROM inventory_row r " +
+            "JOIN inventory_source s ON s.id = r.source " +
+            "WHERE r.path IN (:paths) AND s.published = 1 AND s.available = 1 " +
+            "UNION ALL SELECT r.rowKey, r.isFavorite FROM inventory_source s " +
+            "JOIN inventory_row r ON r.source = s.id " +
+            "WHERE r.rowKey IN (:paths) AND r.path IS NULL AND s.published = 1 AND s.available = 1" +
+            ") WHERE isFavorite IS NOT NULL GROUP BY path",
+    )
+    suspend fun flags(paths: List<String>): List<FavouriteFlag>
+}
+
+/**
+ * The inventory in the app database (ADR 0016, schema 9). Everything a run stages stays invisible until [publish],
+ * which writes rows, checkpoints, the review ledger and the next revision in one transaction, or nothing at all. No
+ * transaction is open while storage is read: staging commits small batches of its own.
+ */
+class RoomInventoryStore(private val db: KeepClearDatabase) : InventoryStore {
+    private val dao = db.inventoryDao()
+
+    override suspend fun begin(): InventoryRun = db.withTransaction {
+        dao.dropStages()
+        dao.dropRuns()
+        dao.createMeta(InventoryMetaEntity(revision = 0))
+        val base = checkNotNull(dao.revision())
+        InventoryRun(dao.createRun(InventoryRunEntity(base = base)), base)
+    }
+
+    override suspend fun states(): List<SourceState> = dao.sources().mapNotNull { it.toState() }
+
+    override suspend fun rows(source: SourceId): Map<String, InventoryRow> {
+        val id = dao.sourceId(source.key) ?: return emptyMap()
+        val all = HashMap<String, InventoryRow>()
+        var after = ""
+        while (true) {
+            val page = dao.rows(id, after, PAGE)
+            if (page.isEmpty()) return all
+            after = page.last().rowKey
+            page.forEach { all[it.rowKey] = it.toRow() }
+        }
+    }
+
+    override suspend fun rows(source: SourceId, keys: List<String>): Map<String, InventoryRow> {
+        val id = dao.sourceId(source.key) ?: return emptyMap()
+        return keys.chunked(CHUNK).flatMap { dao.rows(id, it) }.associate { it.rowKey to it.toRow() }
+    }
+
+    override suspend fun keys(source: SourceId, after: String?, limit: Int): List<String> {
+        val id = dao.sourceId(source.key) ?: return emptyList()
+        return dao.keys(id, after.orEmpty(), limit)
+    }
+
+    override suspend fun ledger(): Map<String, ReviewEntry> =
+        dao.reviewItems().mapNotNull { it.toEntry() }.associateBy { it.path }
+
+    override suspend fun stage(run: InventoryRun, source: SourceId, delta: SourceDelta) {
+        val rows = delta.upserts.asSequence().map { it to false } +
+            delta.removed.asSequence().map { InventoryRow(it, it, 0, 0) to true }
+        for (chunk in rows.chunked(CHUNK)) {
+            db.withTransaction {
+                // Dropped by a later begin(): nothing more to prepare, and publishing will say so.
+                if (dao.hasRun(run.id) == 0) return@withTransaction
+                val id = dao.sourceId(source.key) ?: dao.createSource(unpublished(source))
+                dao.stage(chunk.map { (row, removal) -> row.toStage(run.id, id, removal) })
+            }
+        }
+    }
+
+    override suspend fun publish(run: InventoryRun, states: List<SourceState>, ledger: LedgerDelta): Publication =
+        db.withTransaction {
+            val current = dao.hasRun(run.id) == 1 && dao.claim(run.base) == 1
+            if (current) {
+                dao.applyRemovals(run.id)
+                dao.applyUpserts(run.id)
+                val kept = states.map { state ->
+                    val id = dao.sourceId(state.source.key) ?: dao.createSource(unpublished(state.source))
+                    dao.putSource(state.toEntity(id))
+                    id
+                }
+                dao.dropSourcesExcept(kept)
+                dao.dropRowsWithoutSource()
+                ledger.upserts.chunked(CHUNK).forEach { chunk -> dao.putReviewItems(chunk.map { it.toEntity() }) }
+                ledger.removed.chunked(CHUNK).forEach { dao.dropReviewItems(it) }
+            }
+            dao.dropStage(run.id)
+            dao.dropRun(run.id)
+            if (current) Publication.Published(run.base + 1) else Publication.Superseded
+        }
+
+    override suspend fun discard(run: InventoryRun) = db.withTransaction {
+        dao.dropStage(run.id)
+        dao.dropRun(run.id)
+    }
+
+    /**
+     * Owner decision P2: favourite or not, for the paths the published inventory can answer for. A path that is
+     * missing from the result is unknown (never read, hidden, or read without MediaStore), and counts as a favourite.
+     */
+    suspend fun favourites(paths: Collection<String>): Map<String, Boolean> =
+        paths.distinct().chunked(FLAG_CHUNK).flatMap { dao.flags(it) }.associate { it.path to it.isFavorite }
+
+    private fun unpublished(source: SourceId) = InventorySourceEntity(
+        sourceKey = source.key,
+        published = false,
+        scope = "",
+        version = null,
+        generation = null,
+        lastFullAt = null,
+        available = false,
+        unavailableSince = null,
+        holes = "",
+    )
+
+    private fun InventorySourceEntity.toState(): SourceState? = SourceId.parse(sourceKey)?.let {
+        SourceState(
+            it,
+            scope,
+            version,
+            generation,
+            lastFullAt,
+            available,
+            unavailableSince,
+            if (holes.isEmpty()) emptyList() else holes.split(HOLE_SEPARATOR),
+        )
+    }
+
+    private fun SourceState.toEntity(id: Long) = InventorySourceEntity(
+        id,
+        source.key,
+        true,
+        scope,
+        version,
+        generation,
+        lastFullAt,
+        available,
+        unavailableSince,
+        holes.joinToString(HOLE_SEPARATOR),
+    )
+
+    private fun InventoryRowEntity.toRow() = InventoryRow(
+        rowKey,
+        path ?: rowKey,
+        size,
+        mtimeMillis,
+        identity,
+        mime,
+        isFavorite,
+        isTrashed,
+        generation,
+    )
+
+    private fun InventoryRow.toStage(run: Long, source: Long, removal: Boolean) = InventoryStageEntity(
+        run,
+        source,
+        key,
+        removal,
+        path.takeIf { it != key },
+        size,
+        mtimeMillis,
+        identity,
+        mime,
+        isFavorite,
+        isTrashed,
+        generation,
+    )
+
+    /** An entry written by a newer version with a value this one doesn't know is left alone and not shown. */
+    private fun ReviewItemEntity.toEntry(): ReviewEntry? =
+        Arrival.entries.firstOrNull { it.name == arrival }?.let {
+            ReviewEntry(path, source, ContentVersion(size, mtimeSeconds, inode), it, firstSeenAt, versionSeenAt)
+        }
+
+    private fun ReviewEntry.toEntity() = ReviewItemEntity(
+        path,
+        source,
+        version.size,
+        version.mtimeSeconds,
+        version.inode,
+        arrival.name,
+        firstSeenAt,
+        versionSeenAt,
+    )
+
+    private companion object {
+        const val PAGE = 2_000
+
+        /** Below SQLite's limit of 999 variables per statement on old versions. */
+        const val CHUNK = 500
+
+        /** [InventoryDao.flags] names every path twice. */
+        const val FLAG_CHUNK = 250
+        const val HOLE_SEPARATOR = "//"
+    }
+}
+
+/** The user's decisions about versions of files (ADR 0016). Separate from the scans' own records on purpose. */
+class ReviewDecisions(private val db: KeepClearDatabase) {
+    private val dao = db.inventoryDao()
+
+    suspend fun all(): Map<String, ReviewDecision> = dao.decisions().mapNotNull { e ->
+        ReviewDecision.Kind.entries.firstOrNull { it.name == e.kind }?.let {
+            ReviewDecision(e.path, ContentVersion(e.size, e.mtimeSeconds, e.inode), it, e.decidedAt, e.dueAt)
+        }
+    }.associateBy { it.path }
+
+    suspend fun put(decisions: List<ReviewDecision>) = db.withTransaction {
+        decisions.chunked(CHUNK).forEach { chunk ->
+            dao.putDecisions(
+                chunk.map {
+                    ReviewDecisionEntity(
+                        it.path,
+                        it.version.size,
+                        it.version.mtimeSeconds,
+                        it.version.inode,
+                        it.kind.name,
+                        it.decidedAt,
+                        it.dueAt,
+                    )
+                },
+            )
+        }
+    }
+
+    suspend fun remove(paths: Collection<String>) = db.withTransaction {
+        paths.chunked(CHUNK).forEach { dao.dropDecisions(it) }
+    }
+
+    /** Forgets decisions made before [before] about files that aren't in the review any more. */
+    suspend fun forgetOld(before: Long) = dao.dropOldDecisions(before)
+
+    private companion object {
+        const val CHUNK = 500
+    }
+}

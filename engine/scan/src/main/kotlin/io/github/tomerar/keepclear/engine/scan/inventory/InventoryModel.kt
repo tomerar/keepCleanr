@@ -33,7 +33,8 @@ data class SourceId(val kind: Kind, val name: String) {
 
 /**
  * One member of a source: what was last observed there. [key] is the MediaStore id or the path; never a fact about
- * any other source. MediaStore flags exist only on media rows (a walk can't know them).
+ * any other source. A walk can't see MediaStore's flags: a walked row carries what the same refresh learned about its
+ * path from MediaStore, and [isFavorite] is null while nobody could say (owner decision P2: unknown is not "no").
  */
 data class InventoryRow(
     val key: String,
@@ -42,12 +43,12 @@ data class InventoryRow(
     val mtimeMillis: Long,
     val identity: String? = null,
     val mime: String? = null,
-    val isFavorite: Boolean = false,
+    val isFavorite: Boolean? = false,
     val isTrashed: Boolean = false,
     val generation: Long? = null,
 ) {
     fun toMedia(volume: String) =
-        MediaRow(key.toLong(), volume, path, size, mtimeMillis, mime, isFavorite, isTrashed, generation ?: 0)
+        MediaRow(key.toLong(), volume, path, size, mtimeMillis, mime, isFavorite == true, isTrashed, generation ?: 0)
 
     companion object {
         fun of(row: MediaRow) = InventoryRow(

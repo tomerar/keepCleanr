@@ -82,7 +82,9 @@ class InventoryRefresher(
                             .groupBy { item ->
                                 walks.values.filter { it.holds(item.path) }.maxByOrNull { it.root.length }
                             }
-                            .forEach { (walk, items) -> if (walk != null) saving.walked(walk, items) }
+                            .forEach { (walk, items) ->
+                                if (walk != null) saving.walked(walk, items, scope.media == AccessScope.Media.ALL)
+                            }
                     }
 
                     is ScanEvent.Unreadable -> {
@@ -190,10 +192,9 @@ class InventoryRefresher(
         for (w in walks.filter { it.finished }) {
             read[w.source] = SourceState(w.source, WALK_SCOPE, lastFullAt = now, holes = w.holes.toList())
         }
-        val states = read.values + before.values.filter { it.source !in read }.map { old ->
-            // The trusted reader says nothing about single volumes: their last checkpoints stay as they were.
-            if (media.fallback != null && old.source.kind == SourceId.Kind.MEDIA) old else old.unavailable(now)
-        }.filterNot { it.unavailableSince != null && now - it.unavailableSince > FORGET_AFTER }
+        // The trusted reader says nothing about single volumes either: their rows wait, hidden, with their checkpoints.
+        val states = read.values + before.values.filter { it.source !in read }.map { it.unavailable(now) }
+            .filterNot { it.unavailableSince != null && now - it.unavailableSince > FORGET_AFTER }
 
         fun startsBaseline(source: SourceId): Boolean {
             if (source.kind == SourceId.Kind.MEDIA && scope.media == AccessScope.Media.SELECTED) return true
@@ -270,10 +271,20 @@ class InventoryRefresher(
             removed += delta.removed.size
         }
 
-        suspend fun walked(walk: Walk, items: List<ScanItem>) {
+        /** [flagsComplete]: MediaStore showed every file, so one it doesn't list isn't a favourite. */
+        suspend fun walked(walk: Walk, items: List<ScanItem>, flagsComplete: Boolean) {
             items.forEach { walk.seen += it.path }
             val known = read { rows(walk.source, items.map { it.path }) } ?: return
-            val rows = items.map { InventoryRow(it.path, it.path, it.size, it.mtimeMillis, it.identity) }
+            val rows = items.map {
+                val favourite = when {
+                    it.isFavorite -> true
+                    flagsComplete && it.flagsKnown -> false
+                    else -> known[it.path]?.isFavorite
+                }
+                // The device number in an identity changes at a restart; only what is stable is worth a write.
+                val inode = ContentVersion.of(it).inode?.let { n -> "ino=$n" }
+                InventoryRow(it.path, it.path, it.size, it.mtimeMillis, inode, isFavorite = favourite)
+            }
             stage(walk.source, SourceDelta(rows.filter { known[it.key] != it }, emptyList()), known)
         }
 

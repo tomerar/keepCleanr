@@ -15,7 +15,9 @@ import androidx.room.RoomDatabase
  * (owner decision 1.3, auto-migration 4→5); 6 = move_file.verifiedBy (M17b, how a copy was verified; nullable,
  * auto-migration 5→6); 7 = move_file.verifyBootId and move_file.verifyAttach (D4, where each file's first check
  * ran; nullable, auto-migration 6→7); 8 = G1b gallery cache (`gallery_feature`, `gallery_state`; new recomputable
- * tables only, no existing column or row touched, auto-migration 7→8, C205).
+ * tables only, no existing column or row touched, auto-migration 7→8, C205); 9 = maintenance S3 (ADR 0016: the
+ * `inventory_*` tables, recomputable by the next refresh, and `review_item` / `review_decision`; new tables only,
+ * auto-migration 8→9).
  */
 @Database(
     entities = [
@@ -27,8 +29,15 @@ import androidx.room.RoomDatabase
         MoveFileEntity::class,
         GalleryFeatureEntity::class,
         GalleryStateEntity::class,
+        InventorySourceEntity::class,
+        InventoryRowEntity::class,
+        InventoryStageEntity::class,
+        InventoryRunEntity::class,
+        InventoryMetaEntity::class,
+        ReviewItemEntity::class,
+        ReviewDecisionEntity::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -38,6 +47,7 @@ import androidx.room.RoomDatabase
         AutoMigration(from = 5, to = 6),
         AutoMigration(from = 6, to = 7),
         AutoMigration(from = 7, to = 8),
+        AutoMigration(from = 8, to = 9),
     ],
 )
 abstract class KeepClearDatabase : RoomDatabase() {
@@ -51,6 +61,8 @@ abstract class KeepClearDatabase : RoomDatabase() {
 
     /** Gallery cache only; hand it to [RoomGalleryFeatureStore], never the whole database (GAL-13). */
     abstract fun galleryDao(): GalleryDao
+
+    abstract fun inventoryDao(): InventoryDao
 
     companion object {
         const val NAME = "keepclear.db"
