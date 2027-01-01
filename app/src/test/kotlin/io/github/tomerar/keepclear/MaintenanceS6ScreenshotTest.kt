@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.tomerar.keepclear
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -46,7 +47,8 @@ class MaintenanceS6ScreenshotTest(private val locale: String, private val night:
         val s = Shots(compose, locale, night)
         s.app(SpacePhone.near)
         s.capture("space_reached")
-        compose.onNodeWithTag("setGoal").performClick()
+        // Without a touch: its fading ripple would be in the picture on some machines.
+        compose.onNodeWithTag("setGoal").performSemanticsAction(SemanticsActions.OnClick)
         s.capture("space_goal")
     }
 
