@@ -37,6 +37,8 @@ SCREENS = [
     ("Swipe review", ["SwipeReview"]),
     # G4a: "Find similar photos" (the review lane's read-only comparison).
     ("Similar photos", ["Gallery"]),
+    # Storage maintenance S5: what is new in Downloads (maintenance.xml).
+    ("Downloads", ["Downloads"]),
     # MainActivity's own strings are the notification question before a backup and the shared backup summary.
     ("Move to backup and restore", ["MoveScreen", "MoveSupport", "MoveViewModel", "RestoreUi", "NetworkDrive",
                                     "OpenedTarget", "MoveNotifications", "MoveController", "MoveWorker",
@@ -62,6 +64,7 @@ PREFIXES = [
     ("Apps", ["apps_", "app_"]),
     ("Swipe review", ["swipe_"]),
     ("Similar photos", ["gallery_"]),
+    ("Downloads", ["downloads_", "group_downloads_", "why_downloads_", "if_deleted_downloads_"]),
     ("Notifications", ["reminder_text", "reminder_title", "reminder_channel"]),
     ("Settings", ["settings_", "reminder_setting", "test_mode", "choice_kept", "choice_junk_list"]),
     ("Nextcloud set-up (Settings › Advanced)", ["nextcloud_"]),
@@ -181,9 +184,10 @@ def render() -> str:
     order = [name for name, _ in SCREENS] + ["Launcher shortcuts", "Other", "Explanations (why / if deleted)",
                                              "Not used in code"]
     # PR H3: help.xml holds the offline Help's long texts.
-    en = {**load(RES / "values/strings.xml"), **load(RES / "values/explanations.xml"), **load(RES / "values/help.xml")}
+    en = {**load(RES / "values/strings.xml"), **load(RES / "values/explanations.xml"), **load(RES / "values/help.xml"),
+          **load(RES / "values/maintenance.xml")}
     he = {**load(RES / "values-iw/strings.xml"), **load(RES / "values-iw/explanations.xml"),
-          **load(RES / "values-iw/help.xml")}
+          **load(RES / "values-iw/help.xml"), **load(RES / "values-iw/maintenance.xml")}
     explanation_keys = set(load(RES / "values/explanations.xml"))
     used = usages()
     baseline = reviewed()

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="downloads_title">מה חדש בהורדות</string>
+    <plurals name="downloads_home_ready">
+        <item quantity="one">‏%1$s מחכה להחלטה שלכם.</item>
+        <item quantity="two">‏%1$s מחכים להחלטה שלכם.</item>
+        <item quantity="other">‏%1$s מחכים להחלטה שלכם.</item>
+    </plurals>
+    <string name="downloads_home_existing">אין שום דבר חדש. קבצים גדולים מקודם: %1$s.</string>
+    <string name="downloads_first_look">‏KeepClear יודע עכשיו מה יש בהורדות. קבצים שיגיעו מעכשיו יופיעו כאן.</string>
+    <string name="downloads_nothing_new">אין שום דבר חדש מאז הפעם האחרונה שעברתם כאן.</string>
+    <string name="downloads_not_up_to_date">הסריקה לא הסתיימה או שלא היה אפשר לשמור אותה, ולכן ייתכן שחסרים כאן קבצים חדשים.</string>
+    <string name="downloads_media_only">‏KeepClear רואה בהורדות רק תמונות, סרטונים ושמע. מסמכים, קובצי התקנה וקבצים דחוסים לא מופיעים כאן.</string>
+    <string name="downloads_intro">קבצים חדשים, וקבצים שהשתנו מאז שהחלטתם. שום דבר לא נמחק בלי שתבחרו.</string>
+    <string name="downloads_existing_header">היו כאן כבר קודם</string>
+    <plurals name="downloads_later">
+        <item quantity="one">‏%1$s נדחה. הוא יחזור לכאן ב-%2$s.</item>
+        <item quantity="two">‏%1$s נדחו. הראשון יחזור לכאן ב-%2$s.</item>
+        <item quantity="other">‏%1$s נדחו. הראשון יחזור לכאן ב-%2$s.</item>
+    </plurals>
+    <string name="downloads_checked">סריקה מלאה אחרונה: %1$s</string>
+    <string name="downloads_keep">להשאיר את הגרסה הזאת</string>
+    <string name="downloads_keep_note">היא לא תופיע כאן שוב, אלא אם הקובץ ישתנה.</string>
+    <string name="downloads_later_button">להזכיר מאוחר יותר</string>
+    <string name="downloads_later_title">מתי זה יחזור לכאן?</string>
+    <string name="downloads_later_note">לא תגיע התראה. זה יופיע כאן בפעם הבאה שתפתחו את KeepClear אחרי המועד.</string>
+    <string name="downloads_later_tomorrow">מחר</string>
+    <string name="downloads_later_week">בעוד שבוע</string>
+    <string name="downloads_later_month">בעוד חודש</string>
+    <plurals name="downloads_notice_kept">
+        <item quantity="one">‏%1$s נשאר כמו שהוא עכשיו.</item>
+        <item quantity="two">‏%1$s נשארים כמו שהם עכשיו.</item>
+        <item quantity="other">‏%1$s נשארים כמו שהם עכשיו.</item>
+    </plurals>
+    <plurals name="downloads_notice_later">
+        <item quantity="one">‏%1$s יחזור לכאן ב-%2$s.</item>
+        <item quantity="two">‏%1$s יחזרו לכאן ב-%2$s.</item>
+        <item quantity="other">‏%1$s יחזרו לכאן ב-%2$s.</item>
+    </plurals>
+    <string name="downloads_notice_not_saved">לא היה אפשר לשמור את זה. כדאי לבדוק שיש מקום פנוי בטלפון ולנסות שוב.</string>
+    <string name="downloads_seen_before">היה כאן כבר כש-KeepClear הסתכל בפעם הראשונה, ב-%1$s.</string>
+    <string name="downloads_seen_new">חדש. ‏KeepClear ראה אותו לראשונה ב-%1$s.</string>
+    <string name="downloads_seen_changed">השתנה מאז הפעם הקודמת. ‏KeepClear שם לב לשינוי ב-%1$s.</string>
+    <string name="downloads_trash_note">אם מעבירים לסל, הקובץ מחכה שם 30 יום ואפשר לשחזר אותו. המקום מתפנה רק כשמרוקנים את הסל.</string>
+
+    <string name="group_downloads_installers">קובצי התקנה</string>
+    <string name="why_downloads_installers">קובצי התקנה שהגיעו להורדות. ‏KeepClear מזהה אותם לפי השם, ולא בודק אם האפליקציה מותקנת.</string>
+    <string name="if_deleted_downloads_installers">אפליקציות מותקנות ממשיכות לעבוד. אפליקציה שלא הגיעה מהחנות אולי יהיה קשה למצוא שוב.</string>
+    <string name="group_downloads_archives">קבצים דחוסים</string>
+    <string name="why_downloads_archives">קבצים דחוסים, למשל zip, שהגיעו להורדות.</string>
+    <string name="if_deleted_downloads_archives">מה שנמצא רק בתוך הקובץ הדחוס יימחק איתו.</string>
+    <string name="group_downloads_documents">מסמכים</string>
+    <string name="why_downloads_documents">מסמכים שהגיעו להורדות.</string>
+    <string name="if_deleted_downloads_documents">מסמכים שנמצאים רק כאן יימחקו. כדאי להציץ קודם.</string>
+    <string name="group_downloads_other">הורדות אחרות</string>
+    <string name="why_downloads_other">קבצים אחרים שהגיעו להורדות.</string>
+    <string name="if_deleted_downloads_other">קבצים שנמצאים רק כאן יימחקו. כדאי להציץ קודם.</string>
+    <string name="group_downloads_existing">קבצים גדולים מקודם</string>
+    <string name="why_downloads_existing">קבצים של יותר מ-50MB שכבר היו בהורדות כש-KeepClear הסתכל בפעם הראשונה. גדול זה לא בהכרח מיותר.</string>
+    <string name="if_deleted_downloads_existing">קבצים שנמצאים רק כאן יימחקו. כדאי להציץ קודם.</string>
+</resources>

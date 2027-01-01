@@ -94,6 +94,7 @@ These are non-negotiable. Each has a dedicated automated test.
 | SCAN-5 | MVP | THE SYSTEM SHALL use MediaStore generations (API 30), one checkpoint per volume and access scope, and a (path, size, mtime, identity) inventory for incremental rescans. A change list alone never proves that a file is gone: membership is always reconciled (ADR 0016). Folder trees are always walked. | Second scan with no changes ≤ 10 s. Any sequence of changes shows exactly what an independent full scan shows. |
 | SCAN-6 | MVP | THE SYSTEM SHALL handle any Unicode filename (Hebrew, emoji, RTL marks, NFC/NFD), very deep trees, symlink loops, and folders with 100k+ entries without crashing or blocking the UI. | Fixture tests; see edge cases. |
 | SCAN-7 | v1 | THE SYSTEM SHALL show a storage history (free space over time, bytes freed by KeepClear) computed only on the device. | — |
+| SCAN-8 | v1 | AFTER a scan, THE SYSTEM SHALL show the download folders' new and changed files that the user hasn't decided about, by kind, with "Keep this version", "Remind me later" and the usual way to the trash (maintenance S5). Files that were there at the first scan are never called new; from 50 MB on they are offered apart. A decision holds for one version of a file (path, size, time, identity). | Only REVIEW items are listed, as the scan's own items; nothing is pre-selected; a decision never touches a file. An unfinished or unsaved scan, limited access and the first look each say so. A selection is dropped when the file's version changed (U5). |
 
 ### 3a. Nearly-full device (LOW)
 

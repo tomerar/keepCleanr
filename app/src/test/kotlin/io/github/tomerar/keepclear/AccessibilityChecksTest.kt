@@ -102,6 +102,18 @@ class AccessibilityChecksTest {
         "review group" to {
             GroupScreen(summary().group("screenshots", Category.REVIEW)!!, onOpenItem = {}, onBack = {})
         },
+        "home with downloads" to {
+            HomeScreen(DownloadsPhone.state(DownloadsPhone.full), showDebugTools = false)
+        },
+        "downloads" to {
+            DownloadsScreen(DownloadsPhone.state(DownloadsPhone.full), DownloadsActions(), {}, {})
+        },
+        "downloads, not up to date, limited access" to {
+            DownloadsScreen(DownloadsPhone.state(DownloadsPhone.stale, allFiles = false), DownloadsActions(), {}, {})
+        },
+        "downloads, decisions" to {
+            Box(Modifier.size(320.dp, 200.dp)) { DecisionButtons(setOf("/a"), DownloadsActions()) }
+        },
         "item preview" to { PreviewScreen(item("Download/Memes/a.zip"), onBack = {}) },
         "swipe review" to {
             SwipeReview(summary().group("screenshots", Category.REVIEW)!!.items, onDone = {}, onClose = {})

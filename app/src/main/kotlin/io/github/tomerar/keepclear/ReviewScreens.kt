@@ -23,6 +23,8 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -225,6 +227,9 @@ fun GroupScreen(
     selection: GroupSelection? = null,
     /** PR #48 review: the result's "Empty now" opens the Trash, where emptying is confirmed separately. */
     onOpenTrash: () -> Unit = {},
+    /** Maintenance S5: "Keep this version" and "Remind me later" for the selection; null outside Downloads. */
+    downloads: DownloadsActions? = null,
+    initialSort: GroupSort = GroupSort.NEWEST,
 ) {
     val text = RuleText.of(group.ruleId)
     // SAFE-9: other apps' own folders are never selectable for deletion here.
@@ -249,7 +254,7 @@ fun GroupScreen(
     var why by remember { mutableStateOf(false) }
     val selectedItems = remember(group.items, selected) { group.items.filter { it.item.path in selected } }
     // PR H5: sort, year and search (kept while the screen is in the stack); the default shows the group as before.
-    var sortName by rememberSaveable { mutableStateOf(GroupSort.NEWEST.name) }
+    var sortName by rememberSaveable { mutableStateOf(initialSort.name) }
     var year by rememberSaveable { mutableStateOf<Int?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
     var toolsOpen by rememberSaveable { mutableStateOf(false) }
@@ -274,7 +279,13 @@ fun GroupScreen(
             if (selectable && selectedItems.isNotEmpty()) {
                 val selectedTotal = selectedItems.fold(Total()) { t, i -> t + i }
                 Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
-                    Column(Modifier.navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
+                    // With very large text the bar scrolls inside half of the window, so the files stay in sight.
+                    val window = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
+                    val maxBar = with(LocalDensity.current) { (window.height / 2).toDp() }
+                    Column(
+                        Modifier.navigationBarsPadding().heightIn(max = maxBar).verticalScroll(rememberScrollState())
+                            .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                    ) {
                         // PR H5: the selection count bar: count · size, how many of them a filter hides, and a way
                         // out of the selection.
                         SelectionBar(
@@ -287,6 +298,9 @@ fun GroupScreen(
                             onClick = { confirming = selectedItems },
                             modifier = Modifier.fillMaxWidth().testTag("deleteSelected"),
                         )
+                        if (downloads != null) {
+                            DecisionButtons(selectedItems.mapTo(LinkedHashSet()) { it.item.path }, downloads)
+                        }
                     }
                 }
             }
@@ -321,7 +335,7 @@ fun GroupScreen(
                         GroupToolsPanel(
                             group = group,
                             view = view,
-                            open = toolsOpen || view != GroupView(),
+                            open = toolsOpen || view != GroupView(initialSort),
                             onToggle = { toolsOpen = !toolsOpen },
                             onSort = { sortName = it.name },
                             onYear = { year = it },
@@ -608,12 +622,13 @@ private fun GroupToolsPanel(
 /** PR H5: the selection count bar: "Selected: 12 files · 3.1GB", the part a filter hides, and "Unselect". */
 @Composable
 private fun SelectionBar(total: Total, hidden: Int, onClear: () -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
+    // With large text „לבטל את הבחירה” goes below the count, which then keeps its numbers in one piece.
+    FlowRow(
+        horizontalArrangement = Arrangement.SpaceBetween,
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("selectionBar"),
     ) {
         Column(
-            Modifier.weight(1f).semantics(mergeDescendants = true) {
+            Modifier.align(Alignment.CenterVertically).semantics(mergeDescendants = true) {
                 liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite
             },
         ) {
@@ -635,7 +650,7 @@ private fun SelectionBar(total: Total, hidden: Int, onClear: () -> Unit) {
             stringResource(R.string.review_unselect_all),
             onClick = onClear,
             style = KcButtonStyle.Text,
-            modifier = Modifier.testTag("selectionClear"),
+            modifier = Modifier.align(Alignment.CenterVertically).testTag("selectionClear"),
         )
     }
 }
@@ -917,7 +932,13 @@ class PreviewActions(
 
 /** One item: preview, exact size and date, and the plain-language explanation (CLS-2). */
 @Composable
-fun PreviewScreen(item: ClassifiedItem, onBack: () -> Unit, actions: PreviewActions = PreviewActions()) {
+fun PreviewScreen(
+    item: ClassifiedItem,
+    onBack: () -> Unit,
+    actions: PreviewActions = PreviewActions(),
+    /** Maintenance S5: for a file that waits in Downloads, what is known about it and the decisions for it. */
+    downloads: DownloadsItem? = null,
+) {
     var confirmJunk by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val folder = item.item.path.substringBeforeLast('/')
     // Not for what may be a memory or a chat, nor for what is already protected (decided conservatively, C12).
@@ -976,6 +997,7 @@ fun PreviewScreen(item: ClassifiedItem, onBack: () -> Unit, actions: PreviewActi
                 Text(stringResource(R.string.label_if_deleted), style = MaterialTheme.typography.labelLarge)
                 Text(stringResource(text.ifDeleted), style = MaterialTheme.typography.bodyMedium)
             }
+            if (downloads != null) item { DownloadsItemFacts(item.item.path, downloads, onBack) }
             if (canKeep) {
                 item {
                     KcButton(

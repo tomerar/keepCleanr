@@ -115,6 +115,12 @@ Test kinds: **U** = JVM unit/property with `FakeStorageGateway`, **I** = instrum
 | E-MIG-2 | App updated while an `ActionPlan` is half-executed | Finished ops stay done; remaining ops wait for a new confirmation (MIG-5). | U, I |
 | E-MIG-3 | Downgrade (user installs older APK) | Room refuses newer schema → app shows "This version is older than your data. Install the latest version." No data wiped. | I |
 | E-MIG-4 | Trash sidecar written by a newer app version | Read as untrusted-recovered, never dropped (MIG-2). | U |
+| E-DL-1 | A download is replaced by another file under the same name after "Keep this version" or while the decision is saved | The decision covers the version that was on screen only; the new one is asked about again. | U, I |
+| E-DL-2 | A selected file changed or went away before the next scan is shown | It isn't selected any more; the executor's own re-check stays as before. | I |
+| E-DL-3 | First scan after the update, a rebuilt media index, another card in the slot, or a folder that was unreadable until now | Nothing in it is called new (baseline); large files are offered apart. | U, I |
+| E-DL-4 | The scan didn't finish, couldn't be saved, or KeepClear sees only media | The Downloads screen says so next to what it does show; "nothing new" is never claimed then. | U, UI |
+| E-DL-5 | A decision can't be saved (disk full) | A notice says so; the file goes on waiting. | I |
+| E-DL-6 | A download was moved to the trash, a scan ran, and it was restored | It can be listed as new again: the record of a file ends when the file is gone. | known limit |
 
 ## 5. Classification correctness
 

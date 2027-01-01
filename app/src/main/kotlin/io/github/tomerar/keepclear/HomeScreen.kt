@@ -82,6 +82,8 @@ class HomeActions(
     val onDismissWrongFolder: () -> Unit = {},
     /** F1b: the MOVE card jumps to the Backup tab. */
     val onOpenBackup: () -> Unit = {},
+    /** Maintenance S5: what is new in Downloads. */
+    val onOpenDownloads: () -> Unit = {},
     /** F1b: the main button cleans the SAFE items on the phone, after the usual confirmation (SAFE-1). */
     val onClean: (List<ClassifiedItem>, Confirmation) -> Unit = { _, _ -> },
     val onUndo: (CleanResult, Confirmation) -> Unit = { _, _ -> },
@@ -244,6 +246,7 @@ fun HomeScreen(
                     // Owner brief H2 item 2: after the first scan, the next step for WhatsApp's files, in context.
                     MoreFilesOffer(state, onExplain = { explainer = it })
                 }
+                LastChecked(state)
                 // M12b, ONB-6: the folder picked wasn't WhatsApp's (feedback on what was just tapped).
                 if (state.wrongFolder) {
                     Banner(
@@ -259,6 +262,7 @@ fun HomeScreen(
                     actions.onOpenCategory(Category.REVIEW)
                 }
                 LaneTotal(Category.MOVE, summary, pending, R.string.home_total_move_body, actions.onOpenBackup)
+                DownloadsCard(state, actions.onOpenDownloads)
                 // Owner brief H2 item 4: one clean button on Home; apps' temporary files and "one app at a time" are
                 // under "See details" (Clean now) and on the Apps tab.
                 // Notices at the bottom; closing one hides it for this visit (C75).

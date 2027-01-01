@@ -461,6 +461,12 @@ class ReviewDecisions(private val db: KeepClearDatabase) {
         paths.chunked(CHUNK).forEach { dao.dropDecisions(it) }
     }
 
+    /** Puts back what each path had before a decision: another decision, or none. All of it or nothing. */
+    suspend fun restore(before: Map<String, ReviewDecision?>) = db.withTransaction {
+        remove(before.filterValues { it == null }.keys)
+        put(before.values.filterNotNull())
+    }
+
     /** Forgets decisions made before [before] about files that aren't in the review any more. */
     suspend fun forgetOld(before: Long) = dao.dropOldDecisions(before)
 
