@@ -240,7 +240,7 @@ private fun Help(state: HomeUiState, gap: Long, actions: SpaceActions, onOpen: (
 @Composable
 private fun HelpRow(name: String, size: String, tag: String, onClick: () -> Unit) {
     KcButton(
-        stringResource(R.string.total_value, name, size),
+        countAndSize(name, size),
         onClick = onClick,
         style = KcButtonStyle.Text,
         modifier = Modifier.testTag("help_$tag"),
