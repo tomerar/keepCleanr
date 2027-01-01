@@ -154,9 +154,10 @@ Test kinds: **U** = JVM unit/property with `FakeStorageGateway`, **I** = instrum
 | E-PR-1 | A chosen file is missing, shorter, longer or different on the place | It counts as "didn't come back"; the guide asks to keep the originals and check the whole backup. | U |
 | E-PR-2 | The place doesn't answer, or another drive or computer answers under the same name | Nothing is tried; what was known before stays. | U |
 | E-PR-3 | The connection is lost in the middle | "Nothing is known yet". Neither a pass nor damage is recorded, and no copy stays on the phone. | U |
-| E-PR-4 | The phone is nearly full, or its free space can't be measured | Nothing is tried. | U |
+| E-PR-4 | The phone is nearly full, or its free space can't be measured | Nothing is tried. What an earlier practice left is removed first, so it can't be the reason. | U |
 | E-PR-5 | The user stops it, or Android ends KeepClear | The unfinished copy is removed, at the latest when the next practice starts. | U |
 | E-PR-6 | The drive could still answer from the phone's memory | The practice is offered only after the second check (MOVE-15). For a place that isn't read back it is never offered. | U |
+| E-PR-7 | A practice found damage, and the copies were repaired | Another practice is offered after a second check found every copy right, and not before: a practice that happens to read other files proves nothing. A copy that was made again is tried instead of the damaged one that stays beside it. | U, I |
 
 ## 5. Classification correctness
 

@@ -54,10 +54,11 @@ class RestoreDrill(
     ): DrillReport {
         val chosen = choose(entries, random)
         if (chosen.isEmpty()) return DrillReport(noBackup = true)
+        // First, so the room a practice was ended in is there again for this one.
+        removeLeftovers()
         val room = runCatching { space.measure() }.getOrNull()?.room
         // One copy at a time is on the phone, so the largest one has to fit.
         if (room == null || chosen.maxOf { it.line.size } > room) return DrillReport(notEnoughRoom = true)
-        removeLeftovers()
         var report = DrillReport(tried = chosen.size)
         for ((index, entry) in chosen.withIndex()) {
             onProgress(index, chosen.size)
@@ -106,7 +107,9 @@ class RestoreDrill(
          * different folders and kinds, together within [BUDGET]. If every file is larger, the smallest one.
          */
         fun choose(entries: List<BackupEntry>, random: Random): List<BackupEntry> {
+            // A copy that was damaged and made again is listed twice, and the later line is the one that counts.
             val possible = entries.filter { it.line.size > 0 && RestoreNames.skipReason(it.name) == null }
+                .asReversed().distinctBy { it.line.sha256 }
             val mixed = possible.filter { it.line.size <= BUDGET }.shuffled(random)
             if (mixed.isEmpty()) return listOfNotNull(possible.minByOrNull { it.line.size })
             val different = mixed.distinctBy { it.group to RestoreNames.extension(it.name) }

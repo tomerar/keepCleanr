@@ -8,6 +8,7 @@ import io.github.tomerar.keepclear.backup.saf.TargetKind
 import io.github.tomerar.keepclear.core.storage.KPath
 import io.github.tomerar.keepclear.core.storage.StorageException
 import io.github.tomerar.keepclear.core.storage.file.FileGateway
+import io.github.tomerar.keepclear.engine.move.CheckResult
 import io.github.tomerar.keepclear.engine.move.JobState
 import io.github.tomerar.keepclear.engine.move.MoveEngine
 import io.github.tomerar.keepclear.engine.move.MoveJob
@@ -64,7 +65,14 @@ class MaintenanceS8aTest {
     }
 
     private fun place(id: String = "home-1", read: ((String, InputStream) -> InputStream)? = null): BackupTarget {
-        val plain = GatewayBackupTarget(FileGateway(), KPath.Local(home.path), id, "pc", TargetCaps(true))
+        val plain =
+            GatewayBackupTarget(
+                FileGateway(),
+                KPath.Local(home.path),
+                id,
+                "pc",
+                TargetCaps(true, readsFromServer = true),
+            )
         if (read == null) return plain
         return object : BackupTarget by plain {
             override suspend fun openRead(rel: String) = read(rel, plain.openRead(rel))
@@ -123,6 +131,38 @@ class MaintenanceS8aTest {
         assertFalse(app.trials.load()!!.passed)
         good.forEach { (f, bytes) -> f.writeBytes(bytes) }
         assertTrue(report().passed)
+        assertTrue(app.trials.load()!!.passed)
+    }
+
+    @Test
+    fun `after damage only a whole check that finds every copy right offers another practice`() {
+        val copies = home.walkTopDown().filter { it.name.endsWith(".jpg") }.toList()
+        val good = copies.associateWith { it.readBytes() }
+
+        fun check(): CheckResult {
+            vm.checkBackup("j")
+            TestApp.awaitMain("the check ended") {
+                vm.state.value.task == null && vm.state.value.check is BackupCheck.Done
+            }
+            return (vm.state.value.check as BackupCheck.Done).result.also { vm.cancelCheck() }
+        }
+
+        fun guide() = BackupGuide.of(vm.state.value.jobs.single(), true, vm.state.value.lastTrial)
+        copies.forEach { f -> f.writeBytes(good.getValue(f).clone().also { it[100]++ }) }
+        assertEquals(3, report().damaged)
+        good.forEach { (f, bytes) -> if (f != copies.first()) f.writeBytes(bytes) }
+        assertEquals(1, check().damaged)
+        assertFalse("one copy is still damaged", app.trials.load()!!.passed)
+
+        // The damaged one is copied again.
+        val again = runBlocking { MoveEngine(app.localGateway, place(), app.moveController.store).run("j") }
+        assertEquals(JobState.DONE, again.state)
+        assertEquals(CheckResult(5, 0, 0), check())
+        TestApp.awaitMain("another practice is offered") { guide().next == GuideStep.TRIAL }
+        assertNull(app.trials.load())
+        // A practice that passed is not forgotten by a later check.
+        assertTrue(report().passed)
+        check()
         assertTrue(app.trials.load()!!.passed)
     }
 
