@@ -5,9 +5,10 @@ import android.Manifest
 import androidx.test.core.app.ApplicationProvider
 import io.github.tomerar.keepclear.core.model.Category
 import io.github.tomerar.keepclear.core.storage.media.MediaAccess
+import io.github.tomerar.keepclear.engine.scan.FakeMediaStore
 import io.github.tomerar.keepclear.engine.scan.MediaRow
-import io.github.tomerar.keepclear.engine.scan.MediaSource
 import io.github.tomerar.keepclear.engine.scan.MediaUnavailableException
+import io.github.tomerar.keepclear.engine.scan.inventory.FakeMediaCatalog
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -52,9 +53,16 @@ class MaintenanceS1Test {
         if (::t.isInitialized) t.close()
     }
 
-    private fun home(source: MediaSource): HomeViewModel {
+    private val store = FakeMediaStore("external_primary").apply {
+        rows.forEach { put(it.id, it.path, it.size, it.mtimeMillis, favorite = it.isFavorite, mime = it.mime) }
+    }
+
+    private val catalog = FakeMediaCatalog(store) { listOf("external_primary") }
+
+    private fun home(): HomeViewModel {
         t = TestApp(tmp.newFolder("phone"))
-        t.app.mediaSourceOverride = source
+        t.app.mediaSourceOverride = store
+        t.app.mediaCatalogOverride = catalog
         // 64 GB with 16 GB free: below 500 MB KeepClear saves no scan at all (LOW-1).
         ShadowStatFs.registerStats(t.app.filesDir, 16_000_000, 4_000_000, 4_000_000)
         shadow.grantPermissions(*media)
@@ -65,7 +73,7 @@ class MaintenanceS1Test {
 
     @Test
     fun `taking access back removes names, selections and open previews at once (U7)`() {
-        val vm = home { rows }
+        val vm = home()
         TestApp.awaitMain("classified") { vm.state.value.summary != null }
         assertEquals(rows.map { it.path }.toSet(), vm.state.value.names().toSet())
         val rule = vm.state.value.summary!!.groups(Category.REVIEW).first().ruleId
@@ -94,7 +102,7 @@ class MaintenanceS1Test {
 
     @Test
     fun `less access than before hides the old result even while some remains`() {
-        val vm = home { rows }
+        val vm = home()
         TestApp.awaitMain("classified") { vm.state.value.summary != null }
         vm.cancelScan() // nothing scans again by itself: what is shown after the change is what the change left
         shadow.denyPermissions(Manifest.permission.READ_MEDIA_VIDEO)
@@ -105,7 +113,7 @@ class MaintenanceS1Test {
 
     @Test
     fun `losing photos while music stays allowed hides the photos, although both are partial access (PR 80 review)`() {
-        val vm = home { rows }
+        val vm = home()
         TestApp.awaitMain("classified") { vm.state.value.summary != null }
         shadow.denyPermissions(Manifest.permission.READ_MEDIA_VIDEO)
         vm.refresh()
@@ -121,18 +129,26 @@ class MaintenanceS1Test {
     }
 
     @Test
-    fun `a MediaStore that can't answer is shown as incomplete and leaves the saved index alone (T05)`() {
-        var broken = false
-        val vm = home { if (broken) throw MediaUnavailableException("no cursor") else rows }
+    fun `a MediaStore that can't answer is shown as incomplete, and favourites are unknown until it can (T05)`() {
+        val vm = home()
         TestApp.awaitMain("first scan saved") {
             (vm.state.value.scan as? ScanState.Done)?.complete == true && vm.state.value.summary != null
         }
-        val saved = runBlocking { t.app.scanIndex.favourites(rows.map { it.path }) }
+        val saved = runBlocking { t.app.favourites(rows.map { it.path }) }
         assertEquals(mapOf(rows[0].path to false, rows[1].path to true, rows[2].path to false), saved)
-        broken = true
+        store.failure = { MediaUnavailableException("no cursor") }
+        catalog.before = { throw MediaUnavailableException("no cursor") }
         vm.scan()
         TestApp.awaitMain("second scan ended") { (vm.state.value.scan as? ScanState.Done)?.complete == false }
-        assertEquals(saved, runBlocking { t.app.scanIndex.favourites(rows.map { it.path }) })
+        // Nobody can say now which files are favourites: unknown, which MOVE treats as a favourite (P2, C119).
+        assertEquals(emptyMap<String, Boolean>(), runBlocking { t.app.favourites(rows.map { it.path }) })
+        store.failure = null
+        catalog.before = null
+        catalog.reset()
+        vm.scan()
+        TestApp.awaitMain("it answers again") { (vm.state.value.scan as? ScanState.Done)?.complete == true }
+        assertEquals(saved, runBlocking { t.app.favourites(rows.map { it.path }) })
+        assertEquals("nothing was forgotten meanwhile", 0, catalog.rowsRead)
     }
 
     @Test

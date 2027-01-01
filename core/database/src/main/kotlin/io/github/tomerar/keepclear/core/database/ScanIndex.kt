@@ -7,7 +7,8 @@ import io.github.tomerar.keepclear.engine.scan.ScanItem
 import io.github.tomerar.keepclear.engine.scan.Source
 
 /**
- * Persists scan results (design.md §4 step 1). Items of an incomplete scan are kept alongside the
+ * The scan index of versions before maintenance S4, replaced by [RoomInventoryStore] (ADR 0016). KeepClear no longer
+ * writes it: it answers [favourites] right after an update and is emptied by [retire]. Items of an incomplete scan are kept alongside the
  * previous ones; only a complete scan removes items that disappeared.
  */
 class ScanIndex(private val db: KeepClearDatabase, private val clock: () -> Long = System::currentTimeMillis) {
@@ -36,6 +37,16 @@ class ScanIndex(private val db: KeepClearDatabase, private val clock: () -> Long
      */
     suspend fun favourites(paths: Collection<String>): Map<String, Boolean> =
         paths.distinct().chunked(FAVOURITE_CHUNK).flatMap { dao.favourites(it) }.associate { it.path to it.isFavorite }
+
+    /** Empties the index. Nothing in it is a user's choice or a record of an action; the next scan finds it all again. */
+    suspend fun retire() {
+        if (dao.countItems() > 0 || dao.lastCompleteRun() != null) {
+            db.withTransaction {
+                dao.clearItems()
+                dao.clearRuns()
+            }
+        }
+    }
 
     companion object {
         private const val FAVOURITE_CHUNK = 500

@@ -5,6 +5,7 @@ import android.app.Application
 import android.os.storage.StorageManager
 import androidx.core.net.toUri
 import io.github.tomerar.keepclear.core.database.KeepClearDatabase
+import io.github.tomerar.keepclear.core.database.RoomInventoryStore
 import io.github.tomerar.keepclear.core.database.RoomTrashIndex
 import io.github.tomerar.keepclear.core.database.ScanIndex
 import io.github.tomerar.keepclear.core.safety.ActionExecutor
@@ -14,6 +15,7 @@ import io.github.tomerar.keepclear.core.safety.SafetyGuard
 import io.github.tomerar.keepclear.core.storage.KPath
 import io.github.tomerar.keepclear.core.storage.file.FileGateway
 import io.github.tomerar.keepclear.core.storage.media.MediaAccess
+import io.github.tomerar.keepclear.core.storage.media.MediaStoreCatalog
 import io.github.tomerar.keepclear.core.storage.media.MediaStoreSource
 import io.github.tomerar.keepclear.core.storage.saf.GrantedFolders
 import io.github.tomerar.keepclear.core.storage.saf.SafGateway
@@ -37,10 +39,27 @@ class KeepClearApplication : Application() {
     io.github.tomerar.keepclear.core.storage.StorageGateway = { it }
     internal var volumeRootsOverride: List<String>? = null
     internal var mediaSourceOverride: io.github.tomerar.keepclear.engine.scan.MediaSource? = null
+    internal var mediaCatalogOverride: io.github.tomerar.keepclear.engine.scan.inventory.MediaCatalog? = null
     internal var targetOpener: (suspend (ref: String, label: String) -> OpenedTarget)? = null
 
     val database by lazy { databaseFactory(this) }
-    val scanIndex by lazy { ScanIndex(database) }
+
+    /** The index of versions before maintenance S4; emptied once the inventory has been published. */
+    private val scanIndex by lazy { ScanIndex(database) }
+
+    /** What refreshes know about the phone (ADR 0016). Hints only: every action re-checks its items. */
+    val inventory by lazy { RoomInventoryStore(database) }
+
+    /**
+     * Owner decision P2: favourite or not, for the files the last refresh could say it for; a missing path is unknown
+     * and counts as a favourite. Right after an update the old index answers until the first refresh is saved.
+     */
+    suspend fun favourites(paths: Collection<String>): Map<String, Boolean> =
+        if (inventory.states().isEmpty()) scanIndex.favourites(paths) else inventory.favourites(paths)
+
+    /** The inventory was published: the old index, which can be worked out again, only takes up space now. */
+    internal suspend fun retireScanIndex() = scanIndex.retire()
+
     val fileGateway by lazy { FileGateway() }
 
     /**
@@ -100,6 +119,11 @@ class KeepClearApplication : Application() {
     }
     val mediaSource: io.github.tomerar.keepclear.engine.scan.MediaSource by lazy {
         mediaSourceOverride ?: MediaStoreSource(contentResolver)
+    }
+
+    /** The same MediaStore, one volume and one page at a time (ADR 0016). */
+    val mediaCatalog: io.github.tomerar.keepclear.engine.scan.inventory.MediaCatalog by lazy {
+        mediaCatalogOverride ?: MediaStoreCatalog(this)
     }
 
     /** SET-3: the opt-in low-space reminder. */

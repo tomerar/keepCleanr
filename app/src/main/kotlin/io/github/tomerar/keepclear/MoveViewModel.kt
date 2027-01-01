@@ -298,11 +298,11 @@ class MoveViewModel(application: Application) : AndroidViewModel(application) {
             it.state == io.github.tomerar.keepclear.engine.move.MoveFileState.VERIFIED && it.confirmedAt != null
         }
         val freeable = confirmed.map { it.sourcePath }.toSet()
-        // Owner decision P2: favourites from the latest scan; a file it doesn't know counts as a favourite (C119).
+        // Owner decision P2: favourites from the last refresh; a file it doesn't know counts as a favourite (C119).
         val favourites = if (confirmed.isEmpty() || job.id == running) {
             emptyMap()
         } else {
-            runCatching { app.scanIndex.favourites(freeable) }.getOrDefault(emptyMap())
+            runCatching { app.favourites(freeable) }.getOrDefault(emptyMap())
         }
         val candidates = if (job.id == running) {
             emptyList()

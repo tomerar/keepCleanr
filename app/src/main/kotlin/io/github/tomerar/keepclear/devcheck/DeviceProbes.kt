@@ -6,9 +6,17 @@ import io.github.tomerar.keepclear.core.storage.KPath
 import io.github.tomerar.keepclear.core.storage.StorageException
 import io.github.tomerar.keepclear.core.storage.StorageGateway
 import io.github.tomerar.keepclear.engine.classify.ClassificationSummary
+import io.github.tomerar.keepclear.engine.scan.MediaSource
 import io.github.tomerar.keepclear.engine.scan.ScanEvent
 import io.github.tomerar.keepclear.engine.scan.ScanItem
 import io.github.tomerar.keepclear.engine.scan.Scanner
+import io.github.tomerar.keepclear.engine.scan.inventory.AccessScope
+import io.github.tomerar.keepclear.engine.scan.inventory.InventoryRow
+import io.github.tomerar.keepclear.engine.scan.inventory.MediaCatalog
+import io.github.tomerar.keepclear.engine.scan.inventory.MediaReader
+import io.github.tomerar.keepclear.engine.scan.inventory.MediaReading
+import io.github.tomerar.keepclear.engine.scan.inventory.SourceId
+import io.github.tomerar.keepclear.engine.scan.inventory.SourceState
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.toList
@@ -275,6 +283,60 @@ object ScanCheck {
             androidTrash = sum { it.isTrashed },
             trashedNamed = sum { it.path.substringAfterLast('/').startsWith(TRASHED_PREFIX) },
             over4GiB = sum { it.size > fat32Max },
+        )
+    }
+}
+
+/**
+ * ADR 0016 on a real phone: reads every MediaStore volume the way Home's next refresh would (changes only, when the
+ * saved checkpoint allows it) and compares the rows with an independent reading of everything. Saves nothing.
+ */
+object RefreshCheck {
+    suspend fun run(
+        states: List<SourceState>,
+        rows: suspend (SourceId) -> Map<String, InventoryRow>,
+        catalog: MediaCatalog,
+        trusted: MediaSource,
+        scope: AccessScope,
+        clock: () -> Long,
+    ): RefreshFacts {
+        val known = states.associateBy { it.source }
+        val reader = MediaReader(catalog)
+        val volumes = catalog.volumes()
+        val start = clock()
+        val readings = volumes.map { volume ->
+            val source = SourceId.media(volume)
+            reader.read(volume, known[source], scope, rows(source))
+        }
+        val refreshMillis = clock() - start
+        val fullStart = clock()
+        val truth = trusted.query(null).groupBy { it.volume }
+        val fullMillis = clock() - fullStart
+        // Something was added, changed or deleted while both were read: then a difference proves nothing.
+        val quiet = readings.filterIsInstance<MediaReading.Read>().all { catalog.mark(it.volume) == it.mark }
+        return RefreshFacts(
+            refreshMillis = refreshMillis,
+            fullMillis = fullMillis,
+            volumes = readings.map { r ->
+                when (r) {
+                    is MediaReading.Failed -> {
+                        RefreshFacts.Volume(failed = r.reason)
+                    }
+
+                    is MediaReading.Read -> {
+                        val expected = truth[r.volume].orEmpty().associateBy { it.id }
+                        val found = r.rows.associateBy { it.id }
+                        RefreshFacts.Volume(
+                            full = r.full?.name,
+                            rowsRead = r.rowsRead,
+                            idsRead = r.membersRead,
+                            total = found.size,
+                            different = (expected.keys + found.keys).count { expected[it] != found[it] },
+                        )
+                    }
+                }
+            },
+            quiet = quiet,
         )
     }
 }

@@ -6,6 +6,8 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.tomerar.keepclear.core.storage.KPath
 import io.github.tomerar.keepclear.engine.scan.ScanItem
 import io.github.tomerar.keepclear.engine.scan.Source
+import io.github.tomerar.keepclear.engine.scan.inventory.ContentVersion
+import io.github.tomerar.keepclear.engine.scan.inventory.ReviewDecision
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -83,5 +85,21 @@ class ScanIndexTest {
         answer.containsKey("/storage/emulated/0/DCIM/unknown.jpg") shouldBe false
         answer["/storage/emulated/0/DCIM/7.jpg"] shouldBe true
         answer["/storage/emulated/0/DCIM/8.jpg"] shouldBe false
+    }
+
+    @Test
+    fun `retiring the old index empties it and nothing else, and can be repeated (ADR 0016)`(): Unit = runBlocking {
+        val run = index.startRun()
+        index.write(run, listOf(item("/a"), item("/b").copy(isFavorite = true)))
+        index.finish(run, true, 2, 2, 7)
+        val decision = ReviewDecision("/a", ContentVersion(1, 1), ReviewDecision.Kind.KEEP, 100)
+        ReviewDecisions(db).put(listOf(decision))
+        repeat(2) {
+            index.retire()
+            index.previous() shouldBe emptyMap()
+            index.lastGeneration() shouldBe null
+            index.favourites(listOf("/a", "/b")) shouldBe emptyMap()
+        }
+        ReviewDecisions(db).all() shouldBe mapOf("/a" to decision)
     }
 }

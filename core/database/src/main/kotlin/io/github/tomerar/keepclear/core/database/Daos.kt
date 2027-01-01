@@ -37,6 +37,12 @@ interface ScanDao {
     @Query("SELECT COUNT(*) FROM scan_item")
     suspend fun countItems(): Int
 
+    @Query("DELETE FROM scan_item")
+    suspend fun clearItems()
+
+    @Query("DELETE FROM scan_run")
+    suspend fun clearRuns()
+
     /** Owner decision P2: whether each of [paths] is a favourite, for the ones the latest scan knows. */
     @Query("SELECT path, isFavorite FROM scan_item WHERE path IN (:paths)")
     suspend fun favourites(paths: List<String>): List<FavouriteRow>

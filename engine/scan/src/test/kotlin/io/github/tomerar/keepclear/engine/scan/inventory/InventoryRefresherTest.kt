@@ -366,6 +366,32 @@ class InventoryRefresherTest {
     }
 
     @Test
+    fun `T05 no volume at all is no answer, not an empty phone`(): Unit = runBlocking {
+        val store = MemoryInventoryStore()
+        val media = FakeMediaStore(primary)
+        var volumes = listOf(primary)
+
+        suspend fun refresh() = InventoryRefresher(
+            store,
+            FakeMediaCatalog(media) { volumes },
+            media,
+            { Scanner(FakeStorageGateway(), it) },
+            { AccessScope("all", AccessScope.Media.ALL) },
+        ).refresh(emptyList()).toList()
+        media.put(1, "$download/a.jpg")
+        refresh()
+        volumes = emptyList()
+        refresh().run {
+            report().fallback shouldBe "no volumes"
+            items().keys shouldBe setOf("$download/a.jpg")
+        }
+        store.published().run {
+            first.getValue(SourceId.media(primary)).size shouldBe 1
+            third.keys shouldBe setOf("$download/a.jpg")
+        }
+    }
+
+    @Test
     fun `T05 when one volume can't answer, nothing of the others is saved without its checkpoint`(): Unit =
         runBlocking {
             val store = MemoryInventoryStore()

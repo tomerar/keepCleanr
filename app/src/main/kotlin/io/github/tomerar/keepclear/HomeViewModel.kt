@@ -28,6 +28,7 @@ import io.github.tomerar.keepclear.engine.scan.ScanEvent
 import io.github.tomerar.keepclear.engine.scan.ScanItem
 import io.github.tomerar.keepclear.engine.scan.Scanner
 import io.github.tomerar.keepclear.engine.scan.SpaceMode
+import io.github.tomerar.keepclear.engine.scan.inventory.RefreshReport
 import io.github.tomerar.keepclear.engine.trash.TrashEntry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -379,7 +380,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             )
         }
         // U7: names and selections found with wider access are never shown after it is taken back.
-        if (AccessChange.reduced(before, _state.value)) hideResults()
+        if (AccessChange.reduced(before, _state.value) || selectionChanged()) hideResults()
         val after = _state.value
         val gainedAccess = before.mediaAccess != after.mediaAccess || before.allFiles != after.allFiles ||
             before.mediaGrants != after.mediaGrants ||
@@ -389,6 +390,17 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         // E13: a scan the user cancelled is not started again by coming back to KeepClear.
         if (canScan && !scanCancelled && (after.scan == ScanState.Idle || gainedAccess)) scan()
         if (after.allFiles == true || after.grantedFolders.isNotEmpty()) loadTrash()
+    }
+
+    /**
+     * "Selected photos": the user changed the selection since the shown result was made (no permission changes). When
+     * it can't be compared, because MediaStore didn't answer then or now, the phone is read again to be sure.
+     */
+    private suspend fun selectionChanged(): Boolean {
+        val s = _state.value
+        if (!onlySelected(s) || s.scan !is ScanState.Done) return false
+        val now = SelectedPhotos.visible(app.mediaCatalog)
+        return now == null || now != selectedShown
     }
 
     /** U7: forgets everything the last scan found; a scan or classification still running can't bring it back. */
@@ -411,26 +423,17 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             val excluded = backupScanExclusions(app)
             val roots =
                 ScanRoots.of(s.allFiles == true, app.volumeRoots(), s.cloned.readable, s.grantedFolders, excluded)
-            val scanner = backupAwareScanner(app, excluded)
             _state.update { it.copy(scan = ScanState.Running(0, 0)) }
-            // LOW-3/LOW-4: a database write failure (e.g. disk full) never crashes the scan; it continues in
-            // memory and the result is shown as incomplete.
-            var runId = if (persist) runCatching { app.scanIndex.startRun() }.getOrNull() else null
-            var storageFailed = persist && runId == null
-            // Every item of this run, persisted or not: classification uses the whole run even when the index
-            // fell back to memory halfway through (the index is for diffs and history, not the source of truth here).
+            val selected = if (onlySelected(s)) SelectedPhotos.visible(app.mediaCatalog) else null
+            // LOW-3/LOW-4: a database write failure (e.g. disk full) never stops the refresh; it goes on in memory and
+            // the result is shown as incomplete. What is shown always comes from what was read, never from the store.
             val runItems = mutableListOf<ScanItem>()
-            // E1: the walk itself runs off the main thread; only its events arrive here.
-            scanner.scan(roots).flowOn(Dispatchers.IO).collect { event ->
+            var report: RefreshReport? = null
+            val started = android.os.SystemClock.elapsedRealtime()
+            // E1: the reading itself runs off the main thread; only its events arrive here.
+            homeRefresher(app, excluded, persist).refresh(roots).flowOn(Dispatchers.IO).collect { event ->
                 when (event) {
                     is ScanEvent.Batch -> {
-                        val id = runId
-                        val written = id != null && runCatching { app.scanIndex.write(id, event.items) }.isSuccess
-                        kotlinx.coroutines.currentCoroutineContext().ensureActive()
-                        if (id != null && !written) {
-                            runId = null
-                            storageFailed = true
-                        }
                         runItems += event.items
                     }
 
@@ -438,41 +441,57 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                         _state.update { it.copy(scan = ScanState.Running(event.files, event.bytes)) }
                     }
 
+                    is ScanEvent.Refreshed -> {
+                        report = event.report
+                        val millis = android.os.SystemClock.elapsedRealtime() - started
+                        android.util.Log.i("KeepClear-Refresh", RefreshLog.line(event.report, millis))
+                    }
+
                     is ScanEvent.Done -> {
-                        val id = runId
-                        val finished = id == null || runCatching {
-                            app.scanIndex.finish(
-                                id,
-                                event.complete && !storageFailed,
-                                event.files,
-                                event.bytes,
-                                event.maxGeneration,
-                            )
-                        }.isSuccess
-                        // E13: runCatching above also catches a cancellation (the user cancelled the scan while the
-                        // index was being written); a cancelled scan never reports itself as done.
+                        // E13: a cancelled scan never reports itself as done.
                         kotlinx.coroutines.currentCoroutineContext().ensureActive()
-                        // If finalising the index failed, the stale-entry cleanup didn't happen: say so.
-                        val complete = event.complete && !storageFailed && finished
-                        _state.update { it.copy(scan = ScanState.Done(event.files, event.bytes, complete)) }
-                        classify(runItems.toList())
+                        if (report?.outcome == RefreshReport.Outcome.ACCESS_CHANGED) {
+                            startOver()
+                        } else {
+                            accessRestarts = 0
+                            selectedShown = selected
+                            _state.update { it.copy(scan = ScanState.Done(event.files, event.bytes, event.complete)) }
+                            if (report?.outcome == RefreshReport.Outcome.PUBLISHED) {
+                                withContext(Dispatchers.IO) { runCatching { app.retireScanIndex() } }
+                            }
+                            classify(runItems.toList())
+                        }
                     }
 
-                    is ScanEvent.MediaUnavailable -> {
-                        // Nobody knows which files are favourites in this run: keep the index (and its favourites,
-                        // P2) as it was, and show the result as incomplete.
-                        runId = null
-                        storageFailed = true
-                    }
-
-                    is ScanEvent.Unreadable, is ScanEvent.VolumeLost, is ScanEvent.RootWalked,
-                    is ScanEvent.Refreshed,
+                    is ScanEvent.MediaUnavailable, is ScanEvent.Unreadable, is ScanEvent.VolumeLost,
+                    is ScanEvent.RootWalked,
                     -> {
-                        // Listed per directory from M5 on; the summary only needs counts.
+                        // Listed per directory from M5 on; the summary only needs counts, and Done says "incomplete".
                     }
                 }
             }
         }
+    }
+
+    /** Android 14+ "Selected photos", without All files access (which shows everything anyway). */
+    private fun onlySelected(s: HomeUiState) = s.mediaAccess == MediaAccess.PARTIAL && s.allFiles != true
+
+    /** The photos KeepClear was allowed to see when the shown result was made; null when that isn't known. */
+    private var selectedShown: Map<String, Set<Long>>? = null
+
+    /** Refreshes in a row that ended because access changed meanwhile. */
+    private var accessRestarts = 0
+
+    /**
+     * What KeepClear may read changed while it was reading (T05): nothing of it may be shown. Look again with the
+     * access there is now, but not for ever when it keeps changing; the next return to KeepClear looks again anyway.
+     */
+    private fun startOver() {
+        classifyRuns.start()
+        lastItems = emptyList()
+        evidence = emptyMap()
+        _state.update { AccessChange.hideResults(it) }
+        if (accessRestarts++ < MAX_ACCESS_RESTARTS) refresh()
     }
 
     /** Why each redundant item is redundant (H2); goes into the plan so the executor can re-check it. */
@@ -1094,14 +1113,21 @@ object ScanRoots {
     }
 }
 
+/** A refresh starts over this many times in a row when access changes under it. */
+private const val MAX_ACCESS_RESTARTS = 2
+
 /** D5: every known backup folder and the drive it is on; read from the MOVE jobs (off the main thread). */
 suspend fun backupScanExclusions(app: KeepClearApplication): List<String> =
     BackupRoots.scanExclusions(BackupRoots.of(withContext(Dispatchers.IO) { app.moveController.store.jobs() }))
 
 /** D5: a scanner that skips [excluded] and any folder holding a backup place's marker file. */
-fun backupAwareScanner(app: KeepClearApplication, excluded: List<String>) = Scanner(
+fun backupAwareScanner(
+    app: KeepClearApplication,
+    excluded: List<String>,
+    media: io.github.tomerar.keepclear.engine.scan.MediaSource = app.mediaSource,
+) = Scanner(
     app.localGateway,
-    app.mediaSource,
+    media,
     excluded = excluded,
     skipFoldersWith = io.github.tomerar.keepclear.backup.saf.SafTargets.MARKER,
 )
