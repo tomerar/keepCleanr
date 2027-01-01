@@ -1,0 +1,60 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+# Storage maintenance: implementation status
+
+The record of the S0–S8 program ([backlog](04-delivery.md), [verification plan](05-verification.md)). One section per milestone, updated in the pull request that changes it. Statuses: `NOT_STARTED`, `IN_PROGRESS`, `IMPLEMENTED`, `TESTED` (automated tests pass), `BLOCKED`, `MERGED`, `DEVICE_VERIFIED` (checked on a physical phone). Nothing here is a claim about a phone unless it says `DEVICE_VERIFIED`.
+
+| ID | Milestone | Status | Pull request |
+|---|---|---|---|
+| S0 | Baseline audit | TESTED | this PR |
+| S1 | Correctness tests and defects found by them | TESTED | this PR |
+| S2 | Incremental engine (pure Kotlin) | NOT_STARTED | – |
+| S3 | Inventory persistence (schema 9) | NOT_STARTED | – |
+| S4 | Foreground integration, both flavors | NOT_STARTED | – |
+| S5 | Downloads review | NOT_STARTED | – |
+| S6 | Goal, history and trend | NOT_STARTED | – |
+| S7 | Optional background maintenance | NOT_STARTED | – |
+| S8 | S8a–S8e | NOT_STARTED | – |
+
+## S0: baseline
+
+- **Base**: `main` at `b8d7839` (2027-01-01). Open at that moment: #77 (gallery G4b, not part of this program, left alone) and #79 (`ScanIndexRefreshTest`, a draft; its commit is included here with its author).
+- **CI on that commit**: all five jobs green (build/tests/lint/policies, reproducible build, launch smoke tests on API 30 and 36, test APK).
+- **Local run of the same tasks** (`ciCheck`, split into lanes; container with 4 cores and 15 GB, no device): 3,153 tests, 0 failed, 354 skipped by the suite itself (slow or environment-bound cases and screenshot recorders), screenshots verified.
+
+Four things failed first because of the container, not the repository. They are listed so nobody mistakes them for defects: Maven Central answered HTTP 429 (solved with Google's public mirror; the repository's SHA-256 verification still applied), Robolectric's own downloader hit the same limit (`keepclear.robolectricRepoUrl`), two full lanes at once ran out of memory (run one at a time), and without a UTF-8 locale Gradle can't write a report for a test whose name contains "›".
+
+### What the code did at the baseline
+
+| Step | Where | Observed |
+|---|---|---|
+| Start | `HomeViewModel.scan()` | Every refresh is a full scan. `sinceGeneration` was never passed by the app. |
+| MediaStore | `MediaStoreSource.query(null)` | One query over the merged `external` view of all volumes. |
+| Walk | `Scanner` | Walks every root on every refresh (`foss` with All files access), then merges MediaStore flags by path. Opens no file. |
+| Save | `ScanIndex.write` / `finish` | Writes **every** row again, in batches that are visible at once; a complete run deletes what it didn't see. |
+| Read back | `ScanIndex.favourites` | The only production reader (MOVE's "keep favourites", P2). `previous()`, `lastGeneration()` and `ScanDiff` had no production caller. |
+| Classify | `classifyRun` | From the items in memory, never from the index. |
+| Act | `SafetyGuard`, `ActionExecutor` | Re-checks each item live. Not touched by this program. |
+
+Consequence for the plan: reading bodies is not the cost of a refresh (there are none), so "no body is read again" is a guard, not a saving. The costs are the walk, the MediaStore rows and rewriting the index. In `foss` the walk stays (there is no change token for a folder tree); the other two can become incremental.
+
+## S1: correctness tests and defects
+
+- **Requirements**: SCAN-3, SCAN-5, SCAN-6, E-STO-6, E-PERM-1; T01–T03, T05, T06, T11, T12 and U7.
+- **New test support** (`engine/scan` test fixtures, usable by every module): `FakeMediaStore` follows Android's documented generation and version rules and is the independent oracle; `CountingGateway` counts folders, entries, opened bodies and bytes.
+
+Defects reproduced by a test and fixed here:
+
+| # | Defect | Effect | Now |
+|---|---|---|---|
+| D1 | A null MediaStore cursor was read as an empty library. | The scan passed as complete, so the index dropped every media row. | `MediaUnavailableException`; the scan is incomplete and the index is left alone. |
+| D2 | A MediaStore error ended the scan with an uncaught exception. | Home could crash. | The walk goes on without MediaStore; the result is marked incomplete. |
+| D3 | Without MediaStore's answer, every walked file counted as "not a favourite". | A favourite could be offered under "Clean now", and the saved flags used by MOVE were overwritten. | `ScanItem.flagsKnown`: unknown counts as a favourite, and nothing is saved from such a run. |
+| D4 | A folder that failed with an I/O error still gave a complete scan; so did a root that wasn't there. | Its index rows were dropped and the result looked complete. | Incomplete. A folder deleted during the scan is still simply gone. |
+| D5 | After access was taken back, Home kept showing names, previews and selections from before. | Private names stayed visible (U7). | `AccessChange`: they leave the screen on the next resume, whatever is still running. |
+
+`ScannerTest` "unreadable directory is reported" asserted `complete = true`; that assertion was the D4 defect and now asserts `false`. No other existing assertion changed.
+
+- **Known and not fixed here**: batches of an unfinished scan are visible in the index (SCAN-3 "no partial DB state visible"), and one generation for all volumes can't be a checkpoint (`RefreshBaselineTest`, T03). Both are what S2–S4 replace.
+- **Safety**: no deletion, trash, MOVE or permission code changed. The classifier only became stricter.
+- **Rollback**: revert the commits; no stored format changed.
+- **Needs a phone**: taking access back in Android's settings while a group or a preview is open, with both the photo permission and All files access.

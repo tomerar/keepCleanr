@@ -9,6 +9,10 @@ All notable changes to KeepClear are documented here. Format: [Keep a Changelog]
 - Add a developer-only offline gallery evaluation scorer and synthetic counterexample tests. No real-image benchmark results are claimed.
 - Adopt the owner's 2026-11-08 gallery scope: zero additional payment, on-device-only similar/duplicate grouping, deterministic-first selective local AI, incremental reuse and reasoned keeper advice. Add requirements/architecture/accepted ADR policies, edge/threat/test/benchmark/phase annexes, source evidence and a complete builder handoff; link them from the main specs and record G1a as the next unimplemented milestone. No application feature, ML dependency, runtime approval or measured device result is included in this documentation change.
 
+### Fixed
+- Scans: when Android's media index can't answer, or a folder fails to open, the result is now marked incomplete instead of looking like an empty phone, a favourite is never offered under "Clean now" because its flag couldn't be read, and a failing media index no longer ends the scan (maintenance S1).
+- Privacy: after you take a permission back, names, previews and selections found with it leave the screen as soon as you return to KeepClear (maintenance U7).
+
 ### Changed
 - Thumbnails, temp files, WhatsApp statuses older than 24 hours and OS junk now stay in "Clean now" even when they are recent (owner decision B1; rules v3). Favourites and everything else recent still go to Review.
 
