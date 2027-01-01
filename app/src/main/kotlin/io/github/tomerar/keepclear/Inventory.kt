@@ -8,6 +8,8 @@ import io.github.tomerar.keepclear.engine.scan.inventory.MediaCatalog
 import io.github.tomerar.keepclear.engine.scan.inventory.RefreshReport
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.withContext
 
 /** What KeepClear may read right now, as the inventory names it (ADR 0016). Tags are stored: never rename one. */
@@ -21,6 +23,40 @@ internal object InventoryAccess {
         media == MediaAccess.FULL -> AccessScope("media", AccessScope.Media.ALL)
         media == MediaAccess.PARTIAL -> AccessScope("selected", AccessScope.Media.SELECTED)
         else -> AccessScope("none", AccessScope.Media.NONE)
+    }
+}
+
+/**
+ * Whose turn it is to read the phone into the inventory (S9). Two refreshes at once show nothing wrong, but the later
+ * one makes the earlier one's work worthless (the inventory drops what it had prepared). So the user's own scan always
+ * goes first: from the moment it asks no background look can start, and one that runs has ended before the scan reads.
+ */
+internal class RefreshTurn {
+    private val lock = Any()
+    private var scans = 0
+    private var look: Job? = null
+
+    /** Runs the user's scan; it keeps the turn until [block] has ended, however it ends. */
+    suspend fun <T> scan(block: suspend () -> T): T {
+        synchronized(lock) { scans++ }
+        try {
+            endLook()
+            return block()
+        } finally {
+            synchronized(lock) { scans-- }
+        }
+    }
+
+    /** Gives [job], which must not have started yet, the turn; false while anyone else has it. */
+    fun claim(job: Job): Boolean = synchronized(lock) {
+        (scans == 0 && look == null).also { free -> if (free) look = job }
+    }
+
+    fun release(job: Job) = synchronized(lock) { if (look === job) look = null }
+
+    /** Ends the look that has the turn, if any, and returns when it can't save any more. */
+    suspend fun endLook() {
+        synchronized(lock) { look }?.cancelAndJoin()
     }
 }
 

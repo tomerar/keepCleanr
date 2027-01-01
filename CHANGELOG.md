@@ -10,6 +10,8 @@ All notable changes to KeepClear are documented here. Format: [Keep a Changelog]
 - Adopt the owner's 2026-11-08 gallery scope: zero additional payment, on-device-only similar/duplicate grouping, deterministic-first selective local AI, incremental reuse and reasoned keeper advice. Add requirements/architecture/accepted ADR policies, edge/threat/test/benchmark/phase annexes, source evidence and a complete builder handoff; link them from the main specs and record G1a as the next unimplemented milestone. No application feature, ML dependency, runtime approval or measured device result is included in this documentation change.
 
 ### Fixed
+- The daily check no longer gets in the way of a scan you started, and two checks never run at the same time (maintenance S9).
+- A weekly summary leaves the notification shade when it is no longer true: after you open the new downloads, turn summaries off or take access back (maintenance S9).
 - Apps that Android has no record of are no longer listed as "Not opened in about 6 months". They have their own list, without a suggestion to remove them (maintenance S8c).
 - A button that opens a screen of Android or another app says so when the phone doesn't have that screen, instead of doing nothing (maintenance S8c).
 - Stopping a restore in the middle no longer leaves an unfinished file among the photos (maintenance S8a).
