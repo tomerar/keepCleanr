@@ -90,7 +90,8 @@ class ScannerTest {
         f.gateway.fail(Op.LIST, matches = { it.toString().endsWith("/MIUI/ShareMe") })
         val events = Scanner(f.gateway).scan(listOf(root)).toList()
         events.filterIsInstance<ScanEvent.Unreadable>().single().path shouldBe "${OwnerDevice.ROOT}/MIUI/ShareMe"
-        (events.last() as ScanEvent.Done).complete shouldBe true
+        // Maintenance S1: nobody saw that folder, so the scan isn't complete (it was, and its index rows were dropped).
+        (events.last() as ScanEvent.Done).complete shouldBe false
         events.filterIsInstance<ScanEvent.Batch>().flatMap { it.items }.none { "/MIUI/ShareMe/" in it.path } shouldBe
             true
     }

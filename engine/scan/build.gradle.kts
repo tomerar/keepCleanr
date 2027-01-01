@@ -7,4 +7,5 @@ dependencies {
     api(project(":core:storage-api"))
     implementation(project(":core:safety"))
     testImplementation(project(":testing:fixtures"))
+    testFixturesApi(project(":core:storage-api"))
 }

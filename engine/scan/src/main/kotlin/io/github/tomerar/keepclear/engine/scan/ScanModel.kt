@@ -20,6 +20,11 @@ data class ScanItem(
     /** Already in a MediaStore trash (another app's "Recently deleted"). */
     val isTrashed: Boolean = false,
     val source: Source = Source.FILE_WALK,
+    /**
+     * False when MediaStore couldn't answer in this scan, so nobody knows whether the file is a favourite. The
+     * classifier then treats it like one (never ready to clean), instead of trusting a flag that was never read.
+     */
+    val flagsKnown: Boolean = true,
 )
 
 /** A MediaStore row (port implemented by `core:storage-media` on Android). */
@@ -35,10 +40,16 @@ data class MediaRow(
     val generation: Long,
 )
 
-/** Reads MediaStore. [sinceGeneration] enables incremental queries (SCAN-5). */
+/**
+ * Reads MediaStore. [sinceGeneration] enables incremental queries (SCAN-5). An empty list means "nothing there"; a
+ * source that couldn't be read throws ([MediaUnavailableException]) and never answers with an empty list.
+ */
 fun interface MediaSource {
     suspend fun query(sinceGeneration: Long?): List<MediaRow>
 }
+
+/** MediaStore gave no answer (no cursor, a dead provider, access taken back). Says nothing about what is stored. */
+class MediaUnavailableException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
 sealed interface ScanEvent {
     data class Batch(val items: List<ScanItem>) : ScanEvent
@@ -47,6 +58,12 @@ sealed interface ScanEvent {
 
     /** A directory or file that couldn't be read; never classified (E-STO-6). */
     data class Unreadable(val path: String, val reason: String) : ScanEvent
+
+    /**
+     * MediaStore couldn't be read: its rows are missing from this scan and walked files have no favourite or trash
+     * flags ([ScanItem.flagsKnown]). [reason] names the failure, never a file.
+     */
+    data class MediaUnavailable(val reason: String) : ScanEvent
 
     /** Volume went away mid-scan (E-STO-1): its items are missing from this scan. */
     data class VolumeLost(val root: String) : ScanEvent

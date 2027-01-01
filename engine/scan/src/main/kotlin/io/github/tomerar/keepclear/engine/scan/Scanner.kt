@@ -5,6 +5,7 @@ import io.github.tomerar.keepclear.core.safety.CanonicalPath
 import io.github.tomerar.keepclear.core.storage.KPath
 import io.github.tomerar.keepclear.core.storage.StorageException
 import io.github.tomerar.keepclear.core.storage.StorageGateway
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
@@ -43,7 +44,18 @@ class Scanner(
     }
 
     fun scan(roots: List<KPath.Local>, sinceGeneration: Long? = null): Flow<ScanEvent> = flow {
-        val media = mediaSource?.query(sinceGeneration).orEmpty()
+        var incomplete = false
+        // A MediaStore that can't answer is not an empty one: the walk goes on without its rows, never as complete.
+        val media = try {
+            mediaSource?.query(sinceGeneration).orEmpty()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            incomplete = true
+            emit(ScanEvent.MediaUnavailable(e.javaClass.simpleName))
+            emptyList()
+        }
+        val flagsKnown = !incomplete
         val mediaByPath = media.associateBy { it.path }
         val maxGeneration = media.maxOfOrNull { it.generation }
 
@@ -54,7 +66,6 @@ class Scanner(
         val restricted = mutableListOf<String>()
         val batch = ArrayList<ScanItem>(batchSize)
         val walkedPaths = HashSet<String>()
-        var incomplete = false
 
         suspend fun flush() {
             if (batch.isNotEmpty()) {
@@ -99,7 +110,12 @@ class Scanner(
                     lost = true
                     continue
                 } catch (e: StorageException) {
+                    flush()
+                    // A folder deleted since its parent was listed is simply gone. Any other failure leaves files
+                    // nobody has seen, so the scan isn't complete and the index keeps what it knew (E-STO-6).
+                    val gone = e is StorageException.NotFound && dir != root
                     emit(ScanEvent.Unreadable(dir.absolute, e.javaClass.simpleName))
+                    if (!gone) incomplete = true
                     continue
                 }
                 // D5: a backup place (it holds KeepClear's marker): nothing in it is the phone's to clean.
@@ -129,6 +145,7 @@ class Scanner(
                                 isFavorite = row?.isFavorite ?: false,
                                 isTrashed = row?.isTrashed ?: false,
                                 source = Source.FILE_WALK,
+                                flagsKnown = flagsKnown,
                             )
                             files++
                             bytes += child.size
