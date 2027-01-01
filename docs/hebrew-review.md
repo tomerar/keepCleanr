@@ -239,7 +239,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `risk_REGENERATES` | Rebuilt automatically | נבנה מחדש לבד |  | reviewed |
 | `risk_UNKNOWN` | Look first | כדאי להציץ |  | reviewed |
 | `risk_YOUR_CHATS` | Your chats | הצ'אטים שלכם |  | reviewed |
-| `total_value` | %1$s · %2$s | %1$s · %2$s | Other | reviewed |
+| `total_value` | %1$s · %2$s | %1$s · %2$s |  | reviewed |
 
 ## Swipe review
 
