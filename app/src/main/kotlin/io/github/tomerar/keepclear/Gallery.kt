@@ -268,7 +268,7 @@ class GalleryController(
             val snapshot = GallerySnapshot(UUID.randomUUID().toString(), all, scanComplete, live)
             val gallery = coordinator()
             follow(gallery)
-            withContext(io) { gallery.start(snapshot) }?.let(::publish)
+            withContext(io) { gallery.start(snapshot) }?.let(::ended)
         }
     }
 
@@ -290,7 +290,7 @@ class GalleryController(
         scope.launch {
             val gallery = coordinator()
             follow(gallery)
-            withContext(io) { gallery.continueRun() }?.let(::publish)
+            withContext(io) { gallery.continueRun() }?.let(::ended)
         }
     }
 
@@ -341,6 +341,14 @@ class GalleryController(
         collector = scope.launch {
             gallery.progress.collect { p -> if (p.state != GalleryRunState.IDLE) publish(p) }
         }
+    }
+
+    /**
+     * What a run returned, after [follow] showed it. C237: if the user tapped Continue since then and a file action is
+     * running, that is what the screen goes on saying.
+     */
+    private fun ended(progress: GalleryProgress) {
+        if (progress != last || _state.value.phase != GalleryPhase.PAUSED_FOR_FILE_ACTION) publish(progress)
     }
 
     private fun publish(progress: GalleryProgress) {
