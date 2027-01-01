@@ -20,6 +20,8 @@ internal object AccessChange {
         selections = emptyMap(),
         swipes = emptyMap(),
         keepNotice = null,
+        downloads = null,
+        downloadsNotice = null,
         lastCopy = null,
         trash = state.trash.copy(android = emptyList()),
         screens = withoutResultScreens(state.screens),
@@ -27,5 +29,7 @@ internal object AccessChange {
     )
 
     private fun withoutResultScreens(screens: List<Screen>): List<Screen> =
-        screens.takeWhile { it !is Screen.CategoryList && it !is Screen.Group && it !is Screen.Preview }
+        screens.takeWhile {
+            it !is Screen.CategoryList && it !is Screen.Group && it !is Screen.Preview && it != Screen.Downloads
+        }
 }

@@ -67,6 +67,8 @@ fun AppScreens(
     info: InfoUi = InfoUi(),
     /** G4a: the read-only gallery comparison. */
     gallery: GalleryHost = GalleryHost(),
+    /** Maintenance S5: the decisions about downloads. */
+    downloadsActions: DownloadsActions = DownloadsActions(),
 ) {
     // F1b: system Back pops the shown tab's stack, then goes to the first tab; there it closes the app.
     BackHandler(enabled = Nav.handlesBack(state), onBack = onBack)
@@ -108,6 +110,7 @@ fun AppScreens(
                     tabs,
                     info,
                     gallery,
+                    downloadsActions,
                 )
             }
         }
@@ -125,6 +128,7 @@ fun AppScreens(
             }
         }
         state.keepNotice?.let { path -> KeepNotice(path, previewActions) }
+        state.downloadsNotice?.let { DownloadsNoticeBar(it, downloadsActions) }
     }
     state.lastCopy?.let { ops ->
         LastCopyDialog(ops, onConfirm = safeActions.onConfirmLastCopy, onDismiss = safeActions.onDismissLastCopy)
@@ -251,6 +255,7 @@ private fun CurrentScreen(
     tabs: TabsUi,
     info: InfoUi,
     gallery: GalleryHost,
+    downloadsActions: DownloadsActions,
 ) {
     val summary = state.summary
     // PR H3: Help's and Settings' links open screens only; "Restore from a backup" is the Backup tab's own flow.
@@ -325,6 +330,12 @@ private fun CurrentScreen(
             }
         }
 
+        Screen.Downloads -> {
+            DownloadsScreen(state, downloadsActions, onOpenGroup = {
+                onOpen(Screen.Group(it, io.github.tomerar.keepclear.core.model.Category.REVIEW))
+            }, onBack)
+        }
+
         Screen.Gallery -> {
             val ui = gallery.flow?.collectAsStateWithLifecycle()?.value ?: gallery.value
             GalleryScreen(ui, galleryActions(gallery, onOpen), onOpenGroup = {
@@ -348,7 +359,7 @@ private fun CurrentScreen(
         is Screen.Group -> {
             // After deleting a whole group the rescan drops it; keep showing it (empty) while the result and its
             // Undo are there.
-            val group = summary?.group(screen.ruleId, screen.category)
+            val group = state.reviewGroup(screen.ruleId, screen.category)
                 ?: result?.let {
                     io.github.tomerar.keepclear.engine.classify.GroupSummary(
                         screen.ruleId,
@@ -369,6 +380,8 @@ private fun CurrentScreen(
                     result = result,
                     onUndo = safeActions.onUndo,
                     onOpenTrash = safeActions.onOpenTrash,
+                    downloads = downloadsActions.takeIf { Downloads.isGroup(screen) },
+                    initialSort = Downloads.sortOf(screen.ruleId),
                     selection = selectionActions?.let { a ->
                         GroupSelection(
                             selected = state.selections[key].orEmpty(),
@@ -503,10 +516,21 @@ private fun CurrentScreen(
         }
 
         is Screen.Preview -> {
-            val item = summary?.group(screen.ruleId, screen.category)?.items?.firstOrNull {
+            val item = state.reviewGroup(screen.ruleId, screen.category)?.items?.firstOrNull {
                 it.item.path == screen.path
             }
-            if (item == null) home() else PreviewScreen(item, onBack, previewActions)
+            if (item == null) {
+                home()
+            } else {
+                PreviewScreen(
+                    item,
+                    onBack,
+                    previewActions,
+                    downloads = state.downloads?.review?.entries?.get(screen.path)
+                        ?.takeIf { Downloads.isGroup(screen) }
+                        ?.let { DownloadsItem(it, downloadsActions) },
+                )
+            }
         }
     }
 }

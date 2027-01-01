@@ -151,6 +151,14 @@ Decisions C187–C193 in [progress.md](../progress.md). Nothing here is on the d
 - **Test mode:** the result „היה מתפנה … (מצב ניסיון)” has `[לייצא את הרשימה]` → sheet „לייצא את מה שמצב הניסיון היה מוחק?” · „הרשימה כוללת את השם, התיקייה והגודל של כל אחד מ-… היא נשמרת רק איפה שתבחרו; KeepClear לא שולח אותה לשום מקום.” `[לבחור איפה לשמור]` `[ביטול]` → Android's save screen → „הרשימה נשמרה.” in the result.
 - **Network drive form (Settings › Advanced):** address · פורט („445”, „אפשר להשאיר ריק”) · שם התיקייה המשותפת · תיקייה בתוך התיקייה המשותפת („Backups/Phone”, „אפשר להשאיר ריק”) · user · password · דומיין („אפשר להשאיר ריק”). A bad port, a folder with `..` or a leading `/`, or a domain with spaces says so under the field and keeps `[להתחבר]` off. No "searching for computers" (C192): the address is typed.
 
+### S5 (2027-01-01): What's new in Downloads (maintenance; SCAN-8)
+- **Home**, below the lanes, one card after a scan: „מה חדש בהורדות” with one line: „6 קבצים · 1.3GB מחכים להחלטה שלכם.” / „אין שום דבר חדש מאז הפעם האחרונה שעברתם כאן.” / the first look / the scan didn't finish. No badge, no colour, no notification. When no full scan has just ended: „סריקה מלאה אחרונה: …”.
+- **Downloads:** the total, then one card per kind that has files: קובצי התקנה · קבצים דחוסים · מסמכים · הורדות אחרות. Below, apart: „היו כאן כבר קודם” › קבצים גדולים מקודם (50MB and up, largest first). At the end what was put off and the date of the last full scan. Limited access says what KeepClear can't see.
+- **A list** is the usual review grid. With a selection, below `[למחוק …]`: `[להשאיר את הגרסה הזאת]` `[להזכיר מאוחר יותר]` → sheet „מתי זה יחזור לכאן?” מחר / בעוד שבוע / בעוד חודש („לא תגיע התראה”). A notice with `[חזרה]` restores what was decided before. An emptied list goes back to the overview.
+- **A file** also says when KeepClear first saw it or noticed the change, and that the trash keeps it 30 days and gives the space back only when emptied. "Protect" is the existing „לא להציע את זה שוב”.
+- KeepClear never opens an installer and never claims to know whether its app is installed.
+- At 200% text the selection bar takes at most half the screen and scrolls; its count is no longer broken in the middle.
+
 ## 1. First launch & onboarding (ONB-1…3)
 
 ### 1.1 Intro (3 pages, skippable)

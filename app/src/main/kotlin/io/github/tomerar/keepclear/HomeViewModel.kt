@@ -19,6 +19,7 @@ import io.github.tomerar.keepclear.core.storage.media.MediaBatch
 import io.github.tomerar.keepclear.engine.classify.ClassificationSummary
 import io.github.tomerar.keepclear.engine.classify.ClassifiedItem
 import io.github.tomerar.keepclear.engine.classify.Classifier
+import io.github.tomerar.keepclear.engine.classify.DownloadsReview
 import io.github.tomerar.keepclear.engine.classify.Total
 import io.github.tomerar.keepclear.engine.enrich.CleanPlanner
 import io.github.tomerar.keepclear.engine.enrich.Enrichment
@@ -29,6 +30,7 @@ import io.github.tomerar.keepclear.engine.scan.ScanItem
 import io.github.tomerar.keepclear.engine.scan.Scanner
 import io.github.tomerar.keepclear.engine.scan.SpaceMode
 import io.github.tomerar.keepclear.engine.scan.inventory.RefreshReport
+import io.github.tomerar.keepclear.engine.scan.inventory.ReviewDecision
 import io.github.tomerar.keepclear.engine.trash.TrashEntry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -112,6 +114,11 @@ data class HomeUiState(
     val savedSwipes: Map<String, List<SwipeDecision>> = emptyMap(),
     /** PR H5: the file just kept with „לא להציע את זה שוב”, for the short notice with „חזרה”; null when none. */
     val keepNotice: String? = null,
+    /** Maintenance S5: the downloads waiting for the user; null before a scan. */
+    val downloads: DownloadsUi? = null,
+    val downloadsNotice: DownloadsNotice? = null,
+    /** U1: when the phone was last read to the end, also in an earlier run of the app; null when never. */
+    val lastCheckedAt: Long? = null,
 )
 
 /** E4: the key of a group's selection. */
@@ -174,6 +181,7 @@ data class MediaConsent(
 internal fun HomeUiState.afterClean(result: CleanResult, cleaned: Set<String>, nowFree: Long?): HomeUiState = copy(
     cleanResult = result,
     summary = if (result.simulated) summary else summary?.without(cleaned),
+    downloads = downloads?.let { d -> if (result.simulated) d else d.copy(review = d.review.without(cleaned)) },
     freeBytes = nowFree?.takeIf { it > 0 } ?: freeBytes,
     busy = false,
 )
@@ -198,6 +206,9 @@ sealed interface Screen {
     data object Backup : Screen
 
     data class CategoryList(val category: Category) : Screen
+
+    /** Maintenance S5: what is new in Downloads, in lists that open as [Group]. */
+    data object Downloads : Screen
 
     data class Group(val ruleId: String, val category: Category) : Screen
 
@@ -338,6 +349,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         val allFiles: Boolean?,
         val granted: List<String>,
         val cloned: ClonedStorage,
+        val lastChecked: Long?,
     )
 
     private suspend fun probe(): Probe = withContext(Dispatchers.IO) {
@@ -356,6 +368,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 exists = { java.io.File(it).exists() },
                 canList = { java.io.File(it).list() != null },
             ),
+            lastChecked = app.maintenancePrefs.lastCheckedAt,
         )
     }
 
@@ -377,10 +390,13 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 allFiles = p.allFiles,
                 spaceMode = SpaceMode.of(p.free),
                 cloned = p.cloned,
+                lastCheckedAt = p.lastChecked,
             )
         }
         // U7: names and selections found with wider access are never shown after it is taken back.
         if (AccessChange.reduced(before, _state.value) || selectionChanged()) hideResults()
+        // A reminder that is due comes back without a scan.
+        if (Downloads.isDue(_state.value.downloads, System.currentTimeMillis())) recomputeDownloads()
         val after = _state.value
         val gainedAccess = before.mediaAccess != after.mediaAccess || before.allFiles != after.allFiles ||
             before.mediaGrants != after.mediaGrants ||
@@ -409,8 +425,12 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         classifyRuns.start()
         lastItems = emptyList()
         evidence = emptyMap()
+        lastRefresh = null
         _state.update { AccessChange.hideResults(it) }
     }
+
+    /** How the refresh behind the shown result ended, and whether it read everything. */
+    private var lastRefresh: Pair<RefreshReport?, Boolean>? = null
 
     fun scan() {
         scanCancelled = false
@@ -456,9 +476,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                             accessRestarts = 0
                             selectedShown = selected
                             _state.update { it.copy(scan = ScanState.Done(event.files, event.bytes, event.complete)) }
-                            if (report?.outcome == RefreshReport.Outcome.PUBLISHED) {
-                                withContext(Dispatchers.IO) { runCatching { app.retireScanIndex() } }
-                            }
+                            lastRefresh = report to event.complete
+                            if (report?.outcome == RefreshReport.Outcome.PUBLISHED) published(event.complete)
                             classify(runItems.toList())
                         }
                     }
@@ -471,6 +490,17 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
         }
+    }
+
+    /** A refresh was saved: what the old index knew is in the inventory now, and the phone is known as of today. */
+    private suspend fun published(complete: Boolean) {
+        val now = System.currentTimeMillis()
+        withContext(Dispatchers.IO) {
+            runCatching { app.retireScanIndex() }
+            runCatching { app.reviewDecisions.forgetOld(now - DECISIONS_KEPT) }
+            if (complete) runCatching { app.maintenancePrefs.lastCheckedAt = now }
+        }
+        if (complete) _state.update { it.copy(lastCheckedAt = now) }
     }
 
     /** Android 14+ "Selected photos", without All files access (which shows everything anyway). */
@@ -490,6 +520,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         classifyRuns.start()
         lastItems = emptyList()
         evidence = emptyMap()
+        lastRefresh = null
         _state.update { AccessChange.hideResults(it) }
         if (accessRestarts++ < MAX_ACCESS_RESTARTS) refresh()
     }
@@ -507,17 +538,113 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         val (summary, ev) = withContext(Dispatchers.Default) {
             classifyRun(app.localGateway, classifier, items, System.currentTimeMillis(), app.hashCache)
         }
+        val downloads = downloadsOf(summary)
         if (!classifyRuns.isLatest(run)) return
         // U7: nothing may suspend between this check and showing the result, or access taken back meanwhile is missed.
         evidence = ev
         // M12: what is in Android's own trash right now (MediaStore IS_TRASHED), for the Trash screen.
         val androidTrash = items.filter { it.isTrashed && it.ref is KPath.Media }
-        _state.update { it.copy(summary = summary, trash = it.trash.copy(android = androidTrash)) }
+        _state.update {
+            it.copy(
+                summary = summary,
+                trash = it.trash.copy(android = androidTrash),
+                downloads = downloads,
+                selections = SelectionVersions.stillSame(it.selections, it.summary, summary),
+            )
+        }
         // SET-3: the reminder can say how much is ready to clean without scanning in the background.
         withContext(Dispatchers.IO) {
             runCatching { app.reminderPrefs.lastJunkBytes = summary.phoneTotal(Category.SAFE).bytes }
         }
     }
+
+    /** S5: what of [summary] waits in Downloads. Without the saved evidence nothing is called new. */
+    private suspend fun downloadsOf(summary: ClassificationSummary): DownloadsUi = withContext(Dispatchers.IO) {
+        val saved = savedOrNull { app.inventory.ledger() to app.reviewDecisions.all() }
+        val (report, complete) = lastRefresh ?: (null to false)
+        DownloadsUi(
+            DownloadsReview.of(
+                summary,
+                saved?.first.orEmpty(),
+                saved?.second.orEmpty(),
+                System.currentTimeMillis(),
+            ),
+            upToDate = saved != null && Downloads.upToDate(report?.outcome, complete),
+            firstLook = report?.startedBaseline == true,
+        )
+    }
+
+    /** Works the download lists out again for the summary shown at the end, not for one replaced meanwhile. */
+    private suspend fun recomputeDownloads() {
+        while (true) {
+            val summary = _state.value.summary ?: return
+            val downloads = downloadsOf(summary)
+            if (_state.value.summary !== summary) continue
+            _state.update { Downloads.closeEmptyGroups(it.copy(downloads = downloads)) }
+            return
+        }
+    }
+
+    /** LOW-4: a full disk makes Room throw; null then, never a crash. */
+    private suspend fun <T> savedOrNull(block: suspend () -> T): T? = try {
+        withContext(Dispatchers.IO) { block() }
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        android.util.Log.w("KeepClear-Downloads", "not saved or read: ${e.javaClass.simpleName}")
+        null
+    }
+
+    /** S5: "Keep this version" of the downloads at [paths]. A note of KeepClear's own; no file is touched. */
+    fun keepDownloads(paths: Set<String>) = decide(paths, ReviewDecision.Kind.KEEP, null)
+
+    /** S5: "Remind me later": the downloads at [paths] come back to the list at [dueAt]. */
+    fun laterDownloads(paths: Set<String>, dueAt: Long) = decide(paths, ReviewDecision.Kind.LATER, dueAt)
+
+    private fun decide(paths: Set<String>, kind: ReviewDecision.Kind, dueAt: Long?) {
+        // For the version on the screen: if the file was replaced meanwhile, the decision doesn't cover the new one.
+        val review = _state.value.downloads?.review ?: return
+        val items = DownloadsReview.groupIds.mapNotNull { review.group(it) }.flatMap { it.items }
+            .filter { it.item.path in paths }
+        val decisions = Downloads.decisions(items, kind, System.currentTimeMillis(), dueAt)
+        if (decisions.isEmpty()) return
+        viewModelScope.launch {
+            val before = savedOrNull {
+                val all = app.reviewDecisions.all()
+                app.reviewDecisions.put(decisions)
+                decisions.associate { it.path to all[it.path] }
+            }
+            if (before == null) {
+                _state.update { it.copy(downloadsNotice = DownloadsNotice(DownloadsNotice.Kind.NOT_SAVED)) }
+                return@launch
+            }
+            val noticeKind = when (kind) {
+                ReviewDecision.Kind.KEEP -> DownloadsNotice.Kind.KEPT
+                ReviewDecision.Kind.LATER -> DownloadsNotice.Kind.LATER
+            }
+            _state.update { s ->
+                s.copy(
+                    downloadsNotice = DownloadsNotice(noticeKind, before, dueAt),
+                    selections = s.selections.mapValues { it.value - before.keys }.filterValues { it.isNotEmpty() },
+                )
+            }
+            recomputeDownloads()
+        }
+    }
+
+    /** „חזרה” on the notice: every file gets back the decision it had before, or none. */
+    fun undoDownloads(notice: DownloadsNotice) {
+        _state.update { it.copy(downloadsNotice = null) }
+        viewModelScope.launch {
+            val done = savedOrNull { app.reviewDecisions.restore(notice.before) }
+            if (done == null) {
+                _state.update { it.copy(downloadsNotice = DownloadsNotice(DownloadsNotice.Kind.NOT_SAVED)) }
+            }
+            recomputeDownloads()
+        }
+    }
+
+    fun dismissDownloadsNotice() = _state.update { it.copy(downloadsNotice = null) }
 
     @Volatile private var trashRecovered = false
 
@@ -1115,6 +1242,9 @@ object ScanRoots {
 
 /** A refresh starts over this many times in a row when access changes under it. */
 private const val MAX_ACCESS_RESTARTS = 2
+
+/** S5: a decision about a file that has been gone for this long is forgotten. */
+private const val DECISIONS_KEPT = 365L * 24 * 3_600_000
 
 /** D5: every known backup folder and the drive it is on; read from the MOVE jobs (off the main thread). */
 suspend fun backupScanExclusions(app: KeepClearApplication): List<String> =

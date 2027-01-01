@@ -10,7 +10,7 @@ The record of the S0–S8 program ([backlog](04-delivery.md), [verification plan
 | S2 | Incremental engine (pure Kotlin) | TESTED | [#81](https://github.com/tomerar/keepCleanr/pull/81), on top of #80 |
 | S3 | Inventory persistence (schema 9) | TESTED | [#82](https://github.com/tomerar/keepCleanr/pull/82), on top of #81 |
 | S4 | Foreground integration, both flavors | TESTED | [#83](https://github.com/tomerar/keepCleanr/pull/83), on top of #82 |
-| S5 | Downloads review | NOT_STARTED | – |
+| S5 | Downloads review | TESTED | on top of #83 |
 | S6 | Goal, history and trend | NOT_STARTED | – |
 | S7 | Optional background maintenance | NOT_STARTED | – |
 | S8 | S8a–S8e | NOT_STARTED | – |
@@ -105,6 +105,22 @@ Defects reproduced by a test and fixed here:
 - **Not incremental**: the folder walk (`foss`), and the second pass that looks into archives in every scan, as before.
 - **Limits**: with "Selected photos", and for photo access without All files access, MediaStore doesn't show everything; files it hides have no favourite flag. Their stored flag is "unknown" for MOVE. The classification of a granted WhatsApp folder in that mode is unchanged by this program.
 - **Rollback**: revert this PR; Home then scans as before and the old index fills again at the next scan.
+
+## S5: what's new in Downloads
+
+- **Requirements**: SCAN-8 (new), SAFETY-10, CLS-7; U1–U6, T09, T12, T13, and T05 for the new screens; E-DL-1…6.
+- **Code**: `engine/classify/DownloadsReview` (pure: what waits, from the scan's own items, the ledger and the decisions), `Downloads.kt` and `DownloadsScreen.kt` in the app, `HomeViewModel.keepDownloads/laterDownloads/undoDownloads`, `ReviewDecisions.restore`. Texts are in their own file, `maintenance.xml`.
+- **Reused, not copied**: the review grid, one-by-one review, preview, confirmation, trash and undo. The download lists are views over the same items as the review lane, so there is no second way to a deletion and nothing is counted twice: the lane totals don't change.
+- **Decisions**
+  - The decisions are "keep this version", "remind me later" and the existing "don't suggest this again" as "protect". Keeping a version doesn't hide the file from the review lane.
+  - A reminder is a date in the list, not a notification. Notifications are S7's, and off by default.
+  - Kinds go by the end of the name only, and the text says so.
+  - "Large" starts at 50 MB.
+  - A decision about a file that is gone is forgotten after a year.
+- **U5** applies to every review group, not only to downloads: a selected file that changed or went away before the next scan isn't selected any more.
+- **Found while checking the screens**: at 200% text on a 320 dp phone the selection bar broke "954MB" in the middle and covered the files. It did the first before S5. The bar now wraps and takes at most half the window.
+- **Limit**: a download that was trashed, scanned as gone and restored can be listed as new again (E-DL-6).
+- **Rollback**: revert this PR. Decisions stay in their table, unused.
 
 ## Automated review of #80–#82 (2027-01-01)
 

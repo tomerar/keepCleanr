@@ -404,6 +404,13 @@ class MainActivity : ComponentActivity() {
                             onUndoKeep = vm::undoKeep,
                             onKeepNoticeDone = vm::dismissKeepNotice,
                         ),
+                        downloadsActions = DownloadsActions(
+                            onKeep = vm::keepDownloads,
+                            onLater = vm::laterDownloads,
+                            onUndo = vm::undoDownloads,
+                            onNoticeDone = vm::dismissDownloadsNotice,
+                            onScanAgain = vm::scan,
+                        ),
                         appsActions = AppsActions(
                             onAllowUsageAccess = {
                                 runCatching {
@@ -613,6 +620,7 @@ class MainActivity : ComponentActivity() {
                                     onTrim = vm::trimCaches,
                                     onOneByOne = { openOneByOne(vm) },
                                     onOpenBackup = { vm.selectTab(Tab.BACKUP) },
+                                    onOpenDownloads = { vm.open(Screen.Downloads) },
                                     onClean = vm::clean,
                                     onUndo = vm::undo,
                                     onPickWhatsApp = {

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Storage maintenance (docs/maintenance): what is new, goals, history and the optional background check. -->
+<resources>
+    <string name="downloads_title">What\'s new in Downloads</string>
+    <plurals name="downloads_home_ready">
+        <item quantity="one">%1$s is waiting for your decision.</item>
+        <item quantity="other">%1$s are waiting for your decision.</item>
+    </plurals>
+    <string name="downloads_home_existing">Nothing new. Large files from before: %1$s.</string>
+    <string name="downloads_first_look">KeepClear now knows what is in Downloads. Files that arrive from now on will show here.</string>
+    <string name="downloads_nothing_new">Nothing new since your last review.</string>
+    <string name="downloads_not_up_to_date">This scan didn\'t finish or couldn\'t be saved, so new files may be missing here.</string>
+    <string name="downloads_media_only">KeepClear sees only photos, videos and audio in Downloads. Documents, installers and archives don\'t show here.</string>
+    <string name="downloads_intro">New files, and files that changed since you decided. Nothing is deleted unless you choose it.</string>
+    <string name="downloads_existing_header">Already there before</string>
+    <plurals name="downloads_later">
+        <item quantity="one">%1$s is put off. It comes back here on %2$s.</item>
+        <item quantity="other">%1$s are put off. The next one comes back here on %2$s.</item>
+    </plurals>
+    <string name="downloads_checked">Last full scan: %1$s</string>
+    <string name="downloads_keep">Keep this version</string>
+    <string name="downloads_keep_note">It won\'t show here again unless the file changes.</string>
+    <string name="downloads_later_button">Remind me later</string>
+    <string name="downloads_later_title">When should it come back here?</string>
+    <string name="downloads_later_note">There is no notification. It shows here the next time you open KeepClear after that.</string>
+    <string name="downloads_later_tomorrow">Tomorrow</string>
+    <string name="downloads_later_week">In a week</string>
+    <string name="downloads_later_month">In a month</string>
+    <plurals name="downloads_notice_kept">
+        <item quantity="one">%1$s stays as it is now.</item>
+        <item quantity="other">%1$s stay as they are now.</item>
+    </plurals>
+    <plurals name="downloads_notice_later">
+        <item quantity="one">%1$s comes back here on %2$s.</item>
+        <item quantity="other">%1$s come back here on %2$s.</item>
+    </plurals>
+    <string name="downloads_notice_not_saved">That couldn\'t be saved. Check that the phone has free space, then try again.</string>
+    <string name="downloads_seen_before">Already there when KeepClear first looked, on %1$s.</string>
+    <string name="downloads_seen_new">New. First seen on %1$s.</string>
+    <string name="downloads_seen_changed">Changed since it was last seen. The change was noticed on %1$s.</string>
+    <string name="downloads_trash_note">If you move it to the trash, it waits there for 30 days and you can restore it. The space comes back only when the trash is emptied.</string>
+
+    <string name="group_downloads_installers">App installers</string>
+    <string name="why_downloads_installers">Installer files that arrived in Downloads. KeepClear goes by the file\'s name and doesn\'t check whether the app is installed.</string>
+    <string name="if_deleted_downloads_installers">Installed apps keep working. An app from outside the store may be hard to find again.</string>
+    <string name="group_downloads_archives">Archives</string>
+    <string name="why_downloads_archives">Compressed files, such as zip, that arrived in Downloads.</string>
+    <string name="if_deleted_downloads_archives">Whatever is only inside the archive goes with it.</string>
+    <string name="group_downloads_documents">Documents</string>
+    <string name="why_downloads_documents">Documents that arrived in Downloads.</string>
+    <string name="if_deleted_downloads_documents">Documents that exist only here would be gone. Look first.</string>
+    <string name="group_downloads_other">Other downloads</string>
+    <string name="why_downloads_other">Other files that arrived in Downloads.</string>
+    <string name="if_deleted_downloads_other">Files that exist only here would be gone. Look first.</string>
+    <string name="group_downloads_existing">Large files from before</string>
+    <string name="why_downloads_existing">Files over 50 MB that were already in Downloads when KeepClear first looked. Large doesn\'t mean unneeded.</string>
+    <string name="if_deleted_downloads_existing">Files that exist only here would be gone. Look first.</string>
+</resources>

@@ -5,6 +5,7 @@ import android.app.Application
 import android.os.storage.StorageManager
 import androidx.core.net.toUri
 import io.github.tomerar.keepclear.core.database.KeepClearDatabase
+import io.github.tomerar.keepclear.core.database.ReviewDecisions
 import io.github.tomerar.keepclear.core.database.RoomInventoryStore
 import io.github.tomerar.keepclear.core.database.RoomTrashIndex
 import io.github.tomerar.keepclear.core.database.ScanIndex
@@ -59,6 +60,14 @@ class KeepClearApplication : Application() {
 
     /** The inventory was published: the old index, which can be worked out again, only takes up space now. */
     internal suspend fun retireScanIndex() = scanIndex.retire()
+
+    /** Maintenance S5: what the user decided about single downloads. Written only by the user's own tap. */
+    val reviewDecisions by lazy { ReviewDecisions(database) }
+
+    /** Maintenance: when the phone was last read to the end. */
+    val maintenancePrefs by lazy {
+        MainThreadPolicy.settings { MaintenancePrefs(getSharedPreferences("maintenance", MODE_PRIVATE)) }
+    }
 
     val fileGateway by lazy { FileGateway() }
 
