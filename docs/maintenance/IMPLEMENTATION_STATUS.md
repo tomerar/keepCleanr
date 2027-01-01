@@ -14,7 +14,7 @@ The record of the S0–S8 program ([backlog](04-delivery.md), [verification plan
 | S6 | Goal, history and trend | TESTED | [#85](https://github.com/tomerar/keepCleanr/pull/85), on top of #84 |
 | S7 | Optional background maintenance | TESTED, off by default | [#86](https://github.com/tomerar/keepCleanr/pull/86), on top of #85 |
 | S8a | Guided backup and practice restore | TESTED | [#87](https://github.com/tomerar/keepCleanr/pull/87), on top of #86 |
-| S8b | Virtual groups | TESTED | PR_LINK_S8B, on top of #87 |
+| S8b | Virtual groups | TESTED | [#88](https://github.com/tomerar/keepCleanr/pull/88), on top of #87 |
 | S8c | App guidance | NOT_STARTED | – |
 | S8d | Gallery integration | NOT_STARTED | – |
 | S8e | Final regression and handoff | NOT_STARTED | – |
@@ -192,3 +192,15 @@ Six findings, all confirmed in the code and fixed on the PR they were about, the
 | #81 | The fallback reader never re-checked "Selected photos" | It is asked again at the end; no answer counts as changed. S4 also compares again on return |
 | #81 | A folder unreadable the first time counted as read: old files would later be "new" | They are baseline |
 | #82 | Favourite flags below an unreadable folder were still answered | Unknown, unless another source sees the file |
+
+Later findings, each confirmed in the code. Those of #86 and #87 were reproduced by a failing test first.
+
+| PR | Found | Now |
+|---|---|---|
+| #84 | After a cancelled scan, Downloads was still called up to date | Only a finished scan says so |
+| #86 | An interrupted look forgot the notification that was still waiting | The waiting one stays until a complete look replaces it |
+| #86 | "Shown" was recorded although Android blocks KeepClear's notifications or this kind of them | The permission, the app's switch and the kind's own switch are all asked |
+| #87 | After a practice found damage, another one was never offered, also when the copies were repaired | A second check that finds every copy right offers it again. Of a copy that was made again the newer one is tried |
+| #87 | What a killed practice left could itself be the reason for "no room" | It is removed before the free space is measured |
+
+CI found two more: the gallery said a stopped comparison could continue although a file action was running (a race in the existing code, C237), and a settings file of S8a was opened outside the allowance for the main thread.
