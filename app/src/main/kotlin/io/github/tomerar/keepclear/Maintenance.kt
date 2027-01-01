@@ -245,6 +245,8 @@ class BackgroundLook(private val app: KeepClearApplication) {
         if (complete) runCatching { app.maintenancePrefs.lastCheckedAt = now }
         val stat = android.os.StatFs(app.filesDir.absolutePath)
         app.spaceStore.record(stat.availableBytes, stat.totalBytes, now, ZoneId.systemDefault())
+        // Like Home's own count: half a look says nothing about what waits, so the last whole one stays.
+        if (!complete) return
         val classifier = homeClassifier(app)
         val summary = ClassificationSummary.of(found.map { classifier.classify(it, now = now) })
         try {
@@ -343,7 +345,7 @@ object WeeklySummary {
             now,
             zone,
         )
-        if (!show || !MoveNotifications.allowed(app)) return
+        if (!show || !NotificationChannels.shows(app, NotificationChannels.SUMMARY)) return
         val stat = android.os.StatFs(app.filesDir.absolutePath)
         val gap = app.maintenancePrefs.goalBytes?.let { SpaceGoal.gap(it, stat.availableBytes, stat.totalBytes) }
         show(app, waiting, gap)

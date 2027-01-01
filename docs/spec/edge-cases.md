@@ -141,9 +141,9 @@ Test kinds: **U** = JVM unit/property with `FakeStorageGateway`, **I** = instrum
 | E-BG-1 | The look is turned off while it reads | It ends; rows, checkpoints, dates and counts stay as they were. | U |
 | E-BG-2 | The user scans while a look runs | The look is stopped first and saves nothing; the user's scan is complete. | U |
 | E-BG-3 | Access was taken back | No look and no count; a count made with another access isn't shown. | U |
-| E-BG-4 | MediaStore doesn't answer, or a folder can't be read | Two more tries with growing pauses, then tomorrow. "Last checked" doesn't move. | U |
+| E-BG-4 | MediaStore doesn't answer, or a folder can't be read | Two more tries with growing pauses, then tomorrow. "Last checked" and the count of what waits stay those of the last whole look. | U |
 | E-BG-5 | Less than 500 MB free, KeepClear on screen, or a backup running | The look is skipped, not retried. | U |
-| E-BG-6 | Notifications are refused or blocked | The switch stays off with the reason; nothing is marked as shown. | U |
+| E-BG-6 | Notifications are refused, or KeepClear or this kind is turned off in Android's settings | Without the permission the switch stays off with the reason. Nothing is marked as shown, so it can still come once it is allowed. | U |
 | E-BG-7 | The clock was far ahead once | The summary isn't silenced until then: later dates are set to now. | U |
 | E-BG-8 | The phone restarts, or Android restricts KeepClear in the background | WorkManager keeps the schedule; with restrictions the look may not run at all, and everything still works by hand. | D |
 

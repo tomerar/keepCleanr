@@ -56,6 +56,13 @@ object NotificationChannels {
         }
     }
 
+    /** False when Android would drop the notification: no permission, or KeepClear or this channel is turned off. */
+    fun shows(context: Context, id: String): Boolean {
+        val nm = context.getSystemService(NotificationManager::class.java) ?: return false
+        return MoveNotifications.allowed(context) && nm.areNotificationsEnabled() &&
+            nm.getNotificationChannel(id)?.importance != NotificationManager.IMPORTANCE_NONE
+    }
+
     /** Android's settings page of one channel (Settings › Notifications rows). */
     fun settingsIntent(context: Context, id: String): Intent = Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
         .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
