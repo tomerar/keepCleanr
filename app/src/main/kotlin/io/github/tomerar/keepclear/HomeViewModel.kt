@@ -445,6 +445,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         evidence = emptyMap()
         lastRefresh = null
         _state.update { AccessChange.hideResults(it) }
+        viewModelScope.launch(Dispatchers.IO) { runCatching { app.maintenance.waiting = null } }
     }
 
     /** How the refresh behind the shown result ended, and whether it read everything. */
@@ -457,6 +458,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         // M12b: without All files access, granted folders (WhatsApp's) are walked at their real paths.
         val persist = s.spaceMode.persistScanResults
         scanJob = viewModelScope.launch {
+            // S7: the user's own scan goes first; a background look that is stopped here saves nothing.
+            app.backgroundLook.stop()
             // D5: never the backup drives or KeepClear's backup folders.
             val excluded = backupScanExclusions(app)
             val roots =
@@ -575,6 +578,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         withContext(Dispatchers.IO) {
             runCatching { app.reminderPrefs.lastJunkBytes = summary.phoneTotal(Category.SAFE).bytes }
         }
+        rememberWaiting(downloads)
     }
 
     /** S5: what of [summary] waits in Downloads. Without the saved evidence nothing is called new. */
@@ -593,6 +597,17 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         )
     }
 
+    /** S7: counts for the weekly summary; of a scan that didn't finish there is nothing to say. */
+    private suspend fun rememberWaiting(downloads: DownloadsUi) {
+        if (!downloads.upToDate) return
+        withContext(Dispatchers.IO) {
+            val scope = InventoryAccess.current(app).tag
+            runCatching {
+                app.maintenance.waiting = WaitingFacts.of(downloads.review, scope, System.currentTimeMillis())
+            }
+        }
+    }
+
     /** Works the download lists out again for the summary shown at the end, not for one replaced meanwhile. */
     private suspend fun recomputeDownloads() {
         while (true) {
@@ -600,6 +615,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             val downloads = downloadsOf(summary)
             if (_state.value.summary !== summary) continue
             _state.update { Downloads.closeEmptyGroups(it.copy(downloads = downloads)) }
+            rememberWaiting(downloads)
             return
         }
     }
@@ -1193,6 +1209,12 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
      * second tap on the same thing (a double tap) doesn't open it twice. F1b: a tab's root switches to that tab.
      */
     fun open(screen: Screen) = _state.update { Nav.open(it, screen) }
+
+    /** From Home or from the weekly summary; the summary doesn't repeat what was seen here (S7). */
+    fun openDownloads() {
+        _state.update { Nav.open(Nav.selectTab(it, Tab.FREE), Screen.Downloads) }
+        viewModelScope.launch(Dispatchers.IO) { runCatching { app.maintenance.seenAt = System.currentTimeMillis() } }
+    }
 
     /** E4: leaving a group with Back ends its selection; at a tab's root Back goes to the first tab ([Nav.back]). */
     fun back() = _state.update { Nav.back(it) }

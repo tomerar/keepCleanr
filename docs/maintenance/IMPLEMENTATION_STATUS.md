@@ -11,8 +11,8 @@ The record of the S0–S8 program ([backlog](04-delivery.md), [verification plan
 | S3 | Inventory persistence (schema 9) | TESTED | [#82](https://github.com/tomerar/keepCleanr/pull/82), on top of #81 |
 | S4 | Foreground integration, both flavors | TESTED | [#83](https://github.com/tomerar/keepCleanr/pull/83), on top of #82 |
 | S5 | Downloads review | TESTED | [#84](https://github.com/tomerar/keepCleanr/pull/84), on top of #83 |
-| S6 | Goal, history and trend | TESTED | on top of #84 |
-| S7 | Optional background maintenance | NOT_STARTED | – |
+| S6 | Goal, history and trend | TESTED | [#85](https://github.com/tomerar/keepCleanr/pull/85), on top of #84 |
+| S7 | Optional background maintenance | TESTED, off by default | on top of #85 |
 | S8 | S8a–S8e | NOT_STARTED | – |
 
 ## S0: baseline
@@ -137,6 +137,17 @@ Defects reproduced by a test and fixed here:
 - **Do the tests catch anything?** Ten deliberate defects in the engine, one at a time (series joined, last copy counted, unconfirmed estimate shown, …): all caught.
 - **Limits**: free space is only measured on days KeepClear is open. The thresholds are reasoned, not tuned on real phones.
 - **Rollback**: revert this PR. The file and the goal stay unused in private storage.
+
+## S7: the daily look and the weekly summary
+
+- **Requirements**: SCAN-10, SET-4, SET-5 (new); T16; E-BG-1…8. Decision: [ADR 0017](../adr/0017-background-look.md).
+- **Code**: `Maintenance.kt` (switches, `SummaryPolicy`, `BackgroundLook`, two thin workers, schedule, notification) and `MaintenanceSettings.kt`. `homeRefresher` got one question it asks again before saving: is this still allowed? `DownloadsReview.newestAt` says when the newest waiting file came.
+- **Reused**: Home's refresh with its publication rules, WorkManager, the channel list, the permission question and the app language for notifications. `SpaceReminder` and `CheckReminder` are unchanged.
+- **Differences from the plan**
+  - Every look needs charging, not only a weekly full one: what a look costs on a phone isn't known.
+  - The summary doesn't keep a list or a hash of what it showed. It compares one time: when the newest waiting file came, and when the user last looked.
+- **Limits**: no physical phone was available. Not proven: battery cost, how often OxygenOS really runs the job, restarts and battery restrictions (E-BG-8). That is why both switches are off.
+- **Rollback**: turn the switches off, or revert this PR. After a revert, a job that was scheduled finds no worker class and WorkManager drops it as failed.
 
 ## Automated review of #80–#82 (2027-01-01)
 

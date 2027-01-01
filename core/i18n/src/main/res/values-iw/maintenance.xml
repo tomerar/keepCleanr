@@ -82,7 +82,7 @@
     <string name="space_days_start">לפני 30 יום</string>
     <string name="space_days_end">היום</string>
     <string name="space_days_goal">הקו המקווקו הוא היעד שבחרתם: %1$s.</string>
-    <string name="space_days_note">המקום הפנוי פעם ביום, בימים שבהם KeepClear היה פתוח. ימים אחרים נשארים ריקים. הכול בטלפון משפיע עליו, לא רק KeepClear.</string>
+    <string name="space_days_note">המקום הפנוי פעם ביום, בימים שבהם KeepClear בדק. ימים אחרים נשארים ריקים. הכול בטלפון משפיע עליו, לא רק KeepClear.</string>
     <string name="space_days_first">המדידה הראשונה היא מהיום. הקו יופיע אחרי יום נוסף.</string>
     <string name="space_days_spoken">המקום הפנוי מ-%1$s עד %2$s. הכי מעט %3$s, הכי הרבה %4$s, ובסוף %5$s.</string>
     <string name="space_days_range">הכי מעט %1$s · הכי הרבה %2$s</string>
@@ -99,4 +99,16 @@
     <string name="space_clear">למחוק את המדידות</string>
     <string name="space_clear_question">למחוק את המדידות היומיות?</string>
     <string name="space_clear_note">המספרים היומיים יימחקו לצמיתות. היעד והקבצים שלכם נשארים כמו שהם.</string>
+
+    <string name="look_setting">לבדוק פעם ביום מה חדש</string>
+    <string name="look_setting_body">כשהטלפון בטעינה, KeepClear בודק ברקע מה חדש בהורדות. הוא קורא רק שמות, גדלים ותאריכים. הוא אף פעם לא מוחק, לא מעביר ולא שולח שום דבר.</string>
+    <string name="summary_title">סיכום שבועי</string>
+    <string name="summary_setting_body">לכל היותר התראה אחת בשבוע, ואף פעם לא בלילה, כשהורדות חדשות מחכות לכם.</string>
+    <string name="summary_setting_denied">אנדרואיד לא מאפשר ל-KeepClear להציג התראות, ולכן זה נשאר כבוי.</string>
+    <plurals name="summary_waiting">
+        <item quantity="one">הורדה חדשה אחת מחכה לכם · %2$s.</item>
+        <item quantity="two">שתי הורדות חדשות מחכות לכם · %2$s.</item>
+        <item quantity="other">%1$s הורדות חדשות מחכות לכם · %2$s.</item>
+    </plurals>
+    <string name="summary_goal">חסרים %1$s ליעד שבחרתם.</string>
 </resources>

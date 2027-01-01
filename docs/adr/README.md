@@ -22,3 +22,4 @@ Initial ADRs were accepted with the spec on 2026-10-31; later decisions carry th
 | [0014](0014-gallery-suggestions-and-safety.md) | Free local advisory gallery, deterministic-first, reasoned keeper advice and existing safety boundaries | Accepted by owner (2026-11-08); implementation pending |
 | [0015](0015-local-model-admission.md) | Admit local AI only for a bounded ambiguous subset after quality/resource/dependency gates | Accepted policy (2026-11-08); no runtime selected |
 | [0016](0016-incremental-inventory.md) | Per-source incremental inventory, atomic publishing and the review clock | Accepted for implementation under the S0–S8 assignment (2027-01-01) |
+| [0017](0017-background-look.md) | Opt-in daily look while charging, and a separate weekly summary; both off by default | Accepted for implementation under the S0–S8 assignment (2027-01-01); phone cost not measured |

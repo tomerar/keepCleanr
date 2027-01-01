@@ -223,7 +223,7 @@ class H4aPlatformTest {
         val nm = context.getSystemService(NotificationManager::class.java)
         NotificationChannels.registerAll(inLanguage("iw"))
         assertEquals(
-            listOf("התקדמות הגיבוי", "תוצאות גיבוי", "תזכורות על מקום", "תזכורות גיבוי"),
+            listOf("התקדמות הגיבוי", "תוצאות גיבוי", "תזכורות על מקום", "תזכורות גיבוי", "סיכום שבועי"),
             NotificationChannels.all.map { nm.getNotificationChannel(it.id).name.toString() },
         )
         NotificationChannels.registerAll(inLanguage("en"))

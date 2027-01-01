@@ -27,13 +27,22 @@ internal object InventoryAccess {
 /**
  * Home's refresh (maintenance S4): the same scanner, roots and exclusions as a full scan, with only the changes read
  * from MediaStore when the last checkpoint can be trusted. [save] is false when the phone is nearly full (LOW-1).
+ * [allowed] is asked again right before anything is saved: a background look the user turned off ends there (S7).
  */
-internal fun homeRefresher(app: KeepClearApplication, excluded: List<String>, save: Boolean) = InventoryRefresher(
+internal fun homeRefresher(
+    app: KeepClearApplication,
+    excluded: List<String>,
+    save: Boolean,
+    allowed: () -> Boolean = { true },
+) = InventoryRefresher(
     store = if (save) app.inventory else null,
     catalog = app.mediaCatalog,
     trusted = app.mediaSource,
     scanner = { media -> backupAwareScanner(app, excluded, media) },
-    access = { InventoryAccess.current(app) },
+    access = {
+        if (!allowed()) throw CancellationException("turned off")
+        InventoryAccess.current(app)
+    },
 )
 
 /**
