@@ -136,6 +136,8 @@ class InventoryRefresher(
         } catch (e: Exception) {
             return Media(null, emptyList(), e.javaClass.simpleName)
         }
+        // The phone's own storage is always a volume: no volume at all is no answer, not an empty phone.
+        if (volumes.isEmpty()) return Media(null, emptyList(), "no volumes")
         val readings = ArrayList<MediaReading.Read>()
         for (volume in volumes) {
             val source = SourceId.media(volume)

@@ -83,6 +83,20 @@ data class ScanFacts(
     }
 }
 
+/** ADR 0016: Home's next refresh against an independent full reading of MediaStore. Counts and times only. */
+data class RefreshFacts(val refreshMillis: Long, val fullMillis: Long, val volumes: List<Volume>, val quiet: Boolean) {
+    data class Volume(
+        /** Why everything was read instead of only the changes; null when the changes were enough. */
+        val full: String? = null,
+        val rowsRead: Int = 0,
+        val idsRead: Int = 0,
+        val total: Int = 0,
+        /** Rows missing, extra or not the same as in the full reading. */
+        val different: Int = 0,
+        val failed: String? = null,
+    )
+}
+
 data class VolumeFacts(
     /** "internal", "SD card 1", "USB drive 1", "other volume 1"; never a path or a uuid. */
     val label: String,
@@ -162,6 +176,7 @@ data class DeviceFacts(
     val access: AccessInfo,
     /** null when there was nothing KeepClear may scan (no access). */
     val scan: ScanFacts?,
+    val refresh: RefreshFacts? = null,
     val volumes: List<VolumeFacts>,
     val clones: CloneFacts?,
     val bins: List<BinFacts>,
@@ -327,6 +342,41 @@ object DeviceReport {
                     "Internal used (total minus available): ${bytes(used)}; scanned is ${"%.1f".format(us, pct)}% " +
                         "of used. Lower is expected: apps and their private data can't be seen.",
                 )
+            }
+        }
+
+        section("Repeated scan (SCAN-5)")
+        val r = f.refresh
+        if (r == null) {
+            item(Level.WARN, "Not run: no access to photos and videos, or it failed")
+        } else {
+            item(
+                Level.INFO,
+                "Reading what changed: ${seconds(r.refreshMillis)}; reading everything: ${seconds(r.fullMillis)}",
+            )
+            r.volumes.forEachIndexed { i, v ->
+                val name = "Media index ${i + 1}"
+                when {
+                    v.failed != null -> {
+                        item(Level.WARN, "$name: no answer (${ReportText.token(v.failed)})")
+                    }
+
+                    else -> {
+                        val how = v.full?.let { "read in full (${ReportText.token(it)})" } ?: "only the changes"
+                        item(Level.INFO, "$name: $how; ${v.rowsRead} rows and ${v.idsRead} ids for ${v.total} items")
+                        item(
+                            if (v.different == 0) Level.PASS else Level.WARN,
+                            "$name: differences from the full reading: ${v.different}" +
+                                if (v.different > 0 &&
+                                    !r.quiet
+                                ) {
+                                    " (files changed during the check, run it again)"
+                                } else {
+                                    ""
+                                },
+                        )
+                    }
+                }
             }
         }
 

@@ -183,6 +183,23 @@ class DeviceReportTest {
     }
 
     @Test
+    fun `the repeated scan is reported in counts, and a difference is never a pass (ADR 0016)`() {
+        val same = RefreshFacts.Volume(rowsRead = 3, idsRead = 9_000, total = 9_000)
+
+        fun text(v: RefreshFacts.Volume, quiet: Boolean = true) =
+            DeviceReport.render(realLookingFacts().copy(refresh = RefreshFacts(800, 4_000, listOf(v), quiet)))
+        assertTrue("== Repeated scan (SCAN-5) ==" in text(same))
+        assertTrue(text(same), "only the changes; 3 rows and 9000 ids for 9000 items" in text(same))
+        assertTrue(text(same), "[PASS] Media index 1: differences from the full reading: 0" in text(same))
+        val different = text(same.copy(different = 2))
+        assertTrue(different, "[WARN] Media index 1: differences from the full reading: 2" in different)
+        assertTrue("run it again" in text(same.copy(different = 2), quiet = false))
+        assertTrue("read in full (VERSION_CHANGED)" in text(same.copy(full = "VERSION_CHANGED")))
+        assertTrue("no answer (DeadObjectException)" in text(RefreshFacts.Volume(failed = "DeadObjectException")))
+        assertFalse('/' in different)
+    }
+
+    @Test
     fun `a partly counted bin says so instead of looking complete (PR 38 review)`() {
         val bin = BinFacts("internal", "OnePlus and OPPO file manager bin", BinState.PRESENT_PARTIAL, Count(1, 10), 2)
         val text = DeviceReport.render(realLookingFacts().copy(bins = listOf(bin)))

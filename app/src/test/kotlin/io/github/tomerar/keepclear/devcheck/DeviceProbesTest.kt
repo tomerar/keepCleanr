@@ -5,7 +5,13 @@ import io.github.tomerar.keepclear.ClonedApps
 import io.github.tomerar.keepclear.core.storage.KPath
 import io.github.tomerar.keepclear.engine.classify.ClassificationSummary
 import io.github.tomerar.keepclear.engine.classify.Classifier
+import io.github.tomerar.keepclear.engine.scan.FakeMediaStore
 import io.github.tomerar.keepclear.engine.scan.Scanner
+import io.github.tomerar.keepclear.engine.scan.inventory.AccessScope
+import io.github.tomerar.keepclear.engine.scan.inventory.FakeMediaCatalog
+import io.github.tomerar.keepclear.engine.scan.inventory.InventoryRow
+import io.github.tomerar.keepclear.engine.scan.inventory.SourceId
+import io.github.tomerar.keepclear.engine.scan.inventory.SourceState
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -199,5 +205,54 @@ class DeviceProbesTest {
         assertEquals("USB drive 1", labels.next(primary = false, removable = true, usbHint = true))
         assertEquals("USB drive 2", labels.next(primary = false, removable = true, usbHint = true))
         assertEquals("other volume 1", labels.next(primary = false, removable = false, usbHint = false))
+    }
+
+    private suspend fun refreshCheck(
+        store: FakeMediaStore,
+        catalog: FakeMediaCatalog,
+        states: List<SourceState>,
+        known: Map<String, InventoryRow>,
+    ): RefreshFacts {
+        var now = 0L
+        return RefreshCheck.run(
+            states,
+            { known },
+            catalog,
+            store,
+            AccessScope("all", AccessScope.Media.ALL),
+        ) { now.also { now += 10 } }
+    }
+
+    @Test
+    fun `ADR 0016 the refresh check compares with everything and finds a wrong row`(): Unit = runBlocking {
+        val store = FakeMediaStore("external_primary")
+        (1L..50).forEach { store.put(it, "$root/$it.jpg") }
+        val catalog = FakeMediaCatalog(store) { listOf("external_primary") }
+        val known = store.truth().associate { it.id.toString() to InventoryRow.of(it) }
+        val source = SourceId.media("external_primary")
+        val states = listOf(SourceState(source, "all", "v1", 50, 1))
+        store.delete(3)
+        store.put(51, "$root/51.jpg")
+        val good = refreshCheck(store, catalog, states, known)
+        assertEquals(RefreshFacts.Volume(rowsRead = 1, idsRead = 50, total = 50), good.volumes.single())
+        assertEquals(10L, good.refreshMillis)
+        assertTrue(good.quiet)
+        // A saved row that is wrong although its generation is right: nothing but this comparison could tell.
+        val wrong = known + ("7" to known.getValue("7").copy(size = 999))
+        assertEquals(1, refreshCheck(store, catalog, states, wrong).volumes.single().different)
+        // First time: everything is read, and the report says why.
+        assertEquals("FIRST_TIME", refreshCheck(store, catalog, emptyList(), emptyMap()).volumes.single().full)
+    }
+
+    @Test
+    fun `ADR 0016 a change during the refresh check is not called a mistake`(): Unit = runBlocking {
+        val store = FakeMediaStore("external_primary")
+        (1L..5).forEach { store.put(it, "$root/$it.jpg") }
+        val catalog = FakeMediaCatalog(store) { listOf("external_primary") }
+        var marks = 0
+        catalog.before = { if (it == FakeMediaCatalog.Call.MARK && ++marks == 2) store.put(9, "$root/9.jpg") }
+        val facts = refreshCheck(store, catalog, emptyList(), emptyMap())
+        assertFalse(facts.quiet)
+        assertEquals(1, facts.volumes.single().different)
     }
 }

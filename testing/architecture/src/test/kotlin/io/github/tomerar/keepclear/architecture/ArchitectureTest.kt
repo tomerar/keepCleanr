@@ -370,7 +370,7 @@ class ArchitectureTest {
     /**
      * Device check (test builds, Settings › Advanced): strictly read-only. Its code may list folders, read sizes,
      * run the scanner and read KeepClear's own records, but never delete, move, rename or write anything, never
-     * reach the action executor, the trash manager or the scan index, and never ask Android to clear or free space.
+     * reach the action executor, the trash manager or the old scan index, only read the inventory, and never ask Android to clear or free space.
      */
     @Test
     fun `device check code is read-only`() {
@@ -382,6 +382,11 @@ class ArchitectureTest {
             "TrashManager",
             "scanIndex",
             "ScanIndex",
+            "inventory.begin(",
+            "inventory.stage(",
+            "inventory.publish(",
+            "inventory.discard(",
+            "ReviewDecisions",
             "actionGateway",
             "mediaRequests",
             "MediaConsentHandler",

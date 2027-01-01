@@ -15,6 +15,7 @@ import android.view.View
 import io.github.tomerar.keepclear.AppsSource
 import io.github.tomerar.keepclear.BuildConfig
 import io.github.tomerar.keepclear.ClonedApps
+import io.github.tomerar.keepclear.InventoryAccess
 import io.github.tomerar.keepclear.KeepClearApplication
 import io.github.tomerar.keepclear.MoveNotifications
 import io.github.tomerar.keepclear.ScanRoots
@@ -23,6 +24,7 @@ import io.github.tomerar.keepclear.backupAwareScanner
 import io.github.tomerar.keepclear.backupScanExclusions
 import io.github.tomerar.keepclear.classifyRun
 import io.github.tomerar.keepclear.core.storage.media.MediaAccess
+import io.github.tomerar.keepclear.engine.scan.inventory.AccessScope
 import io.github.tomerar.keepclear.homeClassifier
 import kotlinx.coroutines.CancellationException
 
@@ -68,6 +70,7 @@ class DeviceCheckCollector(private val app: KeepClearApplication) {
             display = display(),
             access = section("Permissions") { access(allFiles) } ?: AccessInfo(allFiles, "unknown", false, false, 0),
             scan = section("Scan") { scan(allFiles == true) },
+            refresh = section("Refresh") { refresh() },
             volumes = volumes.map { it.facts },
             clones = clones,
             bins = if (allFiles == true) section("Recycle bins") { bins(volumes) }.orEmpty() else emptyList(),
@@ -171,6 +174,20 @@ class DeviceCheckCollector(private val app: KeepClearApplication) {
             classify = { items -> classifyRun(app.localGateway, classifier, items, System.currentTimeMillis()).first },
             clock = SystemClock::elapsedRealtime,
             fat32Max = DriveFormat.FAT32.maxFileSize ?: Long.MAX_VALUE,
+        )
+    }
+
+    /** ADR 0016: what Home's next refresh would read, against everything; only reads the saved checkpoints. */
+    private suspend fun refresh(): RefreshFacts? {
+        val scope = InventoryAccess.current(app)
+        if (scope.media == AccessScope.Media.NONE) return null
+        return RefreshCheck.run(
+            states = app.inventory.states(),
+            rows = { app.inventory.rows(it) },
+            catalog = app.mediaCatalog,
+            trusted = app.mediaSource,
+            scope = scope,
+            clock = SystemClock::elapsedRealtime,
         )
     }
 
