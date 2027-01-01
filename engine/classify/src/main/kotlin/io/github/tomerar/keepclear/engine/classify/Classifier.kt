@@ -43,7 +43,8 @@ class Classifier(
         // B1: thumbnails, temp files, old statuses and OS junk regenerate, so their age says nothing about
         // value. Everything else SAFE (archives, duplicates, other apps' bins, LOST.DIR) still needs review
         // when recent.
-        val keep = item.isFavorite || (recent && !rule.regenerable)
+        // When MediaStore couldn't say whether a file is a favourite, it counts as one (never SAFE on a guess).
+        val keep = item.isFavorite || ((recent || !item.flagsKnown) && !rule.regenerable)
         // SAFE is an allowlist for deletion: it must not rely on lossy normalisation. If removing
         // zero-width/bidi characters changed the path, a junk-looking name is not trusted as junk.
         val lossy = canonical != losslessLowercase(item.path)

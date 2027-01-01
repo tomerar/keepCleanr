@@ -6,13 +6,15 @@ import android.os.Bundle
 import android.provider.MediaStore
 import io.github.tomerar.keepclear.engine.scan.MediaRow
 import io.github.tomerar.keepclear.engine.scan.MediaSource
+import io.github.tomerar.keepclear.engine.scan.MediaUnavailableException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 /**
  * Reads MediaStore's Files collection on every external volume, including rows already in a
  * MediaStore trash (another app's "Recently deleted", SAFE-8). Incremental via
- * `GENERATION_MODIFIED` (SCAN-5). Read-only.
+ * `GENERATION_MODIFIED` (SCAN-5). Read-only. No cursor is a failure, never an empty library.
  */
 class MediaStoreSource(private val resolver: ContentResolver) : MediaSource {
     override suspend fun query(sinceGeneration: Long?): List<MediaRow> = withContext(Dispatchers.IO) {
@@ -37,7 +39,9 @@ class MediaStoreSource(private val resolver: ContentResolver) : MediaSource {
             }
         }
         val rows = mutableListOf<MediaRow>()
-        resolver.query(uri, projection, args, null)?.use { c ->
+        val cursor = resolver.query(uri, projection, args, null)
+            ?: throw MediaUnavailableException("MediaStore returned no cursor")
+        cursor.use { c ->
             val id = c.getColumnIndexOrThrow(MediaStore.MediaColumns._ID)
             val volume = c.getColumnIndexOrThrow(MediaStore.MediaColumns.VOLUME_NAME)
             val data = c.getColumnIndexOrThrow(MediaStore.MediaColumns.DATA)
@@ -48,6 +52,7 @@ class MediaStoreSource(private val resolver: ContentResolver) : MediaSource {
             val trashed = c.getColumnIndexOrThrow(MediaStore.MediaColumns.IS_TRASHED)
             val generation = c.getColumnIndexOrThrow(MediaStore.MediaColumns.GENERATION_MODIFIED)
             while (c.moveToNext()) {
+                ensureActive()
                 val path = c.getString(data) ?: continue
                 rows += MediaRow(
                     id = c.getLong(id),

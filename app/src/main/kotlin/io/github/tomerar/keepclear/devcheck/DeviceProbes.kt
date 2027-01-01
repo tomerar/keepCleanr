@@ -246,6 +246,7 @@ object ScanCheck {
                 is ScanEvent.Batch -> items += event.items
                 is ScanEvent.Unreadable -> unreadable++
                 is ScanEvent.VolumeLost -> lost++
+                is ScanEvent.MediaUnavailable -> lost++
                 is ScanEvent.Done -> done = event
                 is ScanEvent.Progress -> Unit
             }

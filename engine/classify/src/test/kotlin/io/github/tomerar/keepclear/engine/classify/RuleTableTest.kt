@@ -22,6 +22,7 @@ class RuleTableTest {
         favorite: Boolean = false,
         trashed: Boolean = false,
         mime: String? = null,
+        flagsKnown: Boolean = true,
     ) = classifier.classify(
         ScanItem(
             KPath.Local("$root/$rel"),
@@ -31,6 +32,7 @@ class RuleTableTest {
             isFavorite = favorite,
             isTrashed = trashed,
             mime = mime,
+            flagsKnown = flagsKnown,
         ),
         facts,
         now,
@@ -156,6 +158,18 @@ class RuleTableTest {
     fun `partially extracted zip is REVIEW (E-CLS-2)`() {
         c("Download/a.zip", facts = setOf(Fact.ARCHIVE_PARTIALLY_EXTRACTED)).category shouldBe Category.REVIEW
         c("Download/a.zip", facts = setOf(Fact.ARCHIVE_FULLY_EXTRACTED)).category shouldBe Category.SAFE
+    }
+
+    @Test
+    fun `when favourites are unknown nothing valuable is SAFE, rebuilt files still are (maintenance T05)`() {
+        val extracted = setOf(Fact.ARCHIVE_FULLY_EXTRACTED)
+        val archive = "Download/album.zip"
+        c(archive, facts = extracted).category shouldBe Category.SAFE
+        c(archive, facts = extracted, flagsKnown = false).run {
+            category shouldBe Category.REVIEW
+            keepSignal shouldBe true
+        }
+        c("DCIM/.thumbnails/1.jpg", flagsKnown = false).category shouldBe Category.SAFE
     }
 
     @Test

@@ -80,7 +80,8 @@ Test kinds: **U** = JVM unit/property with `FakeStorageGateway`, **I** = instrum
 | E-STO-3 | Huge folders (100k+ entries, e.g. `.thumbnails`, WhatsApp Statuses) | Streaming list, paged insert, no full in-memory list; UI shows aggregate rows, not 100k cells. | U (perf) |
 | E-STO-4 | Symlink loops / bind mounts (`/sdcard` vs `/storage/emulated/0`) | Canonicalize roots once; don't follow symlinks; dedupe by inode (File) or document id. | U |
 | E-STO-5 | Hebrew / emoji / RTL-mark / zero-width chars in names | Display through bidi isolates; matching rules use NFC-normalized names. | U, screenshot |
-| E-STO-6 | Files with no read permission / FUSE errors | Counted as "couldn't read N files"; never classified SAFE. | U |
+| E-STO-6 | Files with no read permission / FUSE errors | Counted as "couldn't read N files"; never classified SAFE. A folder or root that fails to list makes the scan incomplete, so the index keeps what it knew about it; only a folder deleted since its parent was listed counts as gone (maintenance S1). | U |
+| E-STO-20 | MediaStore gives no answer (null cursor, provider died, access taken back) | Never an empty library: the walk goes on, the scan is incomplete, nothing of it is saved, and files whose favourite flag is unknown count as favourites (never "Clean now" unless they rebuild themselves) (maintenance S1). | U |
 | E-STO-7 | Private space / work profile (Android 15) | Out of scope; documented "KeepClear only sees your main profile". | Doc |
 | E-STO-8 | Multiple users | Same as above. | Doc |
 | E-LOW-1 | Phone has 40 MB free on launch | Minimal mode (LOW-2); app opens; first card is "Let Android trim caches"; no DB writes until space ≥ 100 MB. | U, I |
@@ -98,7 +99,7 @@ Test kinds: **U** = JVM unit/property with `FakeStorageGateway`, **I** = instrum
 
 | ID | Trigger | Behaviour | Test |
 |---|---|---|---|
-| E-PERM-1 | All-files / media permission revoked mid-scan | Scan stops cleanly; results so far marked incomplete; banner with re-grant action. A single folder without permission is skipped and the walk goes on, incomplete; the scan stops only when the root can't be read either (owner review E10, C61). | I |
+| E-PERM-1 | All-files / media permission revoked mid-scan | Scan stops cleanly; results so far marked incomplete; banner with re-grant action. A single folder without permission is skipped and the walk goes on, incomplete; the scan stops only when the root can't be read either (owner review E10, C61). When KeepClear comes back with less access than before, everything found with the wider access (names, previews, selections) leaves the screen at once (maintenance U7). | I, U |
 | E-PERM-2 | Permission revoked mid-trash/executor | Current op fails safely (SecurityException), remaining ops not attempted, plan "stopped: permission removed". | U, I |
 | E-PERM-3 | Partial media access (Android 14+) | Banner: "Seeing only N selected photos"; MOVE totals marked partial. | I |
 | E-PERM-4 | Usage access denied | Apps tab shows cache trim (no permission) but not per-app sizes. | I |
