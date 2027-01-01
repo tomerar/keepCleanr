@@ -104,6 +104,23 @@ class MaintenanceS1Test {
     }
 
     @Test
+    fun `losing photos while music stays allowed hides the photos, although both are partial access (PR 80 review)`() {
+        val vm = home { rows }
+        TestApp.awaitMain("classified") { vm.state.value.summary != null }
+        shadow.denyPermissions(Manifest.permission.READ_MEDIA_VIDEO)
+        vm.refresh()
+        TestApp.awaitMain("scanned with partial access") {
+            vm.state.value.mediaAccess == MediaAccess.PARTIAL && vm.state.value.summary != null
+        }
+        vm.cancelScan() // nothing scans again by itself: what is shown after the change is what the change left
+        shadow.denyPermissions(Manifest.permission.READ_MEDIA_IMAGES)
+        vm.refresh()
+        TestApp.awaitMain("access read again") { vm.state.value.mediaGrants.size == 1 }
+        assertEquals(MediaAccess.PARTIAL, vm.state.value.mediaAccess)
+        assertNull(vm.state.value.summary)
+    }
+
+    @Test
     fun `a MediaStore that can't answer is shown as incomplete and leaves the saved index alone (T05)`() {
         var broken = false
         val vm = home { if (broken) throw MediaUnavailableException("no cursor") else rows }

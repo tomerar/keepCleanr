@@ -8,6 +8,7 @@ package io.github.tomerar.keepclear
 internal object AccessChange {
     /** True when [after] can read less than [before]: a permission, a granted folder or a cloned space is gone. */
     fun reduced(before: HomeUiState, after: HomeUiState): Boolean = after.mediaAccess < before.mediaAccess ||
+        !after.mediaGrants.containsAll(before.mediaGrants) ||
         (before.allFiles == true && after.allFiles != true) ||
         !after.grantedFolders.containsAll(before.grantedFolders) ||
         !after.cloned.readable.containsAll(before.cloned.readable)

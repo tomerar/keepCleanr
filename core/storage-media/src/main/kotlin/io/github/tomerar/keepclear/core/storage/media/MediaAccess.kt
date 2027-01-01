@@ -35,6 +35,13 @@ enum class MediaAccess {
             else -> arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
         }
 
+        /**
+         * The media permissions granted right now. [PARTIAL] stands for several of these sets, so losing photos while
+         * music stays allowed shows only here.
+         */
+        fun granted(context: Context): Set<String> = requestPermissions()
+            .filterTo(mutableSetOf()) { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
+
         fun current(context: Context): MediaAccess {
             fun granted(p: String) = context.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
             return when {
