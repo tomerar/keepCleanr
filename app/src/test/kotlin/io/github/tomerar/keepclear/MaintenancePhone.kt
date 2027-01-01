@@ -113,7 +113,8 @@ class MaintenancePhone(folder: File) {
     fun awaitShown(vm: HomeViewModel) {
         TestApp.settle(20)
         TestApp.awaitMain("the scan is shown") {
-            vm.state.value.scan is ScanState.Done && vm.state.value.summary != null
+            // The job ends after the result and the time of the scan are in place, however slow the computer is.
+            vm.state.value.scan is ScanState.Done && vm.state.value.summary != null && vm.scanJob?.isActive != true
         }
         // The new classification replaces the old one a moment after the scan is done.
         TestApp.settle(150)
