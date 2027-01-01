@@ -248,7 +248,7 @@ object ScanCheck {
                 is ScanEvent.VolumeLost -> lost++
                 is ScanEvent.MediaUnavailable -> lost++
                 is ScanEvent.Done -> done = event
-                is ScanEvent.Progress -> Unit
+                is ScanEvent.Progress, is ScanEvent.RootWalked, is ScanEvent.Refreshed -> Unit
             }
         }
         val scanMillis = clock() - start

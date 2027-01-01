@@ -5,9 +5,9 @@ The record of the S0–S8 program ([backlog](04-delivery.md), [verification plan
 
 | ID | Milestone | Status | Pull request |
 |---|---|---|---|
-| S0 | Baseline audit | TESTED | this PR |
-| S1 | Correctness tests and defects found by them | TESTED | this PR |
-| S2 | Incremental engine (pure Kotlin) | NOT_STARTED | – |
+| S0 | Baseline audit | TESTED | [#80](https://github.com/tomerar/keepCleanr/pull/80) |
+| S1 | Correctness tests and defects found by them | TESTED | [#80](https://github.com/tomerar/keepCleanr/pull/80) |
+| S2 | Incremental engine (pure Kotlin) | TESTED | this PR, on top of #80 |
 | S3 | Inventory persistence (schema 9) | NOT_STARTED | – |
 | S4 | Foreground integration, both flavors | NOT_STARTED | – |
 | S5 | Downloads review | NOT_STARTED | – |
@@ -58,3 +58,14 @@ Defects reproduced by a test and fixed here:
 - **Safety**: no deletion, trash, MOVE or permission code changed. The classifier only became stricter.
 - **Rollback**: revert the commits; no stored format changed.
 - **Needs a phone**: taking access back in Android's settings while a group or a preview is open, with both the photo permission and All files access.
+
+## S2: the incremental engine
+
+- **Requirements**: SCAN-3, SCAN-5, SAFE-2 (amended); T01–T08, T10, T12, T13 and U2 at engine level. Decision: [ADR 0016](../adr/0016-incremental-inventory.md).
+- **Code** (`engine/scan`, pure Kotlin, no new dependency): `MediaCatalog` (port), `MediaReader` (one volume), `InventoryRefresher` (one refresh), `InventoryStore` (port), `ReviewLedger`, `ContentVersion`, `ReviewArea`. `Scanner` only gained two facts in its events: the end of a root, and whether an unreadable folder is gone.
+- **Nothing in the app uses it yet**: Home still scans as before.
+- **Tests**: 37 new. The oracle is an independent full `Scanner` run, or the fake MediaStore itself. 150 random histories of one volume and 120 of a whole phone, with changes, failures and rebuilt volumes in between; a stop at every single store call, both as a cancellation and as a full disk.
+- **Do the tests catch anything?** Ten deliberate defects were put in one at a time (deletions not stored, scope ignored, rebuilt volume unnoticed, holes ignored, …). Nine were caught at once. The tenth (a replacement of the same size) got through, so its test was added; now all ten are caught.
+- **Cost, counted not timed**: 10,000 rows with seven changes read 7 rows and 10,004 ids, against 10,004 rows at the baseline. An unchanged refresh reads and writes no row and opens no file.
+- **Limits**: see "Consequences" in the ADR.
+- **Rollback**: revert; nothing stored, nothing wired.

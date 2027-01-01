@@ -465,7 +465,9 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                         storageFailed = true
                     }
 
-                    is ScanEvent.Unreadable, is ScanEvent.VolumeLost -> {
+                    is ScanEvent.Unreadable, is ScanEvent.VolumeLost, is ScanEvent.RootWalked,
+                    is ScanEvent.Refreshed,
+                    -> {
                         // Listed per directory from M5 on; the summary only needs counts.
                     }
                 }

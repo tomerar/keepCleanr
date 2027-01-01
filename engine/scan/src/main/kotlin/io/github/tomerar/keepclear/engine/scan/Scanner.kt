@@ -114,7 +114,7 @@ class Scanner(
                     // A folder deleted since its parent was listed is simply gone. Any other failure leaves files
                     // nobody has seen, so the scan isn't complete and the index keeps what it knew (E-STO-6).
                     val gone = e is StorageException.NotFound && dir != root
-                    emit(ScanEvent.Unreadable(dir.absolute, e.javaClass.simpleName))
+                    emit(ScanEvent.Unreadable(dir.absolute, e.javaClass.simpleName, gone))
                     if (!gone) incomplete = true
                     continue
                 }
@@ -153,6 +153,10 @@ class Scanner(
                         }
                     }
                 }
+            }
+            if (!lost) {
+                flush()
+                emit(ScanEvent.RootWalked(root.absolute))
             }
         }
 

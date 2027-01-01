@@ -56,8 +56,17 @@ sealed interface ScanEvent {
 
     data class Progress(val directories: Int, val files: Int, val bytes: Long) : ScanEvent
 
-    /** A directory or file that couldn't be read; never classified (E-STO-6). */
-    data class Unreadable(val path: String, val reason: String) : ScanEvent
+    /**
+     * A directory or file that couldn't be read; never classified (E-STO-6). [gone] when it was deleted since its
+     * parent was listed: then nothing is unknown about it.
+     */
+    data class Unreadable(val path: String, val reason: String, val gone: Boolean = false) : ScanEvent
+
+    /**
+     * The walk of [root] reached its end: every file under it was in a batch, except below folders reported as
+     * [Unreadable]. A root that was lost or given up never gets this, so nothing may be concluded from its silence.
+     */
+    data class RootWalked(val root: String) : ScanEvent
 
     /**
      * MediaStore couldn't be read: its rows are missing from this scan and walked files have no favourite or trash
@@ -67,6 +76,9 @@ sealed interface ScanEvent {
 
     /** Volume went away mid-scan (E-STO-1): its items are missing from this scan. */
     data class VolumeLost(val root: String) : ScanEvent
+
+    /** The refresh was compared with and saved to the inventory (ADR 0016); comes right before [Done]. */
+    data class Refreshed(val report: io.github.tomerar.keepclear.engine.scan.inventory.RefreshReport) : ScanEvent
 
     /**
      * Terminal event. [complete] is false when access was lost (E-PERM-1); results so far must be
