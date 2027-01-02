@@ -3,6 +3,8 @@
 
 2027-01-01 · Owner-directed S0–S8 implementation plan · Android only · Documentation only
 
+**Builder start** — [Opus assignment](OPUS_NEXT.md) · [Source study](OSS_IMPLEMENTATION.md) · [Safety cases P01–P15](SAFETY_CASES.md) · [Hebrew layout concept](home-downloads-he.svg)
+
 **Next work** — [Product completion S10–S14](PRODUCT_COMPLETION.md) · [Home, Downloads and UX acceptance](S11-UX.md). S0–S9 landed on main. Start with S11a/b and prepare S10a separately.
 
 **Earlier assignment, 2027-01-02** — [Deliver to main](MAIN_DELIVERY.md) · [Research and merge tracker](RESEARCH_TRACKER.md) · [S9 verification](S9-HARDENING.md). These instructions supersede the earlier handoff on merge authority.
