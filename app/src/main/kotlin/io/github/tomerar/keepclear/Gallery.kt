@@ -60,7 +60,13 @@ enum class GalleryPhase {
  * One photo of a comparison group: the scan's own item (its lane is unchanged, GAL-4), the keeper marker, and the
  * source version the comparison read ([source], G4b: binds a choice to the content it was made for, GAL-9).
  */
-data class GalleryMember(val item: ClassifiedItem, val suggested: Boolean, val source: SourceVersion? = null)
+data class GalleryMember(val item: ClassifiedItem, val suggested: Boolean, val source: SourceVersion? = null) {
+    /**
+     * S10b: a photo found by walking folders (All files access) is compared and shown, and nothing else. Moving one
+     * from here, and naming one as the photo that stays, are a step of their own (GALLERY_INTEGRATION.md, steps 4–5).
+     */
+    val onlyLook: Boolean get() = item.item.ref !is KPath.Media
+}
 
 /**
  * One small virtual group. [reasons] are the factual reasons for the "Suggested to keep" marker; empty means
@@ -80,6 +86,9 @@ data class GalleryGroupUi(
     val choosable: Set<String> = emptySet(),
 ) {
     val suggested: GalleryMember? get() = members.firstOrNull { it.suggested }
+
+    /** S10b: with All files access this group is for looking only; no photo of it can be chosen. */
+    val onlyLook: Boolean get() = members.any { it.onlyLook }
 
     /** MOVE memories offer the backup handoff, never deletion (GAL-4, AC-G3). */
     val hasMemories: Boolean get() = members.any { it.item.category == Category.MOVE }
@@ -172,7 +181,8 @@ data class GalleryUi(
             val ownByGroup = all.mapIndexed { index, group ->
                 chosen[groupId(group)]?.takeIf { it.first == versionDigest(group.version) }?.second.orEmpty()
                     .filter { path ->
-                        available[index].any { it.item.item.path == path && it.item.category == Category.REVIEW }
+                        available[index].none { it.onlyLook } &&
+                            available[index].any { it.item.item.path == path && it.item.category == Category.REVIEW }
                     }
                     .toSet()
             }
@@ -200,7 +210,7 @@ data class GalleryUi(
                         // GAL-8: every group this photo belongs to keeps another available photo not chosen there
                         // (nor here).
                         groupsOf[path].orEmpty().all { g ->
-                            available[g].any {
+                            available[g].none { it.onlyLook } && available[g].any {
                                 val other = it.item.item.path
                                 other != path && other !in ownByGroup[g] && other !in own
                             }
@@ -291,9 +301,9 @@ data class GalleryUi(
             return digest.joinToString("") { "%02x".format(it) }
         }
 
-        /** The scan's MediaStore items by the key the gallery observation uses (volume + row id, C212). */
+        /** The scan's items that MediaStore knows, also those found by walking folders, by the key the gallery observation uses (volume + row id, C212). */
         fun keyed(items: List<ClassifiedItem>): Map<SourceKey, ClassifiedItem> = items.mapNotNull { item ->
-            (item.item.ref as? KPath.Media)?.let { SourceKey(it.volume, it.id.toString()) to item }
+            item.item.mediaRef?.let { SourceKey(it.volume, it.id.toString()) to item }
         }.toMap()
     }
 }

@@ -924,6 +924,7 @@
     <string name="gallery_section_memories">Memories to back up</string>
     <string name="gallery_section_review">Other photos</string>
     <string name="gallery_review_choose">Tap the photos you don\'t need to choose them for the trash; press and hold one to see it larger. At least one photo of every similar group always stays.</string>
+    <string name="gallery_only_look">With access to all files, similar photos can only be looked at here for now. Nothing can be chosen or deleted from this screen.</string>
     <plurals name="gallery_skipped_kept_changed">
         <item quantity="one">%1$s photo was left alone because a photo you kept from its group changed or is gone.</item>
         <item quantity="other">%1$s photos were left alone because a photo you kept from their group changed or is gone.</item>

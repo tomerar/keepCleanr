@@ -23,6 +23,7 @@ FOSS without All files access behaves like the Play column, and its screens offe
 | WhatsApp media | Sees the folder | After the user picks WhatsApp's folder in Android's picker; its own trash inside that folder | `WhatsAppFolderTest` |
 | WhatsApp chats and their backups | Protected, never offered | Protected, never offered | `core:safety` |
 | Exact copies | A messenger's "Sent" files against the rest of the phone, by content | Only between files KeepClear can read by path, so in practice none | [Gallery](GALLERY_INTEGRATION.md) |
+| Similar photos (gallery branch) | Compared, for looking only (S10b). Without All files access as in Play | Compared, and can be chosen for the gallery's bin (G4b) | `WalkedPhotosTest`, `MaintenanceS10bTest` |
 | Hidden junk, other apps' bins, thumbnails | Sees them where Android allows | Not visible | `engine:classify` |
 | `Android/data`, `Android/obb` | Not visible since Android 11, in any build | Not visible | [research 04](../research/04-android-apis.md) |
 

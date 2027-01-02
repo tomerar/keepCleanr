@@ -32,7 +32,7 @@ open class ThumbnailLoader(private val resolver: ContentResolver?) {
     }
 
     open suspend fun load(item: ScanItem, sizePx: Int): Bitmap? {
-        val key = "${item.path}#$sizePx#${item.mtimeMillis}"
+        val key = "${item.path}#$sizePx#${item.mtimeMillis}#${item.size}"
         cache.get(key)?.let { return it }
         // E13: leaving a screen (or scrolling past a tile) cancels its decode; Android stops reading the file.
         val signal = CancellationSignal()

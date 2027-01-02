@@ -531,7 +531,7 @@ class KeepClearApplication : Application() {
 
     private val galleryLazy = lazy {
         galleryFactory?.invoke() ?: run {
-            val reads = io.github.tomerar.keepclear.core.gallery.MediaStoreGalleryReads.of(this)
+            val reads = io.github.tomerar.keepclear.core.gallery.MediaStoreGalleryReads.of(this, fileGateway::stat)
             io.github.tomerar.keepclear.core.gallery.GalleryCoordinator(
                 store = io.github.tomerar.keepclear.core.database.RoomGalleryFeatureStore(
                     database.galleryDao(),

@@ -81,10 +81,9 @@ class GalleryCoordinatorTest {
     fun `an incomplete scan or an item without a reader is never a complete gallery`(): Unit = runBlocking {
         val incomplete = coordinator.start(snapshot(photos(2), complete = false))!!
         assertTrue(incomplete.partial)
-        val walked = item(9).let {
-            it.copy(item = it.item.copy(ref = KPath.Local(it.item.path), source = Source.FILE_WALK))
-        }
-        val result = coordinator.start(snapshot(photos(2) + walked))!!
+        // S10b: a walked file is read through its MediaStore row; this one has none.
+        val unknown = walked(item(9)).let { it.copy(item = it.item.copy(mediaId = null, mediaVolume = null)) }
+        val result = coordinator.start(snapshot(photos(2) + unknown))!!
         assertEquals(1, result.counts.skipped[GallerySkip.NO_READER])
         assertEquals(3, result.counts.eligible)
         assertEquals(2, result.counts.analysed)
@@ -403,6 +402,33 @@ class GalleryCoordinatorTest {
     }
 
     @Test
+    fun `S10b twenty thousand walked photos go one by one, and Stop waits for at most one`(): Unit = runBlocking {
+        val items = (1..20_000).map { walked(item(it)) }
+        var stopAt = 0
+        var afterStop = 0
+        reads.onRead = {
+            if (stopAt > 0 && reads.decoded > stopAt) afterStop++
+            if (reads.decoded == 12_345) {
+                stopAt = reads.decoded
+                coordinator.stop()
+            }
+        }
+        // Hashes far apart, as on a real phone most photos look like no other.
+        items.forEachIndexed { i, it -> reads.hash[it.item.path] = (i + 1) * -0x61c8_8646_80b5_83ebL }
+        val stopped = coordinator.start(snapshot(items))!!
+        assertEquals(GalleryRunState.STOPPED, stopped.state)
+        assertEquals("nothing is read after Stop", 0, afterStop)
+        assertEquals(20_000, stopped.counts.analysed + stopped.counts.notReached)
+        assertTrue(stopped.counts.analysed in 12_344..12_345)
+        val done = coordinator.continueRun()!!
+        assertEquals(GalleryRunState.COMPLETED, done.state)
+        assertEquals(20_000, done.counts.analysed)
+        assertEquals(1, done.maxInFlight)
+        assertTrue(done.maxQueued <= QUEUE_CAPACITY)
+        assertTrue("no photo is opened twice but the one Stop cut", reads.decoded <= 20_001)
+    }
+
+    @Test
     fun `grouping is advisory and covers completed records only`(): Unit = runBlocking {
         val items = photos(3)
         reads.hash[items[2].item.path] = 0x5555_5555_5555_5555L
@@ -455,6 +481,15 @@ class GalleryCoordinatorTest {
         "camera",
         GroupKey("camera"),
         RiskChip.MIGHT_BE_MEMORY,
+    )
+
+    /** The same photo, found by walking folders. */
+    private fun walked(item: ClassifiedItem) = item.copy(
+        item = item.item.copy(
+            ref = KPath.Local(item.item.path),
+            source = Source.FILE_WALK,
+            mediaVolume = "external_primary",
+        ),
     )
 
     private fun snapshot(
@@ -539,7 +574,7 @@ class GalleryCoordinatorTest {
         var block: suspend (String) -> Unit = {}
 
         private fun version(item: ClassifiedItem, run: GalleryRun) = SourceVersion(
-            SourceKey("external_primary", (item.item.ref as KPath.Media).id.toString()),
+            SourceKey("external_primary", item.item.mediaRef!!.id.toString()),
             item.item.size,
             item.item.mtimeMillis,
             "media:" + revision.getOrDefault(item.item.path, "r1"),

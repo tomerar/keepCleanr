@@ -9,23 +9,31 @@ import android.provider.MediaStore
 import io.github.tomerar.keepclear.core.model.Category
 import io.github.tomerar.keepclear.core.safety.ProtectedPaths
 import io.github.tomerar.keepclear.core.storage.KPath
+import io.github.tomerar.keepclear.core.storage.Stat
+import io.github.tomerar.keepclear.core.storage.StorageException
 import io.github.tomerar.keepclear.engine.classify.ClassifiedItem
 import io.github.tomerar.keepclear.engine.gallery.GalleryRun
 import io.github.tomerar.keepclear.engine.gallery.SourceKey
 import io.github.tomerar.keepclear.engine.gallery.SourceVersion
-import io.github.tomerar.keepclear.engine.scan.Source
+import io.github.tomerar.keepclear.engine.scan.ScanItem
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
-/** Reads one scanner-provided MediaStore row without opening or decoding image content. */
+/**
+ * Reads one scanner-provided MediaStore row without opening or decoding image content. A file found by walking folders
+ * (S10b) is looked at twice: its row, and the file itself through [stat], which must both be what the scan saw.
+ * Without [stat] such a file is never readable.
+ */
 internal class MediaStoreObservation(
     private val resolver: ContentResolver,
+    private val stat: suspend (KPath) -> Stat? = { null },
     private val storeVersion: (String) -> String?,
 ) {
-    constructor(context: Context) : this(context.contentResolver, { MediaStore.getVersion(context, it) })
+    constructor(context: Context, stat: suspend (KPath) -> Stat? = { null }) :
+        this(context.contentResolver, stat, { MediaStore.getVersion(context, it) })
 
     /** The gate must check the live run, permission scope and kept/excluded state. This is not read authority. */
     suspend fun observe(
@@ -35,8 +43,9 @@ internal class MediaStoreObservation(
         gate: suspend (GalleryRun, ClassifiedItem) -> Boolean,
     ): SourceVersion? = withContext(Dispatchers.IO) {
         val scan = item.item
-        val ref = scan.ref as? KPath.Media ?: return@withContext null
-        if (scan.source != Source.MEDIA_STORE || item.category == Category.PROTECTED || scan.isTrashed ||
+        val ref = GalleryEligibility.readingRef(scan) ?: return@withContext null
+        val walked = scan.ref as? KPath.Local
+        if (item.category == Category.PROTECTED || scan.isTrashed ||
             scan.isFavorite || protectedPaths.isProtected(scan.path)
         ) {
             return@withContext null
@@ -80,24 +89,33 @@ internal class MediaStoreObservation(
                 ) {
                     return@use null
                 }
-                val mtime = seconds * 1_000
-                if (size != scan.size || mtime != scan.mtimeMillis) return@use null
+                // MediaStore keeps whole seconds; the walk saw the file's own time, which unchanged() compares exactly.
+                val mtime = if (walked == null) scan.mtimeMillis else scan.mtimeMillis.floorDiv(1_000L) * 1_000
+                if (size != scan.size || seconds * 1_000 != mtime) return@use null
+                val row = "media:${before.length}:$before:$generation"
                 SourceVersion(
                     key = SourceKey(ref.volume, ref.id.toString()),
                     size = size,
-                    mtimeMillis = mtime,
-                    revision = "media:${before.length}:$before:$generation",
+                    mtimeMillis = scan.mtimeMillis,
+                    revision = if (walked == null) row else "$row;file:${scan.identity}",
                     observationId = run.id,
                 )
             }
             val observed = read() ?: return@withContext null
             currentCoroutineContext().ensureActive()
+            if (walked != null && !unchanged(scan, stat(walked))) return@withContext null
             if (read() != observed || storeVersion(ref.volume) != before || !gate(run, item)) return@withContext null
             observed
         } catch (cancelled: CancellationException) {
             throw cancelled
+        } catch (_: StorageException) {
+            null
         } catch (_: RuntimeException) {
             null
         }
     }
+
+    /** The file on the disk is still the one the scan saw: a real file, the same size, time and identity. */
+    private fun unchanged(scan: ScanItem, now: Stat?): Boolean = now != null && now.isFile && now.size == scan.size &&
+        now.mtimeMillis == scan.mtimeMillis && now.identity == scan.identity
 }

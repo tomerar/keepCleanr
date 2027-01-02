@@ -52,6 +52,8 @@ class G4aScreenshotTest(private val locale: String, private val night: Boolean) 
 
     @Test fun compare(): Unit = group(GallerySamples.withKeeper, "gallery_compare")
 
+    @Test fun compareLookOnly(): Unit = group(GallerySamples.lookOnly, "gallery_compare_look")
+
     @Test fun compareNoRecommendation(): Unit = group(GallerySamples.tied, "gallery_compare_none")
 
     companion object {

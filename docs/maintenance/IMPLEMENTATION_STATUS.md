@@ -24,6 +24,8 @@ The record of the S0–S8 program and of S9, the hardening after it ([backlog](0
 | S9.4 | Both builds, and the gallery integration plan | MERGED | [#95](https://github.com/tomerar/keepCleanr/pull/95) | [`d3f9e69`](https://github.com/tomerar/keepCleanr/commit/d3f9e695111b123a91a6b03b16f1c9397b77faa5) |
 | S9 | A backup continued while the last run ends | MERGED | [#98](https://github.com/tomerar/keepCleanr/pull/98) | [`58b49df`](https://github.com/tomerar/keepCleanr/commit/58b49df62a86536aec90576ab1f4f3810a008e80) |
 | S9 CI | Android images kept between runs | MERGED | [#93](https://github.com/tomerar/keepCleanr/pull/93) | [`09111d3`](https://github.com/tomerar/keepCleanr/commit/09111d3030f0ba223adefabf9dac9b837c5421ed) |
+| S10a | Test build with the gallery and its phone checklist | TESTED, not merged | [#96](https://github.com/tomerar/keepCleanr/pull/96) | – |
+| S10b | Similar photos with All files access, for looking only | TESTED, not merged | [#110](https://github.com/tomerar/keepCleanr/pull/110), on top of #96 | – |
 
 ## S0: baseline
 
@@ -282,3 +284,17 @@ Later findings, each confirmed in the code. Those of #86 and #87 were reproduced
 | #88 | The form of a group went on showing what matched before the last scan | It follows every scan while it is open |
 
 CI found two more: the gallery said a stopped comparison could continue although a file action was running (a race in the existing code, C237), and a settings file of S8a was opened outside the allowance for the main thread.
+
+## S10b: similar photos with All files access
+
+- **User problem**: in the FOSS build with All files access, which is how it is usually set up, "Find similar photos" compared nothing. Every photo was "in places KeepClear can't compare yet".
+- **Requirements**: GAL-1, GAL-2, GAL-6, GAL-12, GAL-26; E-G33 and E-G34 (new); backlog S10b; P01, P03, P04 for the reading part.
+- **What it does**: a photo found by walking folders is read through its MediaStore row, by the same bounded reader, one at a time. The file itself is looked at before and after. The same photos give the same groups with either access.
+- **What it doesn't**: choose, move or delete. A group with such a photo is for looking only, and so is a group sharing a photo with it. That step has its own acceptance list ([steps 4–5](GALLERY_INTEGRATION.md#design-photos-found-by-walking-folders)).
+- **Code**: `ScanItem.mediaVolume` and `mediaRef`, `GalleryEligibility.readingRef`, `MediaStoreObservation` (the look at the file), `GalleryMember.onlyLook`. The reader gets one function that looks at a file; it can't open or change one by its path.
+- **Also**: a photo without a MediaStore row used to be left out without a word, and is counted now. A picture replaced under the same name and date shows its new thumbnail.
+- **Tests**: `WalkedPhotosTest` (14, real files), `GalleryCoordinatorTest` (20,000 photos), `MaintenanceS10bTest`, `MaintenanceS10bScreenTest`, one new screen in the pictures. With the look at the file taken out, four of them fail.
+- **Performance**: one more look at the size and date of the file per observation: three for a photo that is read, one for a photo known from before. Not measured on a phone.
+- **Limits**: JPEG and PNG only, as before. Time and memory for thousands of real pictures were not measured.
+- **Needs a phone**: S10b-1 to S10b-4 in [the checklist](../verification/gallery-phone-2027-01-02.md).
+- **Rollback**: revert; no stored format changed.

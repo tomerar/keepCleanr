@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Similar photos and the maintenance program
 
-2027-01-02 · S9.4 · What was put together, what "similar photos" and "exact copies" cover today, and how photos found by walking folders can be added. [#77](https://github.com/tomerar/keepCleanr/pull/77) (G4b) is a separate work line: it is integrated on a branch of its own and **not merged by this program**.
+2027-01-02 · S9.4 · What was put together, what "similar photos" and "exact copies" cover today, and how photos found by walking folders are compared (S10b). [#77](https://github.com/tomerar/keepCleanr/pull/77) (G4b) is a separate work line: it is integrated on a branch of its own and **not merged by this program**.
 
 ## Where it stands
 
@@ -10,6 +10,7 @@
 | G4a: compare similar photos, read-only | On main (#76) |
 | S8d: the entry from "What could help", and the fix of a start that got lost | #90 |
 | G4b: choose photos in a group for the trash, with a keep-one guard | #77, open. Put together with main in [#96](https://github.com/tomerar/keepCleanr/pull/96), where every check passes, both emulators included; it waits for the owner's decision |
+| S10b: compare photos with All files access, read-only | Built on top of #96 ([#110](https://github.com/tomerar/keepCleanr/pull/110)). Choosing them is the next step |
 | Phone checks G4a-1 to G4a-4, G4b-1 to G4b-6 | Not run; [build and checklist](../verification/gallery-phone-2027-01-02.md) |
 
 ## Putting #77 together with S0–S8
@@ -46,7 +47,7 @@ What else Git can't see, and what was checked for it:
 
 **Similar photos.** JPEG and PNG, read through MediaStore, with limits on file size, pixels and memory. Skipped files are counted and named under "Details", and the screen never says "all photos" then.
 
-**Photos in the FOSS build with All files access: none.** The scan finds them by walking folders, and the comparison reads only MediaStore rows. Every photo is counted as "in places KeepClear can't compare yet", and the link from "What could help" doesn't show. This is the largest gap, because it is the usual set-up of that build.
+**Photos in the FOSS build with All files access: the same ones, for looking only (S10b).** This was the largest gap, because it is the usual set-up of that build. The scan finds photos by walking folders, and each is read through its MediaStore row by the same bounded reader. Nothing in such a group can be chosen yet, the screen says so, and the link from "What could help" still doesn't show: it would lead people who want space to a screen that can't give any. A photo MediaStore doesn't know is counted as "in places KeepClear can't compare yet".
 
 **Exact copies.** A file under a messenger's `Sent` folder, and only when a file with the same bytes is elsewhere on the phone. Both must be readable by path. Two equal photos in two albums aren't offered, and in Play none are, because nothing is read by path there.
 
@@ -54,26 +55,30 @@ What else Git can't see, and what was checked for it:
 
 The scan already notes the MediaStore id of a walked file it also found there (`ScanItem.mediaId`). So no second reader for raw files is needed.
 
-1. **Admit** a walked still image when it has a MediaStore row. The comparison gets a *reading reference* (volume and id) next to the item's own reference (its path). A file without a row stays "can't compare yet".
-2. **Observe** through the row as today: size, time, generation, not in the trash. In addition the row's path, size and time must equal the walked file's. Otherwise the photo counts as changed and is skipped.
-3. **Read** with the same bounded reader, and observe again afterwards. No new decoder, no new limit.
-4. **Act** on the path, not on the row. The photo goes to KeepClear's own 30-day trash like any other file there, and "Undo" is the usual one. The identity checked at the choke point is the file's own.
-5. **Keep-one evidence** names the kept photos by path and file identity. `VisualRetention` already accepts both kinds.
-6. **Key** of the cache: volume and row id as today, so results are shared when access changes. A changed generation or size makes a stored result worthless.
+1. **Admit** a walked still image when it has a MediaStore row. *Built (S10b).* The comparison gets a *reading reference* (`ScanItem.mediaRef`: volume and id) next to the item's own reference (its path). A file without a row stays "can't compare yet", and is counted by its name's ending: MediaStore is the only one that says what a file is.
+2. **Observe** through the row as today: size, time, generation, not a favourite, not in the trash. *Built (S10b).* In addition the row must lead to the walked file's path, and **the file itself is looked at too**: a real file with exactly the size, time and identity the scan saw. Otherwise the photo is skipped and counted as changed.
+3. **Read** with the same bounded reader, and observe again afterwards, row and file. *Built (S10b).* No new decoder, no new limit.
+4. **Act** on the path, not on the row. *Not built.* The photo goes to KeepClear's own 30-day trash like any other file there, and "Undo" is the usual one. The identity checked at the choke point is the file's own.
+5. **Keep-one evidence** names the kept photos by path and file identity. *Not built.* `VisualRetention` already accepts both kinds. Until then a group with a walked photo in it offers no choice at all, nor does any other group that shares a photo with it.
+6. **Key** of the cache: volume and row id as today. *Built (S10b).* A stored result also holds the file's own time and identity, so a changed file makes it worthless even when MediaStore hasn't looked again.
+
+Two things turned out differently from the design. MediaStore keeps whole seconds and the walk milliseconds, so the row is compared by the second and the file exactly. And results are not shared when the access changes: the cache drops everything of an earlier access on purpose (GAL-12), so the photos are looked at once more.
 
 Not in this step: files without a MediaStore row, formats other than JPEG and PNG, and any change to what is compared automatically (nothing is).
 
-Acceptance, before it is turned on:
+| Acceptance | State |
+|---|---|
+| The same made-up library gives the same groups with and without All files access | Passed: `WalkedPhotosTest`, real files through the real scanner and reader |
+| A photo replaced under the same path between scan and reading is never compared on old facts | Passed: `WalkedPhotosTest`, also with the same size and date, and also while it is being read |
+| The same between reading and confirmation, before anything moves | Open, with steps 4–5 |
+| A file whose row says something else than the disk is skipped and counted | Passed: `WalkedPhotosTest` |
+| Favourites, kept files, protected places, the trash and backup drives are refused on the walked path too | Passed: `WalkedPhotosTest` |
+| Memories can't be chosen | Passed: nothing walked can be (`MaintenanceS10bTest`) |
+| Killing the process at any step leaves the kept photo of every group in place | Open, with steps 4–5. Nothing acts yet |
+| 20,000 photos: one at a time, nothing is opened after "Stop" | Passed with made-up readers: `GalleryCoordinatorTest`. Memory with real pictures of that number was not measured |
+| On a phone: G4a-1 to G4a-4 with All files access | Not run |
 
-- The same made-up library gives the same groups with and without All files access.
-- A photo replaced under the same path between scan, reading and confirmation is never compared or moved on old facts.
-- A file whose row says something else than the disk is skipped and counted.
-- Favourites, kept files, memories, protected places and backup drives are refused on the walked path too.
-- Killing the process at any step leaves the kept photo of every group in place (the existing property test, with files as well as rows).
-- 20,000 photos: memory stays within today's limits, and "Stop" works within the time it takes to read one photo.
-- On a phone: G4a-1 to G4a-4 with All files access.
-
-Estimate: one pull request for 1–3 and 6 (read-only), one for 4–5 (actions), in that order.
+Steps 1–3 and 6 are one pull request (read-only). Steps 4–5 (actions) are the next one.
 
 ## Design: exact copies anywhere
 

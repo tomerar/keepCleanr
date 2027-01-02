@@ -48,7 +48,7 @@ class GalleryFakes {
     val decoded = AtomicInteger()
 
     private fun version(item: ClassifiedItem, run: GalleryRun) = SourceVersion(
-        SourceKey((item.item.ref as KPath.Media).volume, (item.item.ref as KPath.Media).id.toString()),
+        item.item.mediaRef!!.let { SourceKey(it.volume, it.id.toString()) },
         item.item.size,
         item.item.mtimeMillis,
         "media:2:r1:5",
@@ -159,6 +159,15 @@ class GalleryFakes {
                 risk,
             )
         }
+
+        /** S10b: the same photo as a walk of the folders gives it (All files access). */
+        fun walked(item: ClassifiedItem) = item.copy(
+            item = item.item.copy(
+                ref = KPath.Local(item.item.path),
+                source = Source.FILE_WALK,
+                mediaVolume = "external_primary",
+            ),
+        )
 
         fun summary(items: List<ClassifiedItem>) = ClassificationSummary.of(items)
     }

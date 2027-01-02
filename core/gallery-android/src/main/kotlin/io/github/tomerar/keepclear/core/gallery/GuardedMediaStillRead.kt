@@ -6,7 +6,6 @@ import android.content.ContentUris
 import android.net.Uri
 import android.provider.MediaStore
 import io.github.tomerar.keepclear.core.safety.ProtectedPaths
-import io.github.tomerar.keepclear.core.storage.KPath
 import io.github.tomerar.keepclear.engine.classify.ClassifiedItem
 import io.github.tomerar.keepclear.engine.gallery.FeatureRecord
 import io.github.tomerar.keepclear.engine.gallery.FeatureVersion
@@ -49,7 +48,7 @@ internal class GuardedMediaStillRead(
         gate: suspend (GalleryRun, ClassifiedItem) -> Boolean,
     ): GuardedStill = withContext(Dispatchers.IO) {
         if (version != FeatureVersion.V1) return@withContext GuardedStill.Unavailable
-        val ref = item.item.ref as? KPath.Media ?: return@withContext GuardedStill.Unavailable
+        val ref = GalleryEligibility.readingRef(item.item) ?: return@withContext GuardedStill.Unavailable
         val before = observations.observe(item, run, protectedPaths, gate)
             ?: return@withContext GuardedStill.Unavailable
         currentCoroutineContext().ensureActive()

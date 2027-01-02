@@ -16,6 +16,8 @@ dependencies {
     implementation(project(":engine:classify"))
     implementation(project(":core:safety"))
     implementation(libs.kotlinx.coroutines.core)
+    // S10b: real files, seen by the real scanner.
+    testImplementation(project(":core:storage-file"))
     testImplementation(libs.junit4)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)

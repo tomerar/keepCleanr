@@ -2,6 +2,8 @@
 package io.github.tomerar.keepclear.core.gallery
 
 import android.content.Context
+import io.github.tomerar.keepclear.core.storage.KPath
+import io.github.tomerar.keepclear.core.storage.Stat
 
 /**
  * The one adapter binding the coordinator's read ports to the guarded MediaStore still read (C210, C204). The read
@@ -27,8 +29,9 @@ class MediaStoreGalleryReads internal constructor(
     }
 
     companion object {
-        fun of(context: Context): MediaStoreGalleryReads {
-            val observation = MediaStoreObservation(context)
+        /** [stat] looks at a file found by walking folders (never opens it); without it such files stay unread. */
+        fun of(context: Context, stat: suspend (KPath) -> Stat? = { null }): MediaStoreGalleryReads {
+            val observation = MediaStoreObservation(context, stat)
             return MediaStoreGalleryReads(observation, GuardedMediaStillRead(context.contentResolver, observation))
         }
 
