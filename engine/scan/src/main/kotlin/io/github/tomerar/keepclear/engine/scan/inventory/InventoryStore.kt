@@ -25,8 +25,11 @@ interface InventoryStore {
 
     suspend fun states(): List<SourceState>
 
-    /** Every published row of [source], by key. */
-    suspend fun rows(source: SourceId): Map<String, InventoryRow>
+    /** Up to [limit] published rows of [source] after the key [after], in ascending key order. */
+    suspend fun rows(source: SourceId, after: String?, limit: Int): List<InventoryRow>
+
+    /** How many published rows [source] has. */
+    suspend fun count(source: SourceId): Int
 
     /** The published rows of [source] among [keys]. */
     suspend fun rows(source: SourceId, keys: List<String>): Map<String, InventoryRow>
@@ -38,8 +41,31 @@ interface InventoryStore {
 
     suspend fun stage(run: InventoryRun, source: SourceId, delta: SourceDelta)
 
+    /** Takes back everything [run] has staged for [source]: its reading has to start over, or doesn't count. */
+    suspend fun unstage(run: InventoryRun, source: SourceId)
+
     /** [states] is every source there is from now on: one that isn't in it is forgotten, with its rows. */
     suspend fun publish(run: InventoryRun, states: List<SourceState>, ledger: LedgerDelta): Publication
 
     suspend fun discard(run: InventoryRun)
 }
+
+/** Every published row of [source], by key. For checks and tests: a refresh never holds a whole source twice. */
+suspend fun InventoryStore.rows(source: SourceId): Map<String, InventoryRow> {
+    val all = HashMap<String, InventoryRow>()
+    eachPage(source) { page -> page.associateByTo(all) { it.key } }
+    return all
+}
+
+/** Hands out every published row of [source], a page at a time. */
+internal suspend fun InventoryStore.eachPage(source: SourceId, use: (List<InventoryRow>) -> Unit) {
+    var after: String? = null
+    while (true) {
+        val page = rows(source, after, ROWS_PAGE)
+        if (page.isEmpty()) return
+        after = page.last().key
+        use(page)
+    }
+}
+
+private const val ROWS_PAGE = 2_000

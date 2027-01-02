@@ -524,7 +524,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                         _state.update { it.copy(scan = ScanState.Done(event.files, event.bytes, event.complete)) }
                         lastRefresh = report to event.complete
                         if (report?.outcome == RefreshReport.Outcome.PUBLISHED) published(event.complete)
-                        classify(runItems.toList())
+                        classify(runItems)
                     }
                 }
 

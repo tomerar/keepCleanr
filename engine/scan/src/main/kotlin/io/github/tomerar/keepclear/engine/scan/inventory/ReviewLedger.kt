@@ -153,10 +153,24 @@ object ReviewArea {
     /** Browsers and Android write a download under a temporary name first; it isn't a file to decide about yet. */
     private val UNFINISHED = listOf(".crdownload", ".part", ".partial", ".download", ".opdownload", ".tmp")
 
+    private val NAMES = listOf("download/", "downloads/")
+
     fun contains(path: String): Boolean {
+        if (!mayContain(path)) return false
         val lower = path.lowercase(Locale.ROOT)
         val name = lower.substringAfterLast('/')
         return FOLDER.matches(lower) && !name.startsWith(".pending-") && !name.startsWith(".trashed-") &&
             UNFINISHED.none { name.endsWith(it) }
     }
+
+    /** Most files are elsewhere, and that can be told without making another text of every path on the phone (S9). */
+    private fun mayContain(path: String): Boolean {
+        if (!path.startsWith("/storage/", ignoreCase = true)) return false
+        val folder = path.indexOf('/', "/storage/".length) + 1
+        if (folder == 0) return false
+        // Below "emulated" comes the user's number first.
+        return downloadAt(path, folder) || downloadAt(path, path.indexOf('/', folder) + 1)
+    }
+
+    private fun downloadAt(path: String, at: Int) = NAMES.any { path.startsWith(it, at, ignoreCase = true) }
 }

@@ -8,6 +8,8 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
+import androidx.room.RawQuery
+import androidx.room.RoomRawQuery
 import androidx.room.Upsert
 import androidx.room.withTransaction
 import io.github.tomerar.keepclear.engine.scan.inventory.Arrival
@@ -155,8 +157,11 @@ interface InventoryDao {
     @Query("SELECT * FROM inventory_source WHERE published = 1 ORDER BY id")
     suspend fun sources(): List<InventorySourceEntity>
 
-    @Query("SELECT id FROM inventory_source WHERE sourceKey = :key")
-    suspend fun sourceId(key: String): Long?
+    @Query("SELECT * FROM inventory_source WHERE sourceKey = :key")
+    suspend fun source(key: String): InventorySourceEntity?
+
+    @Query("SELECT id FROM inventory_source WHERE sourceKey = :key AND published = 1")
+    suspend fun publishedId(key: String): Long?
 
     @Insert
     suspend fun createSource(source: InventorySourceEntity): Long
@@ -164,18 +169,45 @@ interface InventoryDao {
     @Upsert
     suspend fun putSource(source: InventorySourceEntity)
 
+    /** How many were dropped. */
     @Query("DELETE FROM inventory_source WHERE id NOT IN (:keep)")
-    suspend fun dropSourcesExcept(keep: List<Long>)
+    suspend fun dropSourcesExcept(keep: List<Long>): Int
 
     @Query("DELETE FROM inventory_row WHERE source NOT IN (SELECT id FROM inventory_source)")
     suspend fun dropRowsWithoutSource()
+
+    /** What was prepared for sources that were never published. */
+    @Query("DELETE FROM inventory_row WHERE source IN (SELECT id FROM inventory_source WHERE published = 0)")
+    suspend fun dropUnpublishedRows()
+
+    @Query("DELETE FROM inventory_row WHERE source = :source")
+    suspend fun dropRows(source: Long)
+
+    @Query("DELETE FROM inventory_row WHERE source = :source AND rowKey IN (:keys)")
+    suspend fun dropRows(source: Long, keys: List<String>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun putRows(rows: List<InventoryRowEntity>)
+
+    @Query("DELETE FROM inventory_stage WHERE run = :run AND source = :source")
+    suspend fun dropStage(run: Long, source: Long)
+
+    /** Rows of a run that isn't published yet, wherever they wait. */
+    @Query(
+        "SELECT (SELECT COUNT(*) FROM inventory_stage) + (SELECT COUNT(*) FROM inventory_row " +
+            "WHERE source IN (SELECT id FROM inventory_source WHERE published = 0))",
+    )
+    suspend fun waitingRows(): Int
 
     /** One page of a source's rows in key order; pages keep the cursor window small. */
     @Query("SELECT * FROM inventory_row WHERE source = :source AND rowKey > :after ORDER BY rowKey LIMIT :limit")
     suspend fun rows(source: Long, after: String, limit: Int): List<InventoryRowEntity>
 
-    @Query("SELECT * FROM inventory_row WHERE source = :source AND rowKey IN (:keys)")
-    suspend fun rows(source: Long, keys: List<String>): List<InventoryRowEntity>
+    @Query("SELECT COUNT(*) FROM inventory_row WHERE source = :source")
+    suspend fun count(source: Long): Int
+
+    @RawQuery
+    suspend fun rows(query: RoomRawQuery): List<InventoryRowEntity>
 
     @Query("SELECT rowKey FROM inventory_row WHERE source = :source AND rowKey > :after ORDER BY rowKey LIMIT :limit")
     suspend fun keys(source: Long, after: String, limit: Int): List<String>
@@ -244,12 +276,17 @@ interface InventoryDao {
  * The inventory in the app database (ADR 0016, schema 9). Everything a run stages stays invisible until [publish],
  * which writes rows, checkpoints, the review ledger and the next revision in one transaction, or nothing at all. No
  * transaction is open while storage is read: staging commits small batches of its own.
+ *
+ * Changes of a published source wait in the stage table. The rows of a source that was never published need no second
+ * copy (S9): they wait in place, under a source that is marked as not published, which no query answers for. Publishing
+ * sets that mark. Until then the next [begin] removes them, like everything else that was staged.
  */
 class RoomInventoryStore(private val db: KeepClearDatabase) : InventoryStore {
     private val dao = db.inventoryDao()
 
     override suspend fun begin(): InventoryRun = db.withTransaction {
         dao.dropStages()
+        dao.dropUnpublishedRows()
         dao.dropRuns()
         dao.createMeta(InventoryMetaEntity(revision = 0))
         val base = checkNotNull(dao.revision())
@@ -258,25 +295,36 @@ class RoomInventoryStore(private val db: KeepClearDatabase) : InventoryStore {
 
     override suspend fun states(): List<SourceState> = dao.sources().mapNotNull { it.toState() }
 
-    override suspend fun rows(source: SourceId): Map<String, InventoryRow> {
-        val id = dao.sourceId(source.key) ?: return emptyMap()
-        val all = HashMap<String, InventoryRow>()
-        var after = ""
-        while (true) {
-            val page = dao.rows(id, after, PAGE)
-            if (page.isEmpty()) return all
-            after = page.last().rowKey
-            page.forEach { all[it.rowKey] = it.toRow() }
+    override suspend fun rows(source: SourceId, after: String?, limit: Int): List<InventoryRow> {
+        val id = dao.publishedId(source.key) ?: return emptyList()
+        // A cursor makes a new text for every cell; the type is the same few words in every row.
+        val types = HashMap<String, String>()
+        return dao.rows(id, after.orEmpty(), limit).map { row ->
+            row.toRow().let { it.copy(mime = it.mime?.let { type -> types.getOrPut(type) { type } }) }
         }
     }
 
     override suspend fun rows(source: SourceId, keys: List<String>): Map<String, InventoryRow> {
-        val id = dao.sourceId(source.key) ?: return emptyMap()
-        return keys.chunked(CHUNK).flatMap { dao.rows(id, it) }.associate { it.rowKey to it.toRow() }
+        val id = dao.publishedId(source.key) ?: return emptyMap()
+        return keys.chunked(CHUNK).flatMap { dao.rows(among(id, it)) }.associate { it.rowKey to it.toRow() }
+    }
+
+    override suspend fun count(source: SourceId): Int = dao.publishedId(source.key)?.let { dao.count(it) } ?: 0
+
+    /**
+     * The rows of [source] among [keys]. Written by hand because of the order: the library makes room for one more
+     * value at every new highest position, so 500 values bound from the first to the last are copied 500 times (about
+     * 2 kB for every file of a scan). From the last to the first they are never copied.
+     */
+    private fun among(source: Long, keys: List<String>) = RoomRawQuery(
+        "SELECT * FROM inventory_row WHERE source = ? AND rowKey IN (" + keys.joinToString(",") { "?" } + ")",
+    ) { statement ->
+        for (i in keys.indices.reversed()) statement.bindText(i + 2, keys[i])
+        statement.bindLong(1, source)
     }
 
     override suspend fun keys(source: SourceId, after: String?, limit: Int): List<String> {
-        val id = dao.sourceId(source.key) ?: return emptyList()
+        val id = dao.publishedId(source.key) ?: return emptyList()
         return dao.keys(id, after.orEmpty(), limit)
     }
 
@@ -284,16 +332,48 @@ class RoomInventoryStore(private val db: KeepClearDatabase) : InventoryStore {
         dao.reviewItems().mapNotNull { it.toEntry() }.associateBy { it.path }
 
     override suspend fun stage(run: InventoryRun, source: SourceId, delta: SourceDelta) {
-        val rows = delta.upserts.asSequence().map { it to false } +
-            delta.removed.asSequence().map { InventoryRow(it, it, 0, 0) to true }
-        for (chunk in rows.chunked(CHUNK)) {
-            db.withTransaction {
-                // Dropped by a later begin(): nothing more to prepare, and publishing will say so.
-                if (dao.hasRun(run.id) == 0) return@withTransaction
-                val id = dao.sourceId(source.key) ?: dao.createSource(unpublished(source))
-                dao.stage(chunk.map { (row, removal) -> row.toStage(run.id, id, removal) })
+        prepare(run, source, delta.removed) { id, published, keys ->
+            if (published) {
+                dao.stage(keys.map { InventoryRow(it, it, 0, 0).toStage(run.id, id, removal = true) })
+            } else {
+                dao.dropRows(id, keys)
             }
         }
+        prepare(run, source, delta.upserts) { id, published, rows ->
+            if (published) {
+                dao.stage(
+                    rows.map {
+                        it.toStage(run.id, id, false)
+                    },
+                )
+            } else {
+                dao.putRows(rows.map { it.toRow(id) })
+            }
+        }
+    }
+
+    /** Writes [all] in small transactions of their own, unless the run was dropped by a later [begin]. */
+    private suspend fun <T> prepare(
+        run: InventoryRun,
+        source: SourceId,
+        all: List<T>,
+        write: suspend (id: Long, published: Boolean, chunk: List<T>) -> Unit,
+    ) {
+        for (chunk in all.chunked(CHUNK)) {
+            db.withTransaction {
+                // Nothing more to prepare then, and publishing will say so.
+                if (dao.hasRun(run.id) == 0) return@withTransaction
+                val known = dao.source(source.key)
+                write(known?.id ?: dao.createSource(unpublished(source)), known?.published == true, chunk)
+            }
+        }
+    }
+
+    override suspend fun unstage(run: InventoryRun, source: SourceId) = db.withTransaction {
+        // Rows of a source that isn't published yet belong to the run there is now, which may be a later one.
+        if (dao.hasRun(run.id) == 0) return@withTransaction
+        val known = dao.source(source.key) ?: return@withTransaction
+        if (known.published) dao.dropStage(run.id, known.id) else dao.dropRows(known.id)
     }
 
     override suspend fun publish(run: InventoryRun, states: List<SourceState>, ledger: LedgerDelta): Publication =
@@ -303,21 +383,27 @@ class RoomInventoryStore(private val db: KeepClearDatabase) : InventoryStore {
                 dao.applyRemovals(run.id)
                 dao.applyUpserts(run.id)
                 val kept = states.map { state ->
-                    val id = dao.sourceId(state.source.key) ?: dao.createSource(unpublished(state.source))
+                    val id = dao.source(state.source.key)?.id ?: dao.createSource(unpublished(state.source))
                     dao.putSource(state.toEntity(id))
                     id
                 }
-                dao.dropSourcesExcept(kept)
-                dao.dropRowsWithoutSource()
+                if (dao.dropSourcesExcept(kept) > 0) dao.dropRowsWithoutSource()
                 ledger.upserts.chunked(CHUNK).forEach { chunk -> dao.putReviewItems(chunk.map { it.toEntity() }) }
                 ledger.removed.chunked(CHUNK).forEach { dao.dropReviewItems(it) }
+                dao.dropStage(run.id)
+                dao.dropRun(run.id)
+                Publication.Published(run.base + 1)
+            } else {
+                drop(run)
+                Publication.Superseded
             }
-            dao.dropStage(run.id)
-            dao.dropRun(run.id)
-            if (current) Publication.Published(run.base + 1) else Publication.Superseded
         }
 
-    override suspend fun discard(run: InventoryRun) = db.withTransaction {
+    override suspend fun discard(run: InventoryRun) = db.withTransaction { drop(run) }
+
+    /** Rows that wait in place belong to the run there is now; a run that was dropped before has none any more. */
+    private suspend fun drop(run: InventoryRun) {
+        if (dao.hasRun(run.id) == 1) dao.dropUnpublishedRows()
         dao.dropStage(run.id)
         dao.dropRun(run.id)
     }
@@ -389,6 +475,19 @@ class RoomInventoryStore(private val db: KeepClearDatabase) : InventoryStore {
         generation,
     )
 
+    private fun InventoryRow.toRow(source: Long) = InventoryRowEntity(
+        source,
+        key,
+        path.takeIf { it != key },
+        size,
+        mtimeMillis,
+        identity,
+        mime,
+        isFavorite,
+        isTrashed,
+        generation,
+    )
+
     private fun InventoryRow.toStage(run: Long, source: Long, removal: Boolean) = InventoryStageEntity(
         run,
         source,
@@ -422,8 +521,6 @@ class RoomInventoryStore(private val db: KeepClearDatabase) : InventoryStore {
     )
 
     private companion object {
-        const val PAGE = 2_000
-
         /** Below SQLite's limit of 999 variables per statement on old versions. */
         const val CHUNK = 500
 

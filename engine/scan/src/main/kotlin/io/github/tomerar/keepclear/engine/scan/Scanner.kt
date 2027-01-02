@@ -56,7 +56,7 @@ class Scanner(
             emptyList()
         }
         val flagsKnown = !incomplete
-        val mediaByPath = media.associateBy { it.path }
+        val rows = RowsByPath(media)
         val maxGeneration = media.maxOfOrNull { it.generation }
 
         var files = 0
@@ -65,7 +65,6 @@ class Scanner(
         var symlinks = 0
         val restricted = mutableListOf<String>()
         val batch = ArrayList<ScanItem>(batchSize)
-        val walkedPaths = HashSet<String>()
 
         suspend fun flush() {
             if (batch.isNotEmpty()) {
@@ -132,11 +131,12 @@ class Scanner(
                         }
 
                         else -> {
-                            val row = mediaByPath[childPath.absolute]
-                            walkedPaths += childPath.absolute
+                            val row = rows.meet(childPath.absolute)
+                            // The same text MediaStore gave, as the same object: one copy of every path is enough.
+                            val ref = if (row == null) childPath else KPath.Local(row.path)
                             batch += ScanItem(
-                                ref = childPath,
-                                path = childPath.absolute,
+                                ref = ref,
+                                path = ref.absolute,
                                 size = child.size,
                                 mtimeMillis = child.mtimeMillis,
                                 identity = child.identity,
@@ -161,11 +161,13 @@ class Scanner(
         }
 
         // MediaStore rows not seen by the walk (no file roots, or outside them).
-        for (row in media) {
+        val walked = roots.map { it.absolute + "/" }
+        for (i in media.indices) {
             currentCoroutineContext().ensureActive()
-            if (row.path in walkedPaths) continue
+            val row = media[i]
+            if (rows.wasMet(i)) continue
             if (isExcluded(row.path)) continue // D5: a backup drive's photos are indexed by MediaStore too
-            if (roots.any { row.path.startsWith(it.absolute + "/") }) continue // walked root, file gone
+            if (walked.any { row.path.startsWith(it) }) continue // walked root, file gone
             batch += ScanItem(
                 ref = KPath.Media(row.volume, row.id),
                 path = row.path,
