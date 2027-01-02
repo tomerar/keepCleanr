@@ -98,15 +98,19 @@ internal object MediaQueries {
         val favorite = c.getColumnIndexOrThrow(MediaColumns.IS_FAVORITE)
         val trashed = c.getColumnIndexOrThrow(MediaColumns.IS_TRASHED)
         val generation = c.getColumnIndexOrThrow(MediaColumns.GENERATION_MODIFIED)
+        // A cursor makes a new text for every cell; these two are the same few words in every row.
+        val words = HashMap<String, String>()
+
+        fun shared(word: String?) = word?.let { words.getOrPut(it) { it } }
         return { row ->
             row.getString(data)?.let { path ->
                 MediaRow(
                     id = row.getLong(id),
-                    volume = row.getString(volume) ?: MediaStore.VOLUME_EXTERNAL_PRIMARY,
+                    volume = shared(row.getString(volume)) ?: MediaStore.VOLUME_EXTERNAL_PRIMARY,
                     path = path,
                     size = row.getLong(size),
                     mtimeMillis = row.getLong(modified) * 1000,
-                    mime = row.getString(mime),
+                    mime = shared(row.getString(mime)),
                     isFavorite = row.getInt(favorite) == 1,
                     isTrashed = row.getInt(trashed) == 1,
                     generation = row.getLong(generation),

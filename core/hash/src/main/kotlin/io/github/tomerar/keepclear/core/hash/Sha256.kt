@@ -8,14 +8,16 @@ import java.security.MessageDigest
 /** Streaming SHA-256 (ADR 0007). Hex output is lowercase, like `sha256sum`. */
 object Sha256 {
     private const val BUFFER = 1 shl 20
+    private const val SMALLEST_BUFFER = 1L shl 13
 
     /**
      * [beforeEachRead] runs before every buffer is read (E2): a caller passes a cancellation check, so stopping a
-     * job never waits for a whole multi-gigabyte file. It may throw to stop.
+     * job never waits for a whole multi-gigabyte file. It may throw to stop. [size], when known, only keeps a small
+     * file from taking a large buffer; whatever it says, [input] is read to its end.
      */
-    fun of(input: InputStream, beforeEachRead: () -> Unit = {}): String {
+    fun of(input: InputStream, size: Long = Long.MAX_VALUE, beforeEachRead: () -> Unit = {}): String {
         val digest = MessageDigest.getInstance("SHA-256")
-        val buffer = ByteArray(BUFFER)
+        val buffer = ByteArray(size.coerceIn(SMALLEST_BUFFER, BUFFER.toLong()).toInt())
         while (true) {
             beforeEachRead()
             val n = input.read(buffer)

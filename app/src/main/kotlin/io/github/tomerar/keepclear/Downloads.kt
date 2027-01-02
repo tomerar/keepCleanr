@@ -41,6 +41,8 @@ class DownloadsActions(
     val onUndo: (DownloadsNotice) -> Unit = {},
     val onNoticeDone: () -> Unit = {},
     val onScanAgain: () -> Unit = {},
+    /** S9: Android's own Downloads, where documents, installers and archives can be seen too. */
+    val onOpenSystemDownloads: () -> Unit = {},
 )
 
 /** When „להזכיר מאוחר יותר” brings a file back: the start of that day, in the phone's own time zone. */

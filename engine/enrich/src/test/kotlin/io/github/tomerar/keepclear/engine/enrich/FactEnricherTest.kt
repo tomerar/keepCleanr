@@ -1,15 +1,33 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.tomerar.keepclear.engine.enrich
 
+import io.github.tomerar.keepclear.core.hash.Sha256
+import io.github.tomerar.keepclear.core.model.Category
+import io.github.tomerar.keepclear.core.safety.ActionExecutor
+import io.github.tomerar.keepclear.core.safety.ExecutionReport
+import io.github.tomerar.keepclear.core.safety.OpResult
+import io.github.tomerar.keepclear.core.safety.ProtectedPaths
+import io.github.tomerar.keepclear.core.safety.SafetyGuard
+import io.github.tomerar.keepclear.core.safety.SkipReason
 import io.github.tomerar.keepclear.core.storage.FakeStorageGateway
+import io.github.tomerar.keepclear.core.storage.FakeStorageGateway.Content
 import io.github.tomerar.keepclear.core.storage.KPath
+import io.github.tomerar.keepclear.core.storage.Stat
+import io.github.tomerar.keepclear.core.storage.StorageException
+import io.github.tomerar.keepclear.engine.classify.Classifier
 import io.github.tomerar.keepclear.engine.classify.Fact
+import io.github.tomerar.keepclear.engine.scan.CountingGateway
 import io.github.tomerar.keepclear.engine.scan.ScanEvent
 import io.github.tomerar.keepclear.engine.scan.ScanItem
 import io.github.tomerar.keepclear.engine.scan.Scanner
+import io.github.tomerar.keepclear.engine.trash.FakeClock
+import io.github.tomerar.keepclear.engine.trash.FakeSigner
+import io.github.tomerar.keepclear.engine.trash.InMemoryTrashIndex
+import io.github.tomerar.keepclear.engine.trash.TrashManager
 import io.github.tomerar.keepclear.testing.fixtures.OwnerDevice
 import io.github.tomerar.keepclear.testing.fixtures.OwnerDevice.Tag
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
@@ -159,5 +177,150 @@ class FactEnricherTest {
         val ev = FactEnricher(g).enrich(scan(g)).evidence.getValue("$root/Download/a.zip")
         ev.witnesses.map { it.path }.toSet() shouldBe setOf("$root/Download/a/x.txt", "$root/Download/a/d/y.txt")
         ev.witnesses.map { it.size }.toSet() shouldBe setOf(5L)
+    }
+
+    /** Keeps everything it is given, by path, size, date and identity. */
+    private class Kept : HashCache {
+        private val kept = HashMap<List<Any?>, Any>()
+
+        private fun key(i: ScanItem) = listOf(i.path, i.size, i.mtimeMillis, i.identity)
+
+        private fun key(s: Stat) = listOf(s.path, s.size, s.mtimeMillis, s.identity)
+
+        override suspend fun get(item: ScanItem) = kept[key(item) + "hash"] as String?
+
+        override suspend fun put(item: ScanItem, sha256: String) {
+            kept[key(item) + "hash"] = sha256
+        }
+
+        override suspend fun extracted(file: Stat) = kept[key(file)] as Checksums?
+
+        override suspend fun putExtracted(file: Stat, sums: Checksums) {
+            kept[key(file)] = sums
+        }
+
+        override suspend fun listing(zip: ScanItem) = kept[key(zip) + "zip"] as ArchiveListing?
+
+        override suspend fun putListing(zip: ScanItem, listing: ArchiveListing) {
+            kept[key(zip) + "zip"] = listing
+        }
+    }
+
+    /** The files that were opened since the last call. */
+    private class Opened(g: FakeStorageGateway) {
+        private val paths = mutableListOf<String>()
+
+        init {
+            g.beforeOp = { op, path ->
+                if (op ==
+                    FakeStorageGateway.Op.OPEN_READ
+                ) {
+                    paths += (path as KPath.Local).absolute.substringAfterLast('/')
+                }
+            }
+        }
+
+        fun take() = paths.toSet().also { paths.clear() }
+    }
+
+    @Test
+    fun `S9 an archive is opened only when a folder is beside it, and again only when it changed`(): Unit =
+        runBlocking {
+            val g = FakeStorageGateway(caseInsensitive = true)
+            g.addFile("$root/Download/a.zip", zip("x.txt" to "hello".toByteArray(), "y.txt" to "world".toByteArray()))
+            g.addFile("$root/Download/a/x.txt", "hello".toByteArray())
+            g.addFile("$root/Download/a/y.txt", "world".toByteArray())
+            g.addFile("$root/Download/alone.zip", zip("x.txt" to "hello".toByteArray()))
+            g.addFile("$root/Download/bad.zip", zip("../x.txt" to "hello".toByteArray()))
+            g.addFile("$root/Download/bad/x.txt", "hello".toByteArray())
+            val opened = Opened(g)
+            val kept = Kept()
+
+            suspend fun look() = FactEnricher(g, kept).enrich(scan(g))
+            val first = look()
+            first.facts shouldBe mapOf("$root/Download/a.zip" to setOf(Fact.ARCHIVE_FULLY_EXTRACTED))
+            opened.take() shouldBe setOf("a.zip", "bad.zip", "x.txt", "y.txt")
+            look() shouldBe first
+            opened.take() shouldBe emptySet()
+            // The answer without anything kept is the same one.
+            FactEnricher(g).enrich(scan(g)) shouldBe first
+            opened.take()
+            // One extracted file is another one now: only that one is read.
+            g.modify("$root/Download/a/y.txt", Content.Bytes("WORLD".toByteArray()), mtime = 77_000)
+            look().facts shouldBe mapOf("$root/Download/a.zip" to setOf(Fact.ARCHIVE_PARTIALLY_EXTRACTED))
+            opened.take() shouldBe setOf("y.txt")
+            // So is the archive.
+            g.modify("$root/Download/a.zip", Content.Bytes(zip("x.txt" to "hello".toByteArray())), mtime = 88_000)
+            look().facts shouldBe mapOf("$root/Download/a.zip" to setOf(Fact.ARCHIVE_FULLY_EXTRACTED))
+            opened.take() shouldBe setOf("a.zip")
+        }
+
+    @Test
+    fun `S9 a file of another size is not the extracted one, whatever its checksum`(): Unit = runBlocking {
+        // These four bytes have the checksum 0, and so has a file without any.
+        val four = byteArrayOf(0x9D.toByte(), 0x0A, 0xD9.toByte(), 0x6D)
+        java.util.zip.CRC32().apply { update(four) }.value shouldBe 0
+        val g = FakeStorageGateway(caseInsensitive = true)
+        g.addFile("$root/Download/a.zip", zip("x.txt" to four))
+        g.addFile("$root/Download/a/x.txt", ByteArray(0))
+        FactEnricher(g, Kept()).facts(scan(g)) shouldBe emptyMap()
+    }
+
+    @Test
+    fun `S9 a new file of the same size costs a look at its ends, not a full reading`(): Unit = runBlocking {
+        val g = FakeStorageGateway(caseInsensitive = true)
+        val sent = "$root/Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Video/Sent/v.mp4"
+        g.addFile(sent, 5_000_000, seed = 1)
+        g.addFile("$root/DCIM/v.mp4", 5_000_000, seed = 1)
+        val counting = CountingGateway(g)
+        val kept = Kept()
+        FactEnricher(counting, kept).facts(scan(g)).keys shouldBe setOf(sent)
+        // The copy is gone; what is known about the sent one is still known.
+        g.delete(KPath.Local("$root/DCIM/v.mp4"))
+        g.addFile("$root/DCIM/another.mp4", 5_000_000, seed = 2)
+        counting.reset()
+        FactEnricher(counting, kept).facts(scan(g)) shouldBe emptyMap()
+        (counting.bytesRead < 100_000) shouldBe true
+    }
+
+    @Test
+    fun `S9 an archive that could not be read once is tried again`(): Unit = runBlocking {
+        val g = FakeStorageGateway(caseInsensitive = true)
+        g.addFile("$root/Download/a.zip", zip("x.txt" to "hello".toByteArray()))
+        g.addFile("$root/Download/a/x.txt", "hello".toByteArray())
+        val kept = Kept()
+        for (away in listOf("a.zip", "x.txt")) {
+            g.beforeOp = { op, path ->
+                if (op == FakeStorageGateway.Op.OPEN_READ && (path as KPath.Local).absolute.endsWith(away)) {
+                    throw StorageException.Io(path, java.io.IOException("away"))
+                }
+            }
+            FactEnricher(g, kept).facts(scan(g)) shouldBe emptyMap()
+        }
+        g.beforeOp = null
+        FactEnricher(g, kept).facts(scan(g)).keys shouldBe setOf("$root/Download/a.zip")
+    }
+
+    @Test
+    fun `S9 what was kept never deletes - the executor reads the extracted files again (D6)`(): Unit = runBlocking {
+        val g = FakeStorageGateway(caseInsensitive = true)
+        g.addFile("$root/Download/a.zip", zip("x.txt" to "hello".toByteArray()))
+        g.addFile("$root/Download/a/x.txt", "hello".toByteArray(), mtime = 55_000)
+        val kept = Kept()
+        FactEnricher(g, kept).facts(scan(g)).size shouldBe 1
+        // Other content with the same size and date: nothing but reading it can tell.
+        g.modify("$root/Download/a/x.txt", Content.Bytes("HELLO".toByteArray()), mtime = 55_000)
+        val items = scan(g)
+        val found = FactEnricher(g, kept).enrich(items)
+        val zip = items.map { Classifier().classify(it, found.facts[it.path].orEmpty(), OwnerDevice.NOW) }
+            .filter { it.item.path.endsWith(".zip") }
+        zip.single().category shouldBe Category.SAFE
+        val protectedPaths = ProtectedPaths()
+        val trash = TrashManager(g, InMemoryTrashIndex(), FakeSigner(), FakeClock(), protectedPaths, listOf(root))
+        val executor = ActionExecutor(g, SafetyGuard(protectedPaths), protectedPaths, trash, "s")
+        val report = executor.run(CleanPlanner.plan("p", zip, found.evidence, "clean").confirm(1, "s"))
+        (report as ExecutionReport.Ran).results.single().shouldBeInstanceOf<OpResult.Skipped>().reason shouldBe
+            SkipReason.WITNESS_GONE
+        g.exists("$root/Download/a.zip") shouldBe true
     }
 }

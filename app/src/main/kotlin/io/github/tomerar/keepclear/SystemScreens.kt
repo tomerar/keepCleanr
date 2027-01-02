@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.tomerar.keepclear
 
+import android.app.DownloadManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -45,6 +46,9 @@ object SystemScreens {
 
     fun storage() =
         listOf(Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS), Intent(StorageManager.ACTION_MANAGE_STORAGE))
+
+    /** S9: Android's own list of downloads, for what KeepClear can't see without All files access. */
+    fun downloads() = listOf(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS))
 
     /** Empty when the app has no screen of its own or was just removed. */
     fun app(context: Context, pkg: String) = listOfNotNull(context.packageManager.getLaunchIntentForPackage(pkg))

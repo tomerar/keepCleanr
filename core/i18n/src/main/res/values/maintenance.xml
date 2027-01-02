@@ -12,6 +12,7 @@
     <string name="downloads_nothing_new">Nothing new since your last review.</string>
     <string name="downloads_not_up_to_date">This scan didn\'t finish or couldn\'t be saved, so new files may be missing here.</string>
     <string name="downloads_media_only">KeepClear sees only photos, videos and audio in Downloads. Documents, installers and archives don\'t show here.</string>
+    <string name="downloads_open_system">Open Android\'s Downloads</string>
     <string name="downloads_intro">New files, and files that changed since you decided. Nothing is deleted unless you choose it.</string>
     <string name="downloads_existing_header">Already there before</string>
     <plurals name="downloads_later">

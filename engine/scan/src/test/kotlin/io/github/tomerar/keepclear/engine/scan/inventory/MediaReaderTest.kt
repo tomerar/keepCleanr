@@ -25,15 +25,43 @@ class MediaReaderTest {
         var known = emptyMap<String, InventoryRow>()
         var state: SourceState? = null
 
+        /** What the last refresh handed on as different. */
+        var delta = SourceDelta(emptyList(), emptyList())
+
         suspend fun refresh(scope: AccessScope, name: String = "external_primary"): MediaReading {
-            val reading = reader.read(name, state, scope, known)
+            val changes = Collected(known)
+            val reading = reader.read(
+                name,
+                state,
+                scope,
+                known.values.map {
+                    it.toMedia(name)
+                }.sortedBy { it.id },
+                changes,
+            )
+            delta = changes.delta
             if (reading is MediaReading.Read) {
-                known = known - reading.delta.removed.toSet() + reading.delta.upserts.associateBy { it.key }
+                known = known - delta.removed.toSet() + delta.upserts.associateBy { it.key }
                 // What is stored and what is shown must be the same rows.
                 (known.values.map { it.toMedia(name) }.toSet() == reading.rows.toSet()) shouldBe true
                 state = SourceState(SourceId.media(name), scope.tag, reading.mark.version, reading.mark.generation, 1)
             }
             return reading
+        }
+    }
+
+    /** Puts the parts together again and checks that "new" is counted right. */
+    private class Collected(private val known: Map<String, InventoryRow>) : MediaChanges {
+        var delta = SourceDelta(emptyList(), emptyList())
+
+        override suspend fun add(delta: SourceDelta, new: Int) {
+            delta.isEmpty shouldBe false
+            new shouldBe delta.upserts.count { it.key !in known }
+            this.delta = SourceDelta(this.delta.upserts + delta.upserts, this.delta.removed + delta.removed)
+        }
+
+        override suspend fun startOver() {
+            delta = SourceDelta(emptyList(), emptyList())
         }
     }
 
@@ -59,9 +87,11 @@ class MediaReaderTest {
         v.refresh(all).read().full shouldBe FullReason.FIRST_TIME
         v.store.put(101, "$download/101.zip")
         val before = v.state
-        v.refresh(all).read().delta.upserts.map { it.key } shouldBe listOf("101")
+        v.refresh(all).read()
+        v.delta.upserts.map { it.key } shouldBe listOf("101")
         v.state = before // the same checkpoint again, as after a crash before the next one was saved
-        v.refresh(all).read().delta.isEmpty shouldBe true
+        v.refresh(all).read()
+        v.delta.isEmpty shouldBe true
         v.known.size shouldBe 101
         shouldBeTruth(v.refresh(all), v.store)
     }
@@ -76,8 +106,8 @@ class MediaReaderTest {
         v.catalog.reset()
         val r = v.refresh(all).read()
         r.full shouldBe null
-        r.delta.upserts.map { it.key }.toSet() shouldBe setOf("10001", "10002", "10003", "10004", "10005", "11", "12")
-        r.delta.removed shouldBe listOf("13")
+        v.delta.upserts.map { it.key }.toSet() shouldBe setOf("10001", "10002", "10003", "10004", "10005", "11", "12")
+        v.delta.removed shouldBe listOf("13")
         r.rows.size shouldBe 10_004
         shouldBeTruth(r, v.store)
         v.catalog.rowsRead shouldBe 7
@@ -142,10 +172,15 @@ class MediaReaderTest {
         v.store.delete(2) // the user took one photo out of the selection: no generation moves
         val r = v.refresh(selected).read()
         r.full shouldBe FullReason.SELECTED_ACCESS
-        r.delta.removed shouldBe listOf("2")
+        v.delta.removed shouldBe listOf("2")
         v.reader.sameMembers(primary, r.rows) shouldBe true
         v.store.delete(3)
         v.reader.sameMembers(primary, r.rows) shouldBe false
+        // Also when it is the last one that left, or one that came behind it.
+        v.reader.sameMembers(primary, r.rows.filter { it.id in listOf(1L, 4L) }) shouldBe false
+        v.reader.sameMembers(primary, r.rows.filter { it.id != 3L }) shouldBe true
+        v.store.delete(5)
+        v.reader.sameMembers(primary, r.rows.filter { it.id != 3L }) shouldBe false
         v.catalog.before = { throw SecurityException() }
         v.reader.sameMembers(primary, r.rows) shouldBe false
     }
@@ -164,7 +199,7 @@ class MediaReaderTest {
         v.store.update(2) { it.copy(isFavorite = true) }
         v.store.update(3) { it.copy(isTrashed = true) }
         val r = v.refresh(all).read()
-        r.delta.upserts.map { it.key } shouldBe listOf("2", "3")
+        v.delta.upserts.map { it.key } shouldBe listOf("2", "3")
         r.rows.filter { it.isFavorite }.map { it.id } shouldBe listOf(2L)
         r.rows.filter { it.isTrashed }.map { it.id } shouldBe listOf(3L)
     }
@@ -194,7 +229,7 @@ class MediaReaderTest {
         r.rows.map { it.id }.toSet() shouldBe (1L..10).toSet() + (1_000L..1_512).toSet() - 1_500L
         v.catalog.before = null
         val next = v.refresh(all).read()
-        next.delta.upserts.map { it.key to it.size } shouldBe listOf("1500" to 9L)
+        v.delta.upserts.map { it.key to it.size } shouldBe listOf("1500" to 9L)
         shouldBeTruth(next, v.store)
     }
 

@@ -101,4 +101,49 @@ class ReviewLedgerTest {
             "/data/user/0/Download/a.zip",
         ).forEach { ReviewArea.contains(it) shouldBe false }
     }
+
+    @Test
+    fun `S9 the quick look at a path never changes the answer`() {
+        // The rule as it was written first.
+        val folder = Regex("""^/storage/(emulated/\d+|[^/]+)/downloads?/.+""")
+        val unfinished = listOf(".crdownload", ".part", ".partial", ".download", ".opdownload", ".tmp")
+
+        fun rule(path: String): Boolean {
+            val lower = path.lowercase(java.util.Locale.ROOT)
+            val name = lower.substringAfterLast('/')
+            return folder.matches(lower) && !name.startsWith(".pending-") && !name.startsWith(".trashed-") &&
+                unfinished.none { name.endsWith(it) }
+        }
+        val parts = listOf(
+            "storage",
+            "Storage",
+            "emulated",
+            "EMULATED",
+            "0",
+            "10",
+            "1234-ABCD",
+            "Download",
+            "downloads",
+            "DOWNLOAD",
+            "Downloaded",
+            "down\u212Aload",
+            "DCIM",
+            "",
+            "a.zip",
+            "a.tmp",
+            ".pending-1",
+            "\u0130",
+        )
+        var yes = 0
+        val random = kotlin.random.Random(9)
+        repeat(300_000) {
+            // Mostly paths that begin as real ones do.
+            val path = listOf("/storage/emulated/0/", "/storage/emulated/", "/storage/", "/", "").random(random) +
+                List(random.nextInt(1, 5)) { parts.random(random) }.joinToString("/")
+            val expected = rule(path)
+            if (expected) yes++
+            if (ReviewArea.contains(path) != expected) throw AssertionError("$path should be $expected")
+        }
+        (yes > 1_000) shouldBe true
+    }
 }

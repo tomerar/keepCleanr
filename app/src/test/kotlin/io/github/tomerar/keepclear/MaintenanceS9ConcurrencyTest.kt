@@ -95,7 +95,8 @@ class MaintenanceS9ConcurrencyTest {
 
     private fun revision() = runBlocking { p.app.database.inventoryDao().revision() }
 
-    private fun staged() = runBlocking { p.app.database.inventoryDao().stagedRows() }
+    /** Everything that is prepared and not shown, in both places where it waits. */
+    private fun staged() = runBlocking { p.app.database.inventoryDao().waitingRows() }
 
     private fun states() = runBlocking { p.app.inventory.states() }
 

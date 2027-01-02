@@ -25,6 +25,7 @@ import io.github.tomerar.keepclear.backupScanExclusions
 import io.github.tomerar.keepclear.classifyRun
 import io.github.tomerar.keepclear.core.storage.media.MediaAccess
 import io.github.tomerar.keepclear.engine.scan.inventory.AccessScope
+import io.github.tomerar.keepclear.engine.scan.inventory.rows
 import io.github.tomerar.keepclear.homeClassifier
 import kotlinx.coroutines.CancellationException
 

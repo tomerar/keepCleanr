@@ -12,6 +12,7 @@
     <string name="downloads_nothing_new">אין שום דבר חדש מאז הפעם האחרונה שעברתם כאן.</string>
     <string name="downloads_not_up_to_date">הסריקה לא הסתיימה או שלא היה אפשר לשמור אותה, ולכן ייתכן שחסרים כאן קבצים חדשים.</string>
     <string name="downloads_media_only">‏KeepClear רואה בהורדות רק תמונות, סרטונים ושמע. מסמכים, קובצי התקנה וקבצים דחוסים לא מופיעים כאן.</string>
+    <string name="downloads_open_system">לפתוח את ההורדות של אנדרואיד</string>
     <string name="downloads_intro">קבצים חדשים, וקבצים שהשתנו מאז שהחלטתם. שום דבר לא נמחק בלי שתבחרו.</string>
     <string name="downloads_existing_header">היו כאן כבר קודם</string>
     <plurals name="downloads_later">
