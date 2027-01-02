@@ -366,7 +366,8 @@ class MoveViewModel(application: Application) : AndroidViewModel(application) {
             val load = restoreLoading()
             viewModelScope.launch {
                 val label = withContext(Dispatchers.IO) { treeLabel(uri) }
-                restoreFrom(load, withContext(Dispatchers.IO) { OpenedTarget.of(app.openTarget(uri, label)) })
+                val place = withContext(Dispatchers.IO) { OpenedTarget.of(app.openTarget(uri, label, reading = true)) }
+                restoreFrom(load, place)
             }
             return
         }
@@ -606,20 +607,71 @@ class MoveViewModel(application: Application) : AndroidViewModel(application) {
 
     // ------------------------------------------------------------------ MOVE-17: restore from a backup
 
-    private var restoreEngine: io.github.tomerar.keepclear.engine.restore.RestoreEngine? = null
+    private var restoreEngine: io.github.tomerar.keepclear.engine.restore.Restorer? = null
     private var restoreEntries: List<io.github.tomerar.keepclear.engine.restore.BackupEntry> = emptyList()
 
     /**
-     * Starts "Restore from a backup". Files go back where they were, so the app needs to write by path: All files
-     * access (decided conservatively for the `play` build, progress.md C10). In trial mode restoring writes nothing
+     * Starts "Restore from a backup". To put files back where they were KeepClear has to write by path, which takes
+     * All files access. Without it they go to a folder the user picks (MOVE-27): always in the `play` build; in the
+     * `foss` build the user chooses between that and the access ([toFolder]). In trial mode restoring writes nothing
      * and only says what it would do (D1, C11 as changed by the owner's review).
      */
-    fun beginRestore() {
-        val canWrite = BuildConfig.FLAVOR == "foss" &&
+    fun beginRestore(toFolder: Boolean = false) {
+        val byPath = BuildConfig.FLAVOR == "foss" &&
             io.github.tomerar.keepclear.core.storage.media.MediaAccess.hasAllFiles()
-        _state.update {
-            it.copy(restore = if (canWrite) RestoreStep.Pick else RestoreStep.NeedsAllFiles, problem = null)
+        restoreToFolder = !byPath
+        restoreFolder = null
+        val step = if (byPath || toFolder ||
+            BuildConfig.FLAVOR != "foss"
+        ) {
+            RestoreStep.Pick
+        } else {
+            RestoreStep.NeedsAllFiles
         }
+        _state.update { it.copy(restore = step, problem = null) }
+    }
+
+    /** MOVE-27: this restore goes to a folder the user picks, [restoreFolder] once they did. */
+    private var restoreToFolder = false
+    private var restoreFolder: RestoreFolder? = null
+
+    /** MOVE-27: the folder from Android's picker. Ignored when no restore waits for one (e.g. after process death). */
+    fun onRestoreFolderPicked(uri: Uri) {
+        if (_state.value.restore !is RestoreStep.Folder) return
+        val root = restoreRoot ?: return
+        val load = restoreLoading()
+        viewModelScope.launch {
+            val check = withContext(Dispatchers.IO) {
+                RestoreFolders.open(app, uri, phoneRoot, app.protectedPaths).also {
+                    if (it is RestoreFolders.Check.Ok && restoreWaiting(load)) RestoreFolders.hold(app, it.folder)
+                }
+            }
+            if (!restoreWaiting(load)) return@launch letGoOfFolder()
+            when (check) {
+                is RestoreFolders.Check.Refused -> {
+                    restoreLoaded(load, RestoreStep.Folder(check.problem))
+                }
+
+                is RestoreFolders.Check.Ok -> {
+                    restoreFolder = check.folder
+                    chooseBackup(root)
+                }
+            }
+        }
+    }
+
+    /** MOVE-27: another folder, or the same one again after its access was taken back. */
+    fun chooseOtherFolder() {
+        if (controller.task.value?.kind == TaskKind.RESTORE) return
+        controller.results.update { it.copy(restore = null) }
+        // KeepClear's screen was closed while the files came back: the backup isn't open any more, so from the start.
+        if (!restoreToFolder || restoreTarget == null) return beginRestore()
+        restoreFolder = null
+        _state.update { it.copy(restore = RestoreStep.Folder()) }
+    }
+
+    private fun letGoOfFolder() {
+        controller.scope.launch(Dispatchers.IO) { RestoreFolders.letGo(app) }
     }
 
     /** The opened backup place; released when the flow closes (a network drive's connection, PR #25 lesson). */
@@ -634,6 +686,8 @@ class MoveViewModel(application: Application) : AndroidViewModel(application) {
         restoreRoot = null
         restoreEngine = null
         restoreEntries = emptyList()
+        restoreFolder = null
+        letGoOfFolder()
         restoreLoads.end()
         controller.results.update { it.copy(restore = null) }
         _state.update { it.copy(restore = null) }
@@ -676,23 +730,14 @@ class MoveViewModel(application: Application) : AndroidViewModel(application) {
             )
             return
         }
-        val engine = io.github.tomerar.keepclear.engine.restore.RestoreEngine(
-            check.target,
-            app.localGateway,
-            app.protectedPaths,
-            phoneRoot,
-            space = phoneSpace,
-            // D2: the manifest's original path counts only when this phone's MOVE records hold it.
-            records = { src, sha -> controller.store.movedFrom(src, sha) },
-            isDryRun = { app.testMode.isOn },
-        )
         restoreTarget?.useTarget { }
-        restoreEngine = engine
         restoreTarget = check.target
         // H1c: pictures only from a drive on the phone (USB, SD card); never read over a network for a thumbnail.
         restoreThumbs = (check.target as? io.github.tomerar.keepclear.backup.saf.SafBackupTarget)
             ?.takeIf { check.kind == io.github.tomerar.keepclear.backup.saf.TargetKind.REMOVABLE }
-        val roots = withContext(Dispatchers.IO) { engine.backups() }
+        val roots = withContext(Dispatchers.IO) {
+            io.github.tomerar.keepclear.engine.restore.BackupReader(check.target).backups()
+        }
         if (!restoreWaiting(load)) return
         when (roots.size) {
             0 -> restoreLoaded(load, RestoreStep.NoBackup)
@@ -701,11 +746,37 @@ class MoveViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** The restore for the place the files go to: where they were, or the folder the user picked. */
+    private fun restorer(
+        target: io.github.tomerar.keepclear.backup.BackupTarget,
+        folder: RestoreFolder?,
+    ): io.github.tomerar.keepclear.engine.restore.Restorer = if (folder != null) {
+        io.github.tomerar.keepclear.engine.restore.FolderRestore(
+            target,
+            app.safGateway,
+            folder.kPath,
+            folder.name,
+            space = phoneSpace,
+            isDryRun = { app.testMode.isOn },
+        )
+    } else {
+        io.github.tomerar.keepclear.engine.restore.RestoreEngine(
+            target,
+            app.localGateway,
+            app.protectedPaths,
+            phoneRoot,
+            space = phoneSpace,
+            // D2: the manifest's original path counts only when this phone's MOVE records hold it.
+            records = { src, sha -> controller.store.movedFrom(src, sha) },
+            isDryRun = { app.testMode.isOn },
+        )
+    }
+
     /** The phone's shared storage, where restored files go. */
     private val phoneRoot: String get() = android.os.Environment.getExternalStorageDirectory().absolutePath
 
     /** D1: free space on [phoneRoot]. */
-    private val phoneSpace = io.github.tomerar.keepclear.engine.restore.SpaceProbe { measurePhoneSpace(app, phoneRoot) }
+    private val phoneSpace = io.github.tomerar.keepclear.engine.restore.SpaceProbe { app.restoreSpace(phoneRoot) }
 
     /** H1c: the drive whose documents can give a picture (a drive on the phone), or null: type icons only. */
     private var restoreThumbs: io.github.tomerar.keepclear.backup.saf.SafBackupTarget? = null
@@ -714,39 +785,49 @@ class MoveViewModel(application: Application) : AndroidViewModel(application) {
     private var restoreRoot: String? = null
 
     fun chooseBackup(rootRel: String) {
-        val engine = restoreEngine ?: return
-        val load = restoreLoading()
+        val target = restoreTarget ?: return
         restoreRoot = rootRel
+        val folder = restoreFolder
+        if (restoreToFolder && folder == null) {
+            restoreLoads.end()
+            _state.update { it.copy(restore = RestoreStep.Folder()) }
+            return
+        }
+        val engine = restorer(target, folder)
+        restoreEngine = engine
+        val load = restoreLoading()
         viewModelScope.launch {
-            val catalog = withContext(Dispatchers.IO) {
+            val (entries, step) = withContext(Dispatchers.IO) {
                 val entries = engine.catalog(rootRel).orEmpty()
+                if (entries.isEmpty()) return@withContext entries to RestoreStep.NoBackup
                 // D2: where each file would go, shown per month (and, H1c, file by file) before anything is chosen.
-                val placements = engine.plan(entries)
+                val placements = try {
+                    engine.plan(entries)
+                } catch (_: io.github.tomerar.keepclear.engine.restore.RestoreFolderGone) {
+                    return@withContext entries to RestoreStep.Folder(RestoreFolderProblem.GONE)
+                }
                 entries to RestoreStep.Catalog(
                     rootRel,
                     restoreGroups(placements),
                     phoneSpace.measure(),
                     files = restoreFiles(placements),
                     thumbnails = restoreThumbs != null,
+                    folder = folder?.root,
                 )
             }
             if (!restoreWaiting(load)) return@launch
-            val (entries, step) = catalog
             restoreEntries = entries
-            if (entries.isEmpty()) {
-                restoreLoaded(load, RestoreStep.NoBackup)
-                return@launch
-            }
             restoreLoaded(load, step)
         }
     }
 
     /** H1c: after "not enough room", the same backup again with the free space measured now (never a dead end). */
     fun chooseAgain() {
-        val root = restoreRoot ?: return
         if (controller.task.value?.kind == TaskKind.RESTORE) return
         controller.results.update { it.copy(restore = null) }
-        chooseBackup(root)
+        val root = restoreRoot
+        // As in [chooseOtherFolder]: after the screen was closed the backup isn't open any more.
+        if (root == null || restoreTarget == null) beginRestore() else chooseBackup(root)
     }
 
     /**
@@ -766,12 +847,14 @@ class MoveViewModel(application: Application) : AndroidViewModel(application) {
         val engine = restoreEngine ?: return
         val chosen = selectedEntries(restoreEntries, keys)
         if (chosen.isEmpty()) return
+        val folder = restoreFolder
 
         fun step(s: RestoreStep) = controller.results.update { it.copy(restore = s) }
         // PR #45 review: stopped by Android's time limit, the restore ends as interrupted (what is done stays done),
         // so the dialog can be closed and the restore started again.
         val cancelled = {
-            step(RestoreStep.Done(io.github.tomerar.keepclear.engine.restore.RestoreReport(interrupted = true)))
+            val report = io.github.tomerar.keepclear.engine.restore.RestoreReport(interrupted = true)
+            step(RestoreStep.Done(report, folder?.root))
         }
         controller.runTask(app, TaskKind.RESTORE, onCancelled = cancelled) { progress ->
             step(RestoreStep.Running(0, chosen.size))
@@ -782,10 +865,11 @@ class MoveViewModel(application: Application) : AndroidViewModel(application) {
             }
             // Let the gallery and other apps see the files again (MOVE-17 "re-index in MediaStore").
             if (report.restored.isNotEmpty()) {
-                android.media.MediaScannerConnection.scanFile(app, report.restored.toTypedArray(), null, null)
+                val paths = report.restored.map { if (folder == null) it else "${folder.root}/$it" }
+                android.media.MediaScannerConnection.scanFile(app, paths.toTypedArray(), null, null)
             }
             app.recordHistory(HistoryEvents.fromRestore(report, System.currentTimeMillis()))
-            step(RestoreStep.Done(report))
+            step(RestoreStep.Done(report, folder?.root))
         }
     }
 

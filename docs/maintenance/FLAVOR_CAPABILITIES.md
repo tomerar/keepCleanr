@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # What each build can see and do
 
-2027-01-02 · S9.4 · [ADR 0005](../adr/0005-flavors-play-foss.md) decides the permissions, this page what follows from them. "Tested" means automated tests on a made-up phone in both flavors. **Nothing here was checked on a real phone yet** (M-1 to M-11).
+2027-01-02 · S9.4, updated in S10c, S12 and S13b · [ADR 0005](../adr/0005-flavors-play-foss.md) decides the permissions, this page what follows from them. "Tested" means automated tests on a made-up phone in both flavors. **Nothing here was checked on a real phone yet** (M-1 to M-14).
 
 - **FOSS** (F-Droid, GitHub): All files access, and the list of installed apps.
 - **Google Play**: photos, videos and audio, plus WhatsApp's own folder when the user picks it. No All files access: Google doesn't list cleaners among its permitted uses ([research 05](../research/05-play-policy-and-flavors.md)).
@@ -47,12 +47,12 @@ FOSS without All files access behaves like the Play column, and its screens offe
 | SMB (home network), Nextcloud | Yes | Yes | real servers in CI |
 | Dropbox | Engine only, no screen | Engine only | ADR 0011 |
 | Checking a backup, practice restore | Yes | Yes | `MaintenanceS8aTest` |
-| **Restoring files from a backup** | Yes, to where they were | **Not inside KeepClear.** It says what it needs; the files can be copied with Android's Files app (C10) | `RestoreUi` |
+| Restoring files from a backup | Yes, to where they were. Without All files access as in Play | Yes, since S13b: into `KeepClear Restored` inside a folder the user picks in the phone's own storage. Not back to where they were: Android gives Play no way to write there | `RestoreEngineTest`, `FolderRestoreTest`, `MaintenanceS13bTest`; on a phone: not run (M-14) |
 | Clear all apps' caches in one dialog | Yes | No | ADR 0005 |
 
 ## Gaps, most important first
 
-1. **Play can back up and free photos but can't put them back by itself.** The copies are ordinary files, so nothing is locked in, but the user has to copy them by hand. Possible without a new permission: Android lets an app add its own new photos and videos to the library. Next step: a restore that adds them under `Pictures/KeepClear` and `Movies/KeepClear`, verified by content like today's. Acceptance: every restored file is read back and equal; existing files are never touched; a stopped restore leaves no half files; dates are kept where Android allows.
+1. **A restore in Play needs one more question and keeps less.** Done in S13b with a folder the user picks; what is left: files don't go back to their old folders, a memory card can't be the destination, and restored files get the day of the restore as their date. [How to get files back](../RECOVERY.md) says what to do by hand.
 2. **Play doesn't show documents, installers or archives in Downloads.** Android offers no permission for it below All files access, and its picker refuses the Download folder itself ([research 04](../research/04-android-apis.md)). S9 adds a button to Android's own Downloads. Asking Google for All files access would be a new decision (ADR 0005, research 05 §8.3), not a fix.
 3. **Exact copies among photos in Play**: done in S10c with "Find exact copies", through the library and without a new permission. A test covers the route with a stand-in for the library; a phone hasn't run it.
 

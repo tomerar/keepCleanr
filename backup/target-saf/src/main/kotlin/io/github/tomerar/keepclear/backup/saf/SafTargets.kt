@@ -69,6 +69,9 @@ object SafTargets {
     /** Document-id roots of the external storage provider that are the phone's shared storage (H3). */
     private val PHONE_ROOTS = setOf("primary", "home")
 
+    /** Instead of a marker id, which it can't be: a place opened only to restore from. */
+    private const val READING = "reading"
+
     private val MARKER_ID = Regex("^[0-9a-f]{32}$")
 
     /**
@@ -138,6 +141,9 @@ object SafTargets {
     /**
      * Opens a picked tree: classifies it, reads or creates the marker file and returns a ready target.
      * Blocking; call off the main thread.
+     *
+     * [reading]: a restore. It changes nothing on the drive, so a locked one works too, and a marker that is missing
+     * or damaged doesn't keep anyone from their photos: every file is checked against the backup's list anyway.
      */
     suspend fun open(
         resolver: ContentResolver,
@@ -145,6 +151,7 @@ object SafTargets {
         label: String,
         mounts: () -> String? = DriveFormat::readMounts,
         removableAuthorities: Set<String> = emptySet(),
+        reading: Boolean = false,
     ): TargetCheck {
         val treeDocId = runCatching { DocumentsContract.getTreeDocumentId(treeUri) }.getOrNull()
             ?: return TargetCheck.Unavailable
@@ -162,7 +169,9 @@ object SafTargets {
         if (!probe.isAttached()) return TargetCheck.Unavailable
         val markerId = try {
             val existing = probe.stat(MARKER)
-            if (existing != null) {
+            if (reading) {
+                READING
+            } else if (existing != null) {
                 val bytes = probe.openRead(MARKER).use { it.readUpTo(65) }
                 parseMarker(bytes) ?: return TargetCheck.DamagedMarker
             } else {

@@ -35,7 +35,10 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.tomerar.keepclear.backup.smb.SmbLocation
 import io.github.tomerar.keepclear.core.common.Bidi
@@ -215,8 +218,11 @@ sealed interface RestoreStep {
     /** F2: the backup is being opened and read (a network drive can take a while); Cancel closes the flow. */
     data object Loading : RestoreStep
 
-    /** This build can't put files back where they were without All files access. */
+    /** Files go back where they were only with All files access (`foss`); without it, to a folder the user picks. */
     data object NeedsAllFiles : RestoreStep
+
+    /** MOVE-27: choose the folder on the phone the files go to; [problem] says why the last one couldn't be used. */
+    data class Folder(val problem: RestoreFolderProblem? = null) : RestoreStep
 
     /** Nothing KeepClear can restore was found there. */
     data object NoBackup : RestoreStep
@@ -227,7 +233,8 @@ sealed interface RestoreStep {
     /**
      * [space] is the phone's free space when the catalog was read; null when it couldn't be measured (D1). H1c:
      * [files] are the files one by one (the grid); [thumbnails] is true only for a drive on the phone (USB, SD card),
-     * where Android makes the pictures without reading over a network.
+     * where Android makes the pictures without reading over a network. MOVE-27: [folder] is the path of the folder all
+     * files go to, when the user picked one.
      */
     data class Catalog(
         val rootRel: String,
@@ -235,16 +242,24 @@ sealed interface RestoreStep {
         val space: Space?,
         val files: List<RestoreFile> = emptyList(),
         val thumbnails: Boolean = false,
+        val folder: String? = null,
     ) : RestoreStep
 
     data class Running(val done: Int, val total: Int) : RestoreStep
 
-    data class Done(val report: RestoreReport) : RestoreStep
+    /** [folder] as in [Catalog]. */
+    data class Done(val report: RestoreReport, val folder: String? = null) : RestoreStep
 }
 
 class RestoreActions(
     val onStart: () -> Unit = {},
     val onPickFolder: () -> Unit = {},
+    /** MOVE-27: restore without All files access (`foss`), into a folder the user picks. */
+    val onToFolder: () -> Unit = {},
+    /** MOVE-27: opens Android's picker for the folder the files go to. */
+    val onPickDestination: () -> Unit = {},
+    /** MOVE-27: back to choosing that folder. */
+    val onOtherFolder: () -> Unit = {},
     val onNetworkDrive: (SmbLocation) -> Unit = {},
     val savedNetworkDrive: () -> SmbLocation? = { null },
     /** F2 (C76): the computer at home set up under Settings › Advanced (its host), or null: then it isn't offered. */
@@ -320,10 +335,19 @@ fun RestoreDialogs(step: RestoreStep?, actions: RestoreActions) {
         }
 
         RestoreStep.NeedsAllFiles -> {
-            // H1c: the one next step is the settings screen that grants it (the `foss` build only).
+            // H1c: the one next step is the settings screen that grants it (the `foss` build only). MOVE-27: whoever
+            // doesn't want to give it can restore to a folder.
             Info(
                 stringResource(R.string.restore_needs_all_files),
                 actions.onClose,
+                more = {
+                    KcButton(
+                        stringResource(R.string.restore_to_my_folder),
+                        onClick = actions.onToFolder,
+                        style = KcButtonStyle.Tonal,
+                        modifier = Modifier.fillMaxWidth().testTag("restoreToFolder"),
+                    )
+                },
                 primary = actions.onAllFilesAccess?.let { open ->
                     {
                         KcButton(
@@ -337,6 +361,37 @@ fun RestoreDialogs(step: RestoreStep?, actions: RestoreActions) {
                     }
                 },
             )
+        }
+
+        is RestoreStep.Folder -> {
+            InfoSheet(
+                title = stringResource(R.string.restore_folder_title),
+                dismissText = stringResource(R.string.move_cancel),
+                onDismiss = actions.onClose,
+                modifier = Modifier.testTag("restoreFolder"),
+                primaryButton = {
+                    KcButton(
+                        stringResource(R.string.restore_folder_pick),
+                        onClick = actions.onPickDestination,
+                        modifier = Modifier.fillMaxWidth().testTag("restoreFolderPick"),
+                    )
+                },
+            ) {
+                step.problem?.let {
+                    Text(
+                        stringResource(folderProblemText(it)),
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                            .testTag("restoreFolderProblem"),
+                    )
+                }
+                Text(stringResource(R.string.restore_folder_body), style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    stringResource(R.string.restore_folder_note),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
 
         RestoreStep.NoBackup -> {
@@ -397,42 +452,78 @@ fun RestoreDialogs(step: RestoreStep?, actions: RestoreActions) {
 
         is RestoreStep.Done -> {
             // H1c: "not enough room" is never a dead end: choose again with the space there is now.
-            val noRoom = step.report.notEnoughRoom != null
             Info(
-                doneLines(step.report).joinToString("\n"),
+                doneLines(step.report, step.folder).joinToString("\n"),
                 actions.onClose,
                 tag = "restoreDone",
-                primary = if (noRoom) {
-                    {
-                        KcButton(
-                            stringResource(R.string.restore_choose_again),
-                            onClick = actions.onChooseAgain,
-                            modifier = Modifier.fillMaxWidth().testTag("restoreChooseAgain"),
-                        )
+                primary = when {
+                    step.report.notEnoughRoom != null -> {
+                        {
+                            KcButton(
+                                stringResource(R.string.restore_choose_again),
+                                onClick = actions.onChooseAgain,
+                                modifier = Modifier.fillMaxWidth().testTag("restoreChooseAgain"),
+                            )
+                        }
                     }
-                } else {
-                    null
+
+                    // MOVE-27: nor is a folder that can't be used any more.
+                    step.report.folderGone -> {
+                        {
+                            KcButton(
+                                stringResource(R.string.restore_folder_pick),
+                                onClick = actions.onOtherFolder,
+                                modifier = Modifier.fillMaxWidth().testTag("restoreOtherFolder"),
+                            )
+                        }
+                    }
+
+                    else -> {
+                        null
+                    }
                 },
             )
         }
     }
 }
 
+private fun folderProblemText(problem: RestoreFolderProblem): Int = when (problem) {
+    RestoreFolderProblem.NOT_ON_PHONE -> R.string.restore_folder_not_on_phone
+    RestoreFolderProblem.NOT_THIS_ONE -> R.string.restore_folder_not_this_one
+    RestoreFolderProblem.READ_ONLY -> R.string.restore_folder_read_only
+    RestoreFolderProblem.GONE -> R.string.restore_folder_gone
+}
+
+/** MOVE-27: a folder on the phone in plain words ("Pictures › KeepClear Restored"). */
 @Composable
-private fun doneLines(r: RestoreReport): List<String> {
+private fun folderPlace(path: String): String = Bidi.isolate(
+    HumanLocation.phonePlace(
+        path,
+        phoneName = stringResource(R.string.location_phone),
+        cardName = stringResource(R.string.location_memory_card),
+    ),
+)
+
+@Composable
+private fun doneLines(r: RestoreReport, folder: String?): List<String> {
     val simulated = r.simulated
     val noRoom = r.notEnoughRoom
     return buildList {
         when {
             // D1, SAFETY-9: trial mode wrote nothing; say what would have happened.
             simulated != null -> {
+                val total = totalText(Total(simulated.files, simulated.bytes))
                 add(
-                    stringResource(
-                        R.string.restore_simulated,
-                        totalText(Total(simulated.files, simulated.bytes)),
-                        countText(simulated.toOriginal),
-                        countText(simulated.toRestoreFolder),
-                    ),
+                    if (folder != null) {
+                        stringResource(R.string.restore_simulated_folder, total, folderPlace(folder))
+                    } else {
+                        stringResource(
+                            R.string.restore_simulated,
+                            total,
+                            countText(simulated.toOriginal),
+                            countText(simulated.toRestoreFolder),
+                        )
+                    },
                 )
                 if (simulated.alreadyThere > 0) {
                     add(countSentence(R.plurals.restore_already_on_phone, simulated.alreadyThere))
@@ -457,12 +548,17 @@ private fun doneLines(r: RestoreReport): List<String> {
                 add(countSentence(R.plurals.restore_done, r.restored.size))
             }
         }
-        if (r.redirected > 0) add(countSentence(R.plurals.restore_redirected, r.redirected))
+        if (folder != null) {
+            if (r.restored.isNotEmpty()) add(stringResource(R.string.restore_done_folder, folderPlace(folder)))
+        } else if (r.redirected > 0) {
+            add(countSentence(R.plurals.restore_redirected, r.redirected))
+        }
         if (r.alreadyThere > 0) add(countSentence(R.plurals.restore_already_there, r.alreadyThere))
         if (r.damaged > 0) add(countSentence(R.plurals.restore_damaged, r.damaged))
         if (r.failed > 0) add(countSentence(R.plurals.restore_failed, r.failed))
         if (r.skipped > 0) add(countSentence(R.plurals.restore_skipped, r.skipped))
         if (r.stoppedLowSpace) add(stringResource(R.string.restore_stopped_low_space))
+        if (r.folderGone) add(stringResource(R.string.restore_stopped_folder))
         if (r.interrupted) add(stringResource(R.string.restore_interrupted))
     }
 }
@@ -487,10 +583,14 @@ fun restoreMonthLabel(month: String, locale: java.util.Locale): String = Bidi.is
 
 /** D2: where a month's files go. */
 @Composable
-private fun whereText(g: RestoreGroup): String? = when {
-    g.count == 0 -> null
+private fun whereText(g: RestoreGroup, folder: String?): String? = when {
+    // MOVE-27: they all go to the one folder named above the list.
+    g.count == 0 || folder != null -> null
+
     g.toRestoreFolder == 0 -> stringResource(R.string.restore_to_original)
+
     g.toOriginal == 0 -> stringResource(R.string.restore_to_folder)
+
     else -> stringResource(R.string.restore_to_mixed, countText(g.toOriginal), countText(g.toRestoreFolder))
 }
 
@@ -500,6 +600,7 @@ private fun Info(
     onClose: () -> Unit,
     tag: String = "restoreInfo",
     primary: (@Composable () -> Unit)? = null,
+    more: (@Composable () -> Unit)? = null,
 ) = InfoSheet(
     title = stringResource(R.string.restore_title),
     dismissText = stringResource(R.string.restore_ok),
@@ -508,6 +609,7 @@ private fun Info(
     dismissModifier = Modifier.testTag("restoreClose"),
 ) {
     Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag(tag))
+    more?.invoke()
 }
 
 /** H1c: a backed-up file's picture: only from a drive on the phone, and only for photos and videos. */
@@ -563,10 +665,19 @@ private fun CatalogSheet(step: RestoreStep.Catalog, actions: RestoreActions) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     // H1c: where the files go, in plain words (the restore folder by its real name).
                     Text(
-                        stringResource(R.string.restore_destination),
+                        step.folder?.let { stringResource(R.string.restore_destination_folder, folderPlace(it)) }
+                            ?: stringResource(R.string.restore_destination),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.testTag("restoreDestination"),
                     )
+                    if (step.folder != null) {
+                        KcButton(
+                            stringResource(R.string.restore_folder_other),
+                            onClick = actions.onOtherFolder,
+                            style = KcButtonStyle.Text,
+                            modifier = Modifier.testTag("restoreOtherFolder"),
+                        )
+                    }
                     if (step.files.isNotEmpty()) {
                         KcButton(
                             stringResource(if (grid) R.string.grid_show_months else R.string.grid_show_grid),
@@ -615,7 +726,10 @@ private fun CatalogSheet(step: RestoreStep.Catalog, actions: RestoreActions) {
                 }
             } else {
                 items(step.groups, key = { it.key }, span = { GridItemSpan(maxLineSpan) }) { g ->
-                    MonthRow(g, checked = choice.monthChecked(g)) { on -> chosen = choice.toggleMonth(g, on) }
+                    MonthRow(g, step.folder, checked = choice.monthChecked(g)) { on ->
+                        chosen =
+                            choice.toggleMonth(g, on)
+                    }
                 }
             }
         }
@@ -672,6 +786,7 @@ private fun CatalogSheet(step: RestoreStep.Catalog, actions: RestoreActions) {
     preview?.let { f ->
         RestoreFileSheet(
             f,
+            step.folder,
             picture = restorePicture(step, actions, f),
             zone = zone,
             onDismiss = { preview = null },
@@ -685,7 +800,7 @@ private fun CatalogSheet(step: RestoreStep.Catalog, actions: RestoreActions) {
 
 /** One month of the list (D2): a checkbox row with where its files go. */
 @Composable
-private fun MonthRow(g: RestoreGroup, checked: Boolean, onToggle: (Boolean) -> Unit) {
+private fun MonthRow(g: RestoreGroup, folder: String?, checked: Boolean, onToggle: (Boolean) -> Unit) {
     // F2 (a11y): the checkbox and its label are one toggleable target.
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -705,7 +820,7 @@ private fun MonthRow(g: RestoreGroup, checked: Boolean, onToggle: (Boolean) -> U
                 modifier = Modifier.testTag("restoreLabel_${g.key}"),
             )
             Text(totalText(Total(g.count, g.bytes)), style = MaterialTheme.typography.bodySmall)
-            whereText(g)?.let {
+            whereText(g, folder)?.let {
                 Text(
                     it,
                     style = MaterialTheme.typography.bodySmall,
@@ -775,6 +890,7 @@ private fun RestoreTile(
 @Composable
 private fun RestoreFileSheet(
     f: RestoreFile,
+    folder: String?,
     picture: (suspend (ThumbnailLoader, Int) -> android.graphics.Bitmap?)?,
     zone: java.time.ZoneId,
     onDismiss: () -> Unit,
@@ -816,9 +932,11 @@ private fun RestoreFileSheet(
             style = KeepClearTheme.type.number,
         )
         Text(
-            stringResource(
-                if (f.where == Where.ORIGINAL) R.string.restore_to_original else R.string.restore_to_folder,
-            ),
+            when {
+                folder != null -> stringResource(R.string.trash_restore_to, folderPlace(folder))
+                f.where == Where.ORIGINAL -> stringResource(R.string.restore_to_original)
+                else -> stringResource(R.string.restore_to_folder)
+            },
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.testTag("restoreFileWhere"),
         )

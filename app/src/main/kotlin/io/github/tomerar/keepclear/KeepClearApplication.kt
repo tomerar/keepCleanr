@@ -92,7 +92,12 @@ class KeepClearApplication : Application() {
         MainThreadPolicy.settings { TrialStore(getSharedPreferences("backup-trial", MODE_PRIVATE)) }
     }
 
-    /** S8a: free space where the practice copies go, KeepClear's own storage; tests give a number. */
+    /** Free space of the storage a restore writes to (D1, MOVE-27); tests give a number. */
+    internal var restoreSpace: (root: String) -> io.github.tomerar.keepclear.engine.restore.Space? = {
+        measurePhoneSpace(this, it)
+    }
+
+    /** S8a: the same where the practice copies go, KeepClear's own storage. */
     internal var trialSpace: () -> io.github.tomerar.keepclear.engine.restore.Space? = {
         measurePhoneSpace(this, cacheDir.absolutePath)
     }
@@ -386,13 +391,14 @@ class KeepClearApplication : Application() {
         }
     }
 
-    /** Opens a picked backup folder (MOVE-2). Blocking I/O. */
-    suspend fun openTarget(uri: android.net.Uri, label: String) =
+    /** Opens a picked backup folder (MOVE-2), for a restore only to read from it ([reading]). Blocking I/O. */
+    suspend fun openTarget(uri: android.net.Uri, label: String, reading: Boolean = false) =
         io.github.tomerar.keepclear.backup.saf.SafTargets.open(
             contentResolver,
             uri,
             label,
             removableAuthorities = testDriveAuthorities,
+            reading = reading,
         )
 
     /** M12: builds Android's trash/delete requests for MediaStore rows, one dialog at a time. */

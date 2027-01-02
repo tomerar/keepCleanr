@@ -29,7 +29,7 @@ KeepClear scans the phone and sorts what it finds into three lanes:
 
 Between cleanings: **what's new in Downloads**, **suggestions** that each say why, a **free space goal** with the last 30 days, **groups of your own** over the files it found, and, only if you turn it on, a daily look at what's new while the phone charges. None of these deletes anything.
 
-Also: an **Apps** tab (biggest and unused apps, uninstall through Android's own window), going through a group **one by one with a swipe**, **restore** from a KeepClear backup, offline **Help**, a **history** of what KeepClear did, English and Hebrew, light and dark.
+Also: an **Apps** tab (biggest and unused apps, uninstall through Android's own window), going through a group **one by one with a swipe**, **restore** from a KeepClear backup ([in which build, and by hand](docs/RECOVERY.md)), offline **Help**, a **history** of what KeepClear did, English and Hebrew, light and dark.
 
 ## Try it
 

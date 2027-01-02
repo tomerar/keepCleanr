@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import io.github.tomerar.keepclear.core.designsystem.KeepClearTheme
 import io.github.tomerar.keepclear.core.i18n.R
+import io.github.tomerar.keepclear.engine.restore.Restorer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -115,6 +116,13 @@ class H3HelpTest {
         assertTrue(he.getString(R.string.intro_restore) in he.getString(R.string.help_new_phone_body))
         assertTrue(he.getString(R.string.restore_start) in he.getString(R.string.help_get_back_body))
         assertTrue(he.getString(R.string.move_continue) in he.getString(R.string.help_stopped_body))
+        // S13b: where files come back to on a new phone, and out of the trash after KeepClear was removed. The engines'
+        // tests pin the places themselves (RestoreEngineTest, TrashManagerTest "signed with another key").
+        for (res in listOf(en, he)) {
+            for (body in listOf(R.string.help_new_phone_body, R.string.help_manage_space_body)) {
+                assertTrue(res.getString(body), Restorer.FOLDER_NAME in res.getString(body))
+            }
+        }
         // Maintenance S8e: the real labels, and the daily look is off until it is turned on and needs charging.
         for (res in listOf(en, he)) {
             val body = res.getString(R.string.help_upkeep_body)

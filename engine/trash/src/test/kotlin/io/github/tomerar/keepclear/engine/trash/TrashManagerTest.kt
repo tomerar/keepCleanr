@@ -54,8 +54,8 @@ class TrashManagerTest {
         return PlannedOp(s.path, path, kind, s.isDirectory, s.size, s.mtimeMillis, s.identity)
     }
 
-    private suspend fun run(vararg ops: PlannedOp): ExecutionReport.Ran {
-        val executor = ActionExecutor(fake, SafetyGuard(protectedPaths), protectedPaths, trash, "s")
+    private suspend fun run(vararg ops: PlannedOp, by: TrashManager = trash): ExecutionReport.Ran {
+        val executor = ActionExecutor(fake, SafetyGuard(protectedPaths), protectedPaths, by, "s")
         return executor.run(ActionPlan("p", ops.toList(), "test").confirm(1, "s")) as ExecutionReport.Ran
     }
 
@@ -278,7 +278,11 @@ class TrashManagerTest {
         other.recover().untrusted shouldBe 1
         val entry = index.all().single()
         entry.trusted shouldBe false
+        // What Help says: after KeepClear was removed and installed again, the file is found and can be restored.
         other.restoreDestination(entry) shouldBe "$root/Download/KeepClear Restored/IMG_1.jpg"
+        run(op(entry.trashedPath, OpKind.RESTORE), by = other).done shouldHaveSize 1
+        fake.stat(KPath.Local("$root/Download/KeepClear Restored/IMG_1.jpg"))?.size shouldBe 5000
+        index.all() shouldBe emptyList()
     }
 
     @Test

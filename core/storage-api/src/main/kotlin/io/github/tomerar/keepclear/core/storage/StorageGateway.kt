@@ -2,6 +2,7 @@
 package io.github.tomerar.keepclear.core.storage
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.firstOrNull
 import java.io.InputStream
 import java.io.OutputStream
 
@@ -27,6 +28,9 @@ interface StorageGateway {
 
     /** lstat; null when the path doesn't exist. */
     suspend fun stat(path: KPath): Stat?
+
+    /** The direct child of [dir] called [name], or null. For folders whose entries can't be named by a path. */
+    suspend fun child(dir: KPath, name: String): Stat? = list(dir).firstOrNull { it.name == name }
 
     /** Opens a file for reading. Reading a directory is [StorageException.IsADirectory]. */
     suspend fun openRead(path: KPath): InputStream

@@ -93,10 +93,35 @@ class SafGateway(private val resolver: ContentResolver) : StorageGateway {
 
     private fun statNow(path: KPath.Saf): Stat? = guard(path) {
         // DocumentsProvider.query returns null (it logs FileNotFoundException) when the document is gone.
-        resolver.query(path.uri(), COLUMNS, null, null, null)?.use { c -> if (c.moveToFirst()) stat(path, c) else null }
+        try {
+            resolver.query(path.uri(), COLUMNS, null, null, null)
+        } catch (e: IllegalArgumentException) {
+            // Android's own storage can't tell whether a missing file is inside the granted folder, and says so with
+            // this instead ("Failed to determine if … is child of …: java.io.FileNotFoundException: Missing file").
+            if (FileNotFoundException::class.java.name in e.message.orEmpty()) null else throw e
+        }?.use { c -> if (c.moveToFirst()) stat(path, c) else null }
     }
 
-    private fun existing(dir: KPath.Saf, name: String): Stat? = children(dir).firstOrNull { it.name == name }
+    /**
+     * The entry called [name] in [dir]. Android's own storage names documents by their path ("primary:Pictures/x"), so
+     * there it is asked for directly: listing a folder with thousands of photos for every file takes longer than the
+     * files. Any other answer than "there" or "not there", and any other provider: the folder is listed.
+     */
+    private fun existing(dir: KPath.Saf, name: String): Stat? {
+        if (dir.tree().authority != EXTERNAL_STORAGE || ':' !in dir.documentId || !KPath.isValidName(name)) {
+            return children(dir).firstOrNull { it.name == name }
+        }
+        val direct = dir.with(dir.documentId + (if (dir.documentId.endsWith(':')) "" else "/") + name)
+        return try {
+            statNow(direct)
+        } catch (e: StorageException) {
+            children(dir).firstOrNull { it.name == name }
+        }
+    }
+
+    override suspend fun child(dir: KPath, name: String): Stat? = withContext(Dispatchers.IO) {
+        existing(saf(dir), name)
+    }
 
     private fun requireDir(dir: KPath.Saf): Stat {
         val s = statNow(dir) ?: throw StorageException.NotFound(dir)
@@ -204,7 +229,14 @@ class SafGateway(private val resolver: ContentResolver) : StorageGateway {
         }
         val result = when {
             parent.documentId == dest.documentId -> {
-                renameInPlace(p, newName)
+                val renamed = renameInPlace(p, newName)
+                // Taken between the look and the rename, so the provider chose "x (1)": back to the old name, never
+                // a second copy the caller doesn't know about.
+                if (statNow(renamed)?.name != newName && existing(dest, newName) != null) {
+                    runCatching { renameInPlace(renamed, source.name) }
+                    throw StorageException.AlreadyExists(dest)
+                }
+                renamed
             }
 
             source.name == newName -> {
@@ -244,6 +276,7 @@ class SafGateway(private val resolver: ContentResolver) : StorageGateway {
 
     private companion object {
         const val OCTET_STREAM = "application/octet-stream"
+        const val EXTERNAL_STORAGE = "com.android.externalstorage.documents"
         val COLUMNS = arrayOf(
             Document.COLUMN_DOCUMENT_ID,
             Document.COLUMN_DISPLAY_NAME,

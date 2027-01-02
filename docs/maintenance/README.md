@@ -7,11 +7,13 @@
 
 **Next work** — [Product completion S10–S14](PRODUCT_COMPLETION.md) · [Home, Downloads and UX acceptance](S11-UX.md). S0–S9 landed on main. Start with S11a/b and prepare S10a separately.
 
+**Getting files back** — [what works in which build, and what to do by hand](../RECOVERY.md)
+
 **Progress of S10–S14** — [status by milestone](IMPLEMENTATION_STATUS.md#s10s14) · [screens before and after](UX_BEFORE_AFTER.md)
 
 **Earlier assignment, 2027-01-02** — [Deliver to main](MAIN_DELIVERY.md) · [Research and merge tracker](RESEARCH_TRACKER.md) · [S9 verification](S9-HARDENING.md). These instructions supersede the earlier handoff on merge authority.
 
-**State.** S0–S8 and S9 are on main: [implementation status](IMPLEMENTATION_STATUS.md) · [performance report](PERFORMANCE_REPORT.md) · [what each build can see and do](FLAVOR_CAPABILITIES.md) · [gallery integration](GALLERY_INTEGRATION.md). Nothing was checked on a phone yet: [M-1 to M-11](../verification/maintenance-2027-01-01.md#on-the-phone-oneplus-10t-no-computer).
+**State.** S0–S8 and S9 are on main: [implementation status](IMPLEMENTATION_STATUS.md) · [performance report](PERFORMANCE_REPORT.md) · [what each build can see and do](FLAVOR_CAPABILITIES.md) · [gallery integration](GALLERY_INTEGRATION.md). Nothing was checked on a phone yet: [M-1 to M-14](../verification/maintenance-2027-01-01.md#on-the-phone-oneplus-10t-no-computer).
 
 **Original plan.** The first deliverable is evidence about refresh correctness. The first user-facing milestone is a Downloads review that survives rescans and explains what is actually visible. The long-term outcome is more days at a user-chosen free-space goal without sacrificing personal files. Read [the Opus handoff](OPUS.md) for the complete S0–S8 assignment.
 

@@ -10,6 +10,8 @@ All notable changes to KeepClear are documented here. Format: [Keep a Changelog]
 - Adopt the owner's 2026-11-08 gallery scope: zero additional payment, on-device-only similar/duplicate grouping, deterministic-first selective local AI, incremental reuse and reasoned keeper advice. Add requirements/architecture/accepted ADR policies, edge/threat/test/benchmark/phase annexes, source evidence and a complete builder handoff; link them from the main specs and record G1a as the next unimplemented milestone. No application feature, ML dependency, runtime approval or measured device result is included in this documentation change.
 
 ### Fixed
+- A backup on a locked or read-only drive can be restored. KeepClear no longer writes anything to a drive that you only restore from (maintenance S13b).
+- Help said that on a new phone files go back to their old folders. They go to Pictures › KeepClear Restored, and it says so now. It also said that files left in the trash are lost when KeepClear is removed; installed again, KeepClear finds them (maintenance S13b).
 - "Allow access" and the switches for notifications no longer seem broken after Android stopped asking. KeepClear says what is missing and offers Android's settings (maintenance S11c).
 - A phone without Android's screen for All files access gets the nearest one that exists, instead of an error that closes the app (maintenance S11c).
 - A copy confirmed for the trash stays when a scan that ends at that moment no longer finds the other one. This goes for exact copies, a messenger's "Sent" files and unpacked archives (maintenance S10c).
@@ -42,6 +44,7 @@ All notable changes to KeepClear are documented here. Format: [Keep a Changelog]
 - Thumbnails, temp files, WhatsApp statuses older than 24 hours and OS junk now stay in "Clean now" even when they are recent (owner decision B1; rules v3). Favourites and everything else recent still go to Review.
 
 ### Added
+- Restore from a backup without All files access, also in the Google Play build: into a folder you choose on the phone. Every file is checked, nothing is replaced, and KeepClear gives the access to the folder up afterwards (maintenance S13b).
 - Suggestions: what could be done next, each with its reason, the files it is about, what to know and how much it could free. They are worked out on the phone from the last scan and from what you decided, every file counts once, and nothing is selected or deleted because of them (maintenance S12).
 - What changed by kind: which kinds of files grew or shrank between two complete scans at least a week apart, only when KeepClear could see the same files on both days (maintenance S12).
 - Find exact copies: files with the same content, in any folder and under any name, when you ask for it. Nothing is selected for you, the last copy can't be chosen, and both files are read again before one goes to the trash (maintenance S10c).

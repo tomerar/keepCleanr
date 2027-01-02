@@ -28,19 +28,21 @@ internal suspend fun isWhole(target: BackupTarget, entry: BackupEntry): Boolean 
 
 /**
  * The one way a file comes back from a backup, for a restore and for a trial: [entry] is read from [target] into
- * [tempPath], KeepClear's own new file. True only when the bytes read and the file on the phone, read again, both have
- * the manifest's SHA-256; false when the backup's copy is another one, and an error when the phone failed. In all these
- * cases, and when it is stopped, [tempPath] is gone afterwards.
+ * [tempName], KeepClear's own new file in [dir]. Returned only when the bytes read and the file on the phone, read
+ * again, both have the manifest's SHA-256; null when the backup's copy is another one, and an error when the phone
+ * failed. In all these cases, and when it is stopped, the file is gone afterwards.
  */
 internal suspend fun fetchVerified(
     target: BackupTarget,
     phone: StorageGateway,
     entry: BackupEntry,
-    tempPath: KPath.Local,
-): Boolean {
+    dir: KPath,
+    tempName: String,
+): KPath? {
     val digest = MessageDigest.getInstance("SHA-256")
+    var temp: KPath? = null
     val same = try {
-        phone.create(tempPath.parent!!, tempPath.name).use { out ->
+        phone.create(dir, tempName).use { out ->
             target.openRead(entry.targetRel).use { input ->
                 val buf = ByteArray(BUFFER)
                 var total = 0L
@@ -59,25 +61,35 @@ internal suspend fun fetchVerified(
         // What the place sent must match the manifest, and the file on the phone must match again. If only the second
         // one differs, the phone failed, not the backup.
         val sent = digest.digest().joinToString("") { "%02x".format(it) } == entry.line.sha256
-        if (sent && phone.openRead(tempPath).use { Sha256.of(it) } != entry.line.sha256) {
-            throw StorageException.Io(tempPath, message = "the phone reads back something else")
+        val written = childOf(phone, dir, tempName) ?: throw StorageException.NotFound(dir)
+        temp = written
+        if (sent && phone.openRead(written).use { Sha256.of(it) } != entry.line.sha256) {
+            throw StorageException.Io(written, message = "the phone reads back something else")
         }
         sent
     } catch (e: TooLong) {
         false
     } catch (e: IOException) {
         // Includes raw stream failures (a full phone): never leave a partial temporary file behind.
-        removeTemp(phone, tempPath)
+        removeTemp(phone, dir, tempName)
         throw e
     } catch (e: CancellationException) {
-        removeTemp(phone, tempPath)
+        removeTemp(phone, dir, tempName)
         throw e
     }
-    if (!same) removeTemp(phone, tempPath)
-    return same
+    if (!same) removeTemp(phone, dir, tempName)
+    return temp.takeIf { same }
 }
 
+/** The entry called [name] in [dir]. A path knows it by itself; a folder from Android's picker has to be asked. */
+internal suspend fun childOf(phone: StorageGateway, dir: KPath, name: String): KPath? =
+    if (dir is KPath.Local) dir.child(name) else phone.child(dir, name)?.path
+
 /** Also after a stop: the phone's storage refuses every call of a cancelled coroutine, and the file would stay. */
-internal suspend fun removeTemp(phone: StorageGateway, tempPath: KPath.Local) {
+internal suspend fun removeTemp(phone: StorageGateway, tempPath: KPath) {
     withContext(NonCancellable) { runCatching { phone.delete(tempPath) } }
+}
+
+private suspend fun removeTemp(phone: StorageGateway, dir: KPath, name: String) = withContext(NonCancellable) {
+    runCatching { childOf(phone, dir, name) }.getOrNull()?.let { removeTemp(phone, it) }
 }
