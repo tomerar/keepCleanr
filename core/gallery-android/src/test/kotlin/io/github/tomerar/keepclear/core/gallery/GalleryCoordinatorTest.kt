@@ -25,7 +25,10 @@ import io.github.tomerar.keepclear.engine.gallery.VisualFacts
 import io.github.tomerar.keepclear.engine.scan.ScanItem
 import io.github.tomerar.keepclear.engine.scan.Source
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
@@ -86,6 +89,23 @@ class GalleryCoordinatorTest {
         assertEquals(3, result.counts.eligible)
         assertEquals(2, result.counts.analysed)
         assertTrue(result.partial)
+    }
+
+    @Test
+    fun `whoever reacts to a run's end can start the next one at once`(): Unit = runBlocking {
+        val items = photos(3)
+        val next = mutableListOf<Deferred<GalleryProgress?>>()
+        // Unconfined: this runs inside the very moment the end is published, before the run has left.
+        val follower = launch(Dispatchers.Unconfined) {
+            coordinator.progress.collect { p ->
+                if (p.state != GalleryRunState.COMPLETED || next.isNotEmpty()) return@collect
+                repeat(2) { next += async(Dispatchers.Unconfined) { coordinator.start(snapshot(items)) } }
+            }
+        }
+        coordinator.start(snapshot(items))
+        assertEquals(GalleryRunState.COMPLETED, next[0].await()?.state)
+        assertNull("the second of two starts finds one active (E-G25)", next[1].await())
+        follower.cancel()
     }
 
     @Test

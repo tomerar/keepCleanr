@@ -181,6 +181,14 @@ Decisions C187–C193 in [progress.md](../progress.md). Nothing here is on the d
 - The words say what the step is worth: a passed practice "speaks for these files only".
 - Copying, checking, practising and freeing stay four separate decisions. Nothing leads from one into the next by itself.
 
+### S8b (2027-01-01): "Your groups" (maintenance; REV-9…11)
+
+- **Home**, under the storage card: "Your groups" / „הקבוצות שלכם”, with how many files are waiting for another look, or how many groups there are. Not shown before a scan.
+- **The list**: each group with its rule in words, its count and size, and a switch. Under it "Make a group" / „ליצור קבוצה”.
+- **A group**: its files, the largest first. A tap on a file offers its details (the screen every list opens), "Remind me later", "Remove the reminder" and "Take out of this group". Nothing here deletes, and nothing is selected. Files that were taken out are listed at the end.
+- **The form**: name, kind, place, age, size and a word in the name, with what it matches right now. Saving needs a name and at least one rule.
+- The wording never suggests folders: "every file stays in its folder".
+
 ## 1. First launch & onboarding (ONB-1…3)
 
 ### 1.1 Intro (3 pages, skippable)

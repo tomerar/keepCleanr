@@ -219,7 +219,11 @@ interface InventoryDao {
     @Query("DELETE FROM review_decision WHERE path IN (:paths)")
     suspend fun dropDecisions(paths: List<String>)
 
-    @Query("DELETE FROM review_decision WHERE decidedAt < :before AND path NOT IN (SELECT path FROM review_item)")
+    /** S8b: a reminder can be about a file anywhere, so only one that no source knows any more is forgotten. */
+    @Query(
+        "DELETE FROM review_decision WHERE decidedAt < :before AND path NOT IN (SELECT path FROM review_item) " +
+            "AND path NOT IN (SELECT COALESCE(path, rowKey) FROM inventory_row)",
+    )
     suspend fun dropOldDecisions(before: Long)
 
     /** Every favourite flag an available source has for [paths]; its unreadable folders are the caller's check. */
@@ -467,7 +471,7 @@ class ReviewDecisions(private val db: KeepClearDatabase) {
         put(before.values.filterNotNull())
     }
 
-    /** Forgets decisions made before [before] about files that aren't in the review any more. */
+    /** Forgets decisions made before [before] about files that no scan knows any more. */
     suspend fun forgetOld(before: Long) = dao.dropOldDecisions(before)
 
     private companion object {

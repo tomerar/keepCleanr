@@ -11,7 +11,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 **new** and **changed** strings are new since the last review; `reviewed` ones are unchanged. After a review,
 `python3 scripts/hebrew-review.py --mark-reviewed` makes the current texts the new baseline.
 
-1003 Hebrew strings; 628 new since the last review (513 new, 115 changed).
+1066 Hebrew strings; 691 new since the last review (576 new, 115 changed).
 
 ## Contents
 
@@ -22,7 +22,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 - [Review (categories, groups, item preview)](#review-categories-groups-item-preview) (49, 23 new since last review)
 - [Swipe review](#swipe-review) (24, 17 new since last review)
 - [Similar photos](#similar-photos) (57, 57 new since last review)
-- [Downloads](#downloads) (42, 42 new since last review)
+- [Downloads](#downloads) (43, 43 new since last review)
 - [Move to backup and restore](#move-to-backup-and-restore) (243, 141 new since last review)
 - [Trash](#trash) (54, 27 new since last review)
 - [Apps](#apps) (34, 7 new since last review)
@@ -32,7 +32,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 - [Notifications](#notifications) (7, 5 new since last review)
 - [Device check (test builds)](#device-check-test-builds) (9, 1 new since last review)
 - [Launcher shortcuts](#launcher-shortcuts) (6, 6 new since last review)
-- [Other](#other) (92, 92 new since last review)
+- [Other](#other) (154, 154 new since last review)
 - [Explanations (why / if deleted)](#explanations-why--if-deleted) (96, 16 new since last review)
 - [Not used in code](#not-used-in-code) (2, 2 new since last review)
 
@@ -345,7 +345,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `downloads_keep` | Keep this version | להשאיר את הגרסה הזאת |  | **new** (new since last review) |
 | `downloads_keep_note` | It won't show here again unless the file changes. | היא לא תופיע כאן שוב, אלא אם הקובץ ישתנה. |  | **new** (new since last review) |
 | `downloads_later` | [one] %1$s is put off. It comes back here on %2$s. / [other] %1$s are put off. The next one comes back here on %2$s. | [one] ‏%1$s נדחה. הוא יחזור לכאן ב-%2$s. / [two] ‏%1$s נדחו. הראשון יחזור לכאן ב-%2$s. / [other] ‏%1$s נדחו. הראשון יחזור לכאן ב-%2$s. |  | **new** (new since last review) |
-| `downloads_later_button` | Remind me later | להזכיר מאוחר יותר |  | **new** (new since last review) |
+| `downloads_later_button` | Remind me later | להזכיר מאוחר יותר | Other | **new** (new since last review) |
 | `downloads_later_month` | In a month | בעוד חודש |  | **new** (new since last review) |
 | `downloads_later_note` | There is no notification. It shows here the next time you open KeepClear after that. | לא תגיע התראה. זה יופיע כאן בפעם הבאה שתפתחו את KeepClear אחרי המועד. |  | **new** (new since last review) |
 | `downloads_later_title` | When should it come back here? | מתי זה יחזור לכאן? |  | **new** (new since last review) |
@@ -356,7 +356,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `downloads_nothing_new` | Nothing new since your last review. | אין שום דבר חדש מאז הפעם האחרונה שעברתם כאן. |  | **new** (new since last review) |
 | `downloads_notice_kept` | [one] %1$s stays as it is now. / [other] %1$s stay as they are now. | [one] ‏%1$s נשאר כמו שהוא עכשיו. / [two] ‏%1$s נשארים כמו שהם עכשיו. / [other] ‏%1$s נשארים כמו שהם עכשיו. |  | **new** (new since last review) |
 | `downloads_notice_later` | [one] %1$s comes back here on %2$s. / [other] %1$s come back here on %2$s. | [one] ‏%1$s יחזור לכאן ב-%2$s. / [two] ‏%1$s יחזרו לכאן ב-%2$s. / [other] ‏%1$s יחזרו לכאן ב-%2$s. |  | **new** (new since last review) |
-| `downloads_notice_not_saved` | That couldn't be saved. Check that the phone has free space, then try again. | לא היה אפשר לשמור את זה. כדאי לבדוק שיש מקום פנוי בטלפון ולנסות שוב. |  | **new** (new since last review) |
+| `downloads_notice_not_saved` | That couldn't be saved. Check that the phone has free space, then try again. | לא היה אפשר לשמור את זה. כדאי לבדוק שיש מקום פנוי בטלפון ולנסות שוב. | Other | **new** (new since last review) |
 | `downloads_seen_before` | Already there when KeepClear first looked, on %1$s. | היה כאן כבר כש-KeepClear הסתכל בפעם הראשונה, ב-%1$s. |  | **new** (new since last review) |
 | `downloads_seen_changed` | Changed since it was last seen. The change was noticed on %1$s. | השתנה מאז הפעם הקודמת. ‏KeepClear שם לב לשינוי ב-%1$s. |  | **new** (new since last review) |
 | `downloads_seen_new` | New. First seen on %1$s. | חדש. ‏KeepClear ראה אותו לראשונה ב-%1$s. |  | **new** (new since last review) |
@@ -367,6 +367,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `group_downloads_existing` | Large files from before | קבצים גדולים מקודם | Review (categories, groups, item preview) | **new** (new since last review) |
 | `group_downloads_installers` | App installers | קובצי התקנה | Review (categories, groups, item preview) | **new** (new since last review) |
 | `group_downloads_other` | Other downloads | הורדות אחרות | Review (categories, groups, item preview) | **new** (new since last review) |
+| `groups_notice_no_reminder` | The reminder was removed. | התזכורת הוסרה. |  | **new** (new since last review) |
 | `if_deleted_downloads_archives` | Whatever is only inside the archive goes with it. | מה שנמצא רק בתוך הקובץ הדחוס יימחק איתו. | Review (categories, groups, item preview) | **new** (new since last review) |
 | `if_deleted_downloads_documents` | Documents that exist only here would be gone. Look first. | מסמכים שנמצאים רק כאן יימחקו. כדאי להציץ קודם. | Review (categories, groups, item preview) | **new** (new since last review) |
 | `if_deleted_downloads_existing` | Files that exist only here would be gone. Look first. | קבצים שנמצאים רק כאן יימחקו. כדאי להציץ קודם. | Review (categories, groups, item preview) | **new** (new since last review) |
@@ -639,8 +640,8 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `last_copy_confirm` | Delete the last copy too | למחוק גם את העותק האחרון |  | reviewed |
 | `last_copy_keep` | Keep it | להשאיר |  | reviewed |
 | `last_copy_title` | This is the last copy | זה העותק האחרון |  | reviewed |
-| `location_memory_card` | Memory card | כרטיס הזיכרון | Settings | **new** (new since last review) |
-| `location_phone` | The phone | הטלפון | Settings | **new** (new since last review) |
+| `location_memory_card` | Memory card | כרטיס הזיכרון | Settings, Other | **new** (new since last review) |
+| `location_phone` | The phone | הטלפון | Settings, Other | **new** (new since last review) |
 | `trash_android_empty` | Delete these for good | למחוק אותם לצמיתות |  | **changed** (new since last review) |
 | `trash_android_note` | Android deletes these by itself 30 days after they were deleted. Android asks you to confirm each restore or delete. | אנדרואיד מוחק אותם בעצמו 30 יום אחרי שנמחקו. אנדרואיד מבקש אישור לכל שחזור או מחיקה. |  | reviewed |
 | `trash_cancel` | Cancel | לבטל | Clean now, Review (categories, groups, item preview) | reviewed |
@@ -949,6 +950,68 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `battery_steps_vivo` | Settings › Battery › Background power consumption management › KeepClear: choose "Allow". ⏎ In Recents, lock KeepClear's card so it isn't closed. | הגדרות › סוללה › ניהול צריכת חשמל ברקע › KeepClear: לבחור „לאפשר”. ⏎ במסך האפליקציות האחרונות: לנעול את הכרטיס של KeepClear כדי שלא ייסגר. |  | **new** (new since last review) |
 | `battery_steps_xiaomi` | Settings › Apps › Manage apps › KeepClear › Battery saver: choose "No restrictions". ⏎ In the same place, turn on "Autostart". ⏎ In Recents, lock KeepClear's card so it isn't closed. | הגדרות › אפליקציות › ניהול אפליקציות › KeepClear › חיסכון בסוללה: לבחור „ללא הגבלות”. ⏎ באותו מקום: להפעיל את „הפעלה אוטומטית”. ⏎ במסך האפליקציות האחרונות: לנעול את הכרטיס של KeepClear כדי שלא ייסגר. |  | **new** (new since last review) |
 | `check_reminder_text` | 3 months since the last check — connect the USB drive for another check | עברו 3 חודשים מהבדיקה האחרונה — לחבר את הדיסק און קי לבדיקה חוזרת |  | **new** (new since last review) |
+| `groups_age` | Not changed for how long? | כמה זמן לא השתנו? |  | **new** (new since last review) |
+| `groups_age_any` | Doesn't matter | לא משנה |  | **new** (new since last review) |
+| `groups_age_half` | 6 months | חצי שנה |  | **new** (new since last review) |
+| `groups_age_month` | A month | חודש |  | **new** (new since last review) |
+| `groups_age_quarter` | 3 months | 3 חודשים |  | **new** (new since last review) |
+| `groups_age_year` | A year | שנה |  | **new** (new since last review) |
+| `groups_changed` | Last changed: %1$s | שינוי אחרון: %1$s |  | **new** (new since last review) |
+| `groups_count` | [one] %1$s group / [other] %1$s groups | [one] קבוצה אחת / [two] שתי קבוצות / [other] %1$s קבוצות |  | **new** (new since last review) |
+| `groups_due` | [one] %1$s file is waiting for another look / [other] %1$s files are waiting for another look | [one] קובץ אחד מחכה למבט נוסף / [two] שני קבצים מחכים למבט נוסף / [other] %1$s קבצים מחכים למבט נוסף |  | **new** (new since last review) |
+| `groups_due_now` | Time to look again | הגיע הזמן להסתכל שוב |  | **new** (new since last review) |
+| `groups_edit` | Edit | לערוך |  | **new** (new since last review) |
+| `groups_empty` | No files match right now. | אין כרגע קבצים מתאימים. |  | **new** (new since last review) |
+| `groups_exclude` | Take out of this group | להוציא מהקבוצה |  | **new** (new since last review) |
+| `groups_exclude_full` | 1,000 files were taken out of this group, which is the most it can keep. Changing its rules may work better. | הוצאו מהקבוצה 1,000 קבצים, וזה המספר הגבוה ביותר. אולי כדאי לשנות את הכללים שלה. |  | **new** (new since last review) |
+| `groups_excluded` | [one] %1$s file was taken out / [other] %1$s files were taken out | [one] קובץ אחד הוצא מהקבוצה / [two] שני קבצים הוצאו מהקבוצה / [other] %1$s קבצים הוצאו מהקבוצה |  | **new** (new since last review) |
+| `groups_forget_reminder` | Remove the reminder | להסיר את התזכורת |  | **new** (new since last review) |
+| `groups_form_edit` | Edit the group | עריכת הקבוצה |  | **new** (new since last review) |
+| `groups_form_new` | New group | קבוצה חדשה |  | **new** (new since last review) |
+| `groups_home_none` | See files that interest you in one place, such as old invoices. | לראות במקום אחד קבצים שמעניינים אתכם, למשל חשבוניות ישנות. |  | **new** (new since last review) |
+| `groups_include` | Include again | לכלול שוב |  | **new** (new since last review) |
+| `groups_include_file` | Include %1$s again | לכלול שוב את %1$s |  | **new** (new since last review) |
+| `groups_intro` | A group shows files from all over the phone by rules you choose. Nothing is moved or deleted, and every file stays in its folder. | קבוצה מציגה קבצים מכל הטלפון לפי כללים שתבחרו. שום דבר לא מועבר ולא נמחק, וכל קובץ נשאר בתיקייה שלו. |  | **new** (new since last review) |
+| `groups_limit` | There can be up to 50 groups. | אפשר ליצור עד 50 קבוצות. |  | **new** (new since last review) |
+| `groups_name` | Name | שם |  | **new** (new since last review) |
+| `groups_name_has` | A word in the file name (optional) | מילה בשם הקובץ (לא חובה) |  | **new** (new since last review) |
+| `groups_new` | Make a group | ליצור קבוצה |  | **new** (new since last review) |
+| `groups_no_scan` | KeepClear has nothing to show until it checks the phone. | אין מה להציג עד ש-KeepClear יבדוק את הטלפון. |  | **new** (new since last review) |
+| `groups_off` | Turned off | כבויה |  | **new** (new since last review) |
+| `groups_place` | Where? | איפה? |  | **new** (new since last review) |
+| `groups_place_any` | Anywhere | בכל מקום |  | **new** (new since last review) |
+| `groups_place_camera` | Camera | מצלמה |  | **new** (new since last review) |
+| `groups_place_downloads` | Downloads | הורדות |  | **new** (new since last review) |
+| `groups_place_screenshots` | Screenshots | צילומי מסך |  | **new** (new since last review) |
+| `groups_place_telegram` | Telegram | Telegram |  | **new** (new since last review) |
+| `groups_place_whatsapp` | WhatsApp | WhatsApp |  | **new** (new since last review) |
+| `groups_preview` | Right now this matches: | כרגע מתאימים: |  | **new** (new since last review) |
+| `groups_preview_none` | Choose at least one rule to see what matches. | כדי לראות מה מתאים צריך לבחור לפחות כלל אחד. |  | **new** (new since last review) |
+| `groups_reminder` | Reminder: %1$s | תזכורת: %1$s |  | **new** (new since last review) |
+| `groups_remove` | Remove the group | להסיר את הקבוצה |  | **new** (new since last review) |
+| `groups_remove_body` | Only the group goes away. Its files and their reminders stay as they are. | רק הקבוצה נעלמת. הקבצים והתזכורות שלהם נשארים כמו שהם. |  | **new** (new since last review) |
+| `groups_remove_title` | Remove %1$s? | להסיר את %1$s? |  | **new** (new since last review) |
+| `groups_reset` | Include all again | לכלול שוב את כולם |  | **new** (new since last review) |
+| `groups_rule_age` | not changed for: %1$s | לא השתנו כבר %1$s |  | **new** (new since last review) |
+| `groups_rule_name` | with %1$s in the name | עם %1$s בשם |  | **new** (new since last review) |
+| `groups_rule_size` | from %1$s | מ-%1$s |  | **new** (new since last review) |
+| `groups_save` | Save the group | לשמור את הקבוצה |  | **new** (new since last review) |
+| `groups_size` | At least how large? | מאיזה גודל? |  | **new** (new since last review) |
+| `groups_size_any` | Any size | כל גודל |  | **new** (new since last review) |
+| `groups_start_over` | Start with an empty list | להתחיל מרשימה ריקה |  | **new** (new since last review) |
+| `groups_switch` | Show %1$s | להציג את %1$s |  | **new** (new since last review) |
+| `groups_title` | Your groups | הקבוצות שלכם |  | **new** (new since last review) |
+| `groups_together` | Together: %1$s. A file that is in several groups counts once. | ביחד: %1$s. קובץ שנמצא בכמה קבוצות נספר פעם אחת. |  | **new** (new since last review) |
+| `groups_type_archives` | Archives | קבצים דחוסים |  | **new** (new since last review) |
+| `groups_type_audio` | Music and recordings | מוזיקה והקלטות |  | **new** (new since last review) |
+| `groups_type_documents` | Documents | מסמכים |  | **new** (new since last review) |
+| `groups_type_installers` | Install files | קובצי התקנה |  | **new** (new since last review) |
+| `groups_type_other` | Other files | קבצים אחרים |  | **new** (new since last review) |
+| `groups_type_photos` | Photos | תמונות |  | **new** (new since last review) |
+| `groups_type_videos` | Videos | סרטונים |  | **new** (new since last review) |
+| `groups_types` | What kind of file? | איזה סוג קבצים? |  | **new** (new since last review) |
+| `groups_unreadable` | Your groups can't be read. No file is affected. | אי אפשר לקרוא את הקבוצות שלכם. אף קובץ לא נפגע. |  | **new** (new since last review) |
+| `groups_view_note` | Tap a file for its details, or to be reminded about it later. | לחיצה על קובץ פותחת את הפרטים שלו, ואפשר לבקש תזכורת. |  | **new** (new since last review) |
 | `guide_cant` | Not possible here | לא אפשרי כאן |  | **new** (new since last review) |
 | `guide_check` | Copies checked a second time | העותקים נבדקו פעם שנייה |  | **new** (new since last review) |
 | `guide_check_cant` | This place can't be read again reliably, so the originals stay on the phone. | אי אפשר לקרוא שוב מהמקום הזה באופן אמין, ולכן המקור נשאר בטלפון. |  | **new** (new since last review) |

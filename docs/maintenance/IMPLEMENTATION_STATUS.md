@@ -14,7 +14,7 @@ The record of the S0–S8 program ([backlog](04-delivery.md), [verification plan
 | S6 | Goal, history and trend | TESTED | [#85](https://github.com/tomerar/keepCleanr/pull/85), on top of #84 |
 | S7 | Optional background maintenance | TESTED, off by default | [#86](https://github.com/tomerar/keepCleanr/pull/86), on top of #85 |
 | S8a | Guided backup and practice restore | TESTED | [#87](https://github.com/tomerar/keepCleanr/pull/87), on top of #86 |
-| S8b | Virtual groups | NOT_STARTED | – |
+| S8b | Virtual groups | TESTED | [#88](https://github.com/tomerar/keepCleanr/pull/88), on top of #87 |
 | S8c | App guidance | NOT_STARTED | – |
 | S8d | Gallery integration | NOT_STARTED | – |
 | S8e | Final regression and handoff | NOT_STARTED | – |
@@ -166,6 +166,20 @@ Defects reproduced by a test and fixed here:
   - Real Wi-Fi, a real router and a computer that goes to sleep were not available.
 - **Rollback**: revert this PR. It adds no database change; the last practice's result is a small private settings file nothing else reads.
 
+## S8b: the user's own groups
+
+- **Requirements**: REV-9, REV-10, REV-11 (new); E-GR-1…7. No safety rule changes: a group gives no permission for any action.
+- **Code**: `FileGroups.kt` in `engine:classify` (rules, matching, totals, the versioned file format); `FileGroupsModel.kt` (the store and a ViewModel of its own) and `FileGroupsScreens.kt` in the app; three screens and one Home card.
+- **Reused**: the scan's own result, so there is no second scan and no second index; the kinds of Downloads; the reminders of S5 with their undo; the detail screen of the review lists.
+- **Stored**: `groups/groups-v1.json` in KeepClear's private storage, which Android never backs up to a cloud. It holds the rules and the paths the user took out of a group, never what matched.
+- **Changed from S5**: a reminder older than a year is forgotten only when no scan knows the file any more. Before, that looked at Downloads alone and would have dropped reminders about files elsewhere.
+- **Decisions**
+  - Reminders are shared with Downloads: the same file and version has one reminder, wherever it was set.
+  - "Older than" counts days of 24 hours, so a trip to another time zone moves no file in or out.
+  - No deletion from a group. That stays in the lists with their own explanations and checks.
+- **Limits**: a file that was renamed or moved counts as another file, so it can come back into a group it was taken out of. The `play` build sees only photos, videos and audio, as everywhere.
+- **Rollback**: revert this PR. There is no database change; the file with the groups is then simply not read.
+
 ## Automated review of #80–#82 (2027-01-01)
 
 Six findings, all confirmed in the code and fixed on the PR they were about, then merged upwards. All but the second were reproduced by a failing test first.
@@ -178,3 +192,16 @@ Six findings, all confirmed in the code and fixed on the PR they were about, the
 | #81 | The fallback reader never re-checked "Selected photos" | It is asked again at the end; no answer counts as changed. S4 also compares again on return |
 | #81 | A folder unreadable the first time counted as read: old files would later be "new" | They are baseline |
 | #82 | Favourite flags below an unreadable folder were still answered | Unknown, unless another source sees the file |
+
+Later findings, each confirmed in the code. Those of #86 and #87 were reproduced by a failing test first.
+
+| PR | Found | Now |
+|---|---|---|
+| #84 | After a cancelled scan, Downloads was still called up to date | Only a finished scan says so |
+| #86 | An interrupted look forgot the notification that was still waiting | The waiting one stays until a complete look replaces it |
+| #86 | "Shown" was recorded although Android blocks KeepClear's notifications or this kind of them | The permission, the app's switch and the kind's own switch are all asked |
+| #87 | After a practice found damage, another one was never offered, also when the copies were repaired | A second check that finds every copy right offers it again. Of a copy that was made again the newer one is tried |
+| #87 | What a killed practice left could itself be the reason for "no room" | It is removed before the free space is measured |
+| #88 | The form of a group went on showing what matched before the last scan | It follows every scan while it is open |
+
+CI found two more: the gallery said a stopped comparison could continue although a file action was running (a race in the existing code, C237), and a settings file of S8a was opened outside the allowance for the main thread.

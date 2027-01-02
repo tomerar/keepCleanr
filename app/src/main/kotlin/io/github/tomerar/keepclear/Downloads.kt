@@ -29,7 +29,7 @@ data class DownloadsNotice(
     val before: Map<String, ReviewDecision?> = emptyMap(),
     val dueAt: Long? = null,
 ) {
-    enum class Kind { KEPT, LATER, NOT_SAVED }
+    enum class Kind { KEPT, LATER, NO_REMINDER, NOT_SAVED }
 }
 
 /** What the download screens can do. Nothing here touches a file: cleaning stays [SafeActions]. */

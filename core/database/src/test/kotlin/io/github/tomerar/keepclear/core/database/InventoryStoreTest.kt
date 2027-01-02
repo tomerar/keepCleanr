@@ -337,4 +337,32 @@ class InventoryStoreTest {
         decisions.remove(listOf(keep.path))
         decisions.all() shouldBe emptyMap()
     }
+
+    @Test
+    fun `a reminder is kept as long as any source still knows its file`(): Unit = runBlocking {
+        val decisions = ReviewDecisions(db)
+
+        fun later(path: String) = ReviewDecision(path, ContentVersion(1, 1), ReviewDecision.Kind.LATER, 100, 200)
+        val photo = later(row(1).path)
+        val walked = later(file(2).path)
+        val gone = later("/storage/emulated/0/DCIM/gone.jpg")
+        decisions.put(listOf(photo, walked, gone))
+        store.publishAll(
+            listOf(state(media), state(walk)),
+            LedgerDelta(),
+            media to SourceDelta(listOf(row(1)), emptyList()),
+            walk to SourceDelta(listOf(file(2)), emptyList()),
+        )
+        decisions.forgetOld(before = 100)
+        decisions.all().size shouldBe 3
+        decisions.forgetOld(before = 101)
+        decisions.all().keys shouldBe setOf(photo.path, walked.path)
+        store.publishAll(
+            listOf(state(media), state(walk)),
+            LedgerDelta(),
+            media to SourceDelta(emptyList(), listOf("1")),
+        )
+        decisions.forgetOld(before = 101)
+        decisions.all().keys shouldBe setOf(walked.path)
+    }
 }

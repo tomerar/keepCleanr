@@ -17,6 +17,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -81,6 +82,10 @@ class MainActivity : ComponentActivity() {
                 val nextcloudHost by app.nextcloud.hostState.collectAsStateWithLifecycle()
                 // G4a: the read-only gallery comparison; its coordinator is created only when a run starts (C220).
                 val galleryVm: GalleryViewModel = viewModel()
+                // S8b: the user's own groups, worked out again with every scan and every reminder.
+                val groupsVm: FileGroupsViewModel = viewModel()
+                val fileGroups by groupsVm.state.collectAsStateWithLifecycle()
+                LaunchedEffect(state.summary, state.decisionsVersion) { groupsVm.show(state.summary) }
                 var notificationsOff by remember { mutableStateOf(!MoveNotifications.allowed(this)) }
                 var explainNotifications by remember { mutableStateOf(false) }
                 // ONB-1: the intro on first launch, or when Settings asks for it again.
@@ -158,6 +163,7 @@ class MainActivity : ComponentActivity() {
                     }
                 LifecycleResumeEffect(Unit) {
                     vm.refresh()
+                    groupsVm.look()
                     // M13: usage access or an uninstall may have changed while KeepClear was in the background.
                     if (vm.state.value.screens.last() == Screen.Apps) loadApps(vm)
                     notificationsOff = !MoveNotifications.allowed(this@MainActivity)
@@ -419,6 +425,7 @@ class MainActivity : ComponentActivity() {
                             onUndoKeep = vm::undoKeep,
                             onKeepNoticeDone = vm::dismissKeepNotice,
                         ),
+                        fileGroups = FileGroupsHost(fileGroups, groupsVm.actions(vm::remindLater, vm::forgetReminder)),
                         spaceActions = SpaceActions(
                             onGoal = vm::setGoal,
                             onClear = vm::clearSpaceHistory,
@@ -616,6 +623,7 @@ class MainActivity : ComponentActivity() {
                             HomeScreen(
                                 state = state,
                                 showDebugTools = BuildConfig.DEBUG,
+                                fileGroups = fileGroups,
                                 // Owner brief H3 item 3: once per unexpected exit; sharing is the user's choice.
                                 topNotice = crash?.let { record ->
                                     {
@@ -645,6 +653,7 @@ class MainActivity : ComponentActivity() {
                                     onOpenBackup = { vm.selectTab(Tab.BACKUP) },
                                     onOpenDownloads = vm::openDownloads,
                                     onOpenSpace = { vm.open(Screen.Space) },
+                                    onOpenGroups = { vm.open(Screen.FileGroups) },
                                     onClean = vm::clean,
                                     onUndo = vm::undo,
                                     onPickWhatsApp = {

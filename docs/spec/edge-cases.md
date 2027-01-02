@@ -159,6 +159,18 @@ Test kinds: **U** = JVM unit/property with `FakeStorageGateway`, **I** = instrum
 | E-PR-6 | The drive could still answer from the phone's memory | The practice is offered only after the second check (MOVE-15). For a place that isn't read back it is never offered. | U |
 | E-PR-7 | A practice found damage, and the copies were repaired | Another practice is offered after a second check found every copy right, and not before: a practice that happens to read other files proves nothing. A copy that was made again is tried instead of the damaged one that stays beside it. | U, I |
 
+### The user's own groups (maintenance S8b)
+
+| ID | Trigger | Behaviour | Test |
+|---|---|---|---|
+| E-GR-1 | The saved groups are damaged, or were written by a newer KeepClear | The screen says so. Nothing is written over them until the user taps "Start with an empty list". No file is affected. | U, I |
+| E-GR-2 | A change can't be saved (disk full) | The screen says so and shows the groups as they really are saved. | I |
+| E-GR-3 | Access was taken back, or there is no scan yet | The groups stay and show no file, no name and no count; "no files match" isn't claimed then. | I, UI |
+| E-GR-4 | A file changed under the same name | It is in the groups that match it now. Its reminder is gone; "taken out of the group" stays, because that is about the place. | U, I |
+| E-GR-5 | A file without a known date | It never counts as "not changed for a year". | U |
+| E-GR-6 | The phone's clock was set back | A reminder made "in the future" counts as due: better once too often than never. | U |
+| E-GR-7 | A group that was removed is still on the way back | The list is shown, never an empty form. | UI |
+
 ## 5. Classification correctness
 
 | ID | Trigger | Behaviour | Test |
