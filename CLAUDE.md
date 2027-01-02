@@ -16,7 +16,7 @@ Work only on the current milestone in `tasks.md`. If the spec is wrong or incomp
 
 ## Storage maintenance (owner 2027-01-01)
 
-For the assigned S0–S8 program read docs/maintenance/README.md and docs/maintenance/OPUS.md. The scoped exception in docs/spec/tasks.md authorizes continuing through S8. Preserve gallery isolation and all safety and release gates.
+For the assigned S0–S8 program read docs/maintenance/README.md and docs/maintenance/OPUS.md. The scoped exception in docs/spec/tasks.md authorizes continuing through S8. Preserve gallery isolation and all safety and release gates. S0–S9 are on main since 2027-01-02; what is open is in docs/maintenance/RESEARCH_TRACKER.md.
 
 ## Current gallery work (owner 2026-11-08)
 

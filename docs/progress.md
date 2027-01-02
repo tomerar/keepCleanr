@@ -1,10 +1,10 @@
 # KeepClear: implementation progress
 
-> **Latest test APK (after the final polish round, PRs #53–#62):** [Actions run #180](https://github.com/tomerar/keepCleanr/actions/runs/41715307159), artifact **`keepclear-test-180-96b3c53.apk`** (from `main` at 96b3c53, kept until 2026-12-03). It installs over the previous "KeepClear test" (same public test key) and starts in test mode: nothing is deleted or moved until test mode is turned off under Settings › Advanced. How to install: "Test build for the phone" below. Before/after pictures: [docs/design/gallery.md](design/gallery.md#final-polish-h1h5).
+> **Earlier test APK (after the final polish round, PRs #53–#62; no longer kept):** [Actions run #180](https://github.com/tomerar/keepCleanr/actions/runs/41715307159), artifact **`keepclear-test-180-96b3c53.apk`** (from `main` at 96b3c53, kept until 2026-12-03). It installs over the previous "KeepClear test" (same public test key) and starts in test mode: nothing is deleted or moved until test mode is turned off under Settings › Advanced. How to install: "Test build for the phone" below. Before/after pictures: [docs/design/gallery.md](design/gallery.md#final-polish-h1h5).
 
-## Storage maintenance S0–S8 — 2027-01-01
+## Storage maintenance S0–S9 — 2027-01-02
 
-Built, tested and waiting for review as a stack of pull requests (#80–#91). Status per milestone: [implementation status](maintenance/IMPLEMENTATION_STATUS.md). Evidence, and the phone checks M-1…M-11 that are still open: [evidence record](verification/maintenance-2027-01-01.md).
+On main since 2027-01-02: #80–#91 in order, then the hardening of S9 (#93, #94, #95). **Latest test APK**: [`keepclear-test-344-d3f9e69.apk`](https://github.com/tomerar/keepCleanr/actions/runs/53234573647/artifacts/18439448876) (kept until 2027-02-01), starts in test mode, same public test key as before. #77 together with this work waits for the owner in #96. [Ledger](maintenance/RESEARCH_TRACKER.md). Status per milestone: [implementation status](maintenance/IMPLEMENTATION_STATUS.md). Evidence, and the phone checks M-1…M-11 that are still open: [evidence record](verification/maintenance-2027-01-01.md).
 
 ## Gallery direction adopted — 2026-11-08
 

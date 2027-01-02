@@ -9,7 +9,7 @@
 |---|---|
 | G4a: compare similar photos, read-only | On main (#76) |
 | S8d: the entry from "What could help", and the fix of a start that got lost | #90 |
-| G4b: choose photos in a group for the trash, with a keep-one guard | #77, open. Integration branch `claude/gallery-g4b-integration`, its own pull request |
+| G4b: choose photos in a group for the trash, with a keep-one guard | #77, open. Put together with main in [#96](https://github.com/tomerar/keepCleanr/pull/96), where every check passes, both emulators included; it waits for the owner's decision |
 | Phone checks G4a-1 to G4a-4, G4b-1 to G4b-3 | Not run |
 
 ## Putting #77 together with S0–S8
@@ -38,7 +38,9 @@ What else Git can't see, and what was checked for it:
 | Favourites | A favourite isn't compared. One that became a favourite later leaves its groups at the next scan, and the choke point refuses a group whose kept photo was kept or protected since |
 | Access taken back | The groups and choices are emptied (the fix above), and the comparison's result is hidden (E-G02). The inventory of the earlier access isn't shown (S4) |
 | Changed or deleted since it was chosen | A changed photo leaves the choice at the next scan. A kept photo that is gone is no evidence any more, so its group can't be confirmed |
-| Overlap in the choke point | S9 (#94) makes the evidence for an extracted archive stronger in the same file (`ActionExecutor`). The two changes are about different evidence, and the tests of both must pass together |
+| Overlap in the choke point | S9 (#94) has a duplicate and the files of an archive read again in the same file (`ActionExecutor`). The two changes are about different evidence, Git merged them without a conflict, and the tests of both pass together in both flavors |
+| Photos that wait for Android's dialog | **A fault of #77, found by its review.** A photo that passed the check stayed in the list Android asks about, even when its group was refused after it. Every group is now looked at once more right before the dialog |
+| An edit in the same second | MediaStore takes a file of the same size from the same second for unchanged, so its row, and KeepClear, can't tell that it was edited ([ADR 0016](../adr/0016-incremental-inventory.md)). #77's own emulator test did exactly that and failed at its last commit; it edits in a later second now, as a person would. The edited photo itself is never touched, and the chosen one is in the 30-day trash |
 
 ## What is covered today
 

@@ -1,23 +1,28 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Storage maintenance: implementation status
 
-The record of the S0–S8 program ([backlog](04-delivery.md), [verification plan](05-verification.md)). One section per milestone, updated in the pull request that changes it. Statuses: `NOT_STARTED`, `IN_PROGRESS`, `IMPLEMENTED`, `TESTED` (automated tests pass), `BLOCKED`, `MERGED`, `DEVICE_VERIFIED` (checked on a physical phone). Nothing here is a claim about a phone unless it says `DEVICE_VERIFIED`.
+The record of the S0–S8 program and of S9, the hardening after it ([backlog](04-delivery.md), [verification plan](05-verification.md)). One section per milestone, updated in the pull request that changes it. Statuses: `NOT_STARTED`, `IN_PROGRESS`, `IMPLEMENTED`, `TESTED` (automated tests pass), `BLOCKED`, `MERGED`, `DEVICE_VERIFIED` (checked on a physical phone). Nothing here is a claim about a phone unless it says `DEVICE_VERIFIED`.
 
-| ID | Milestone | Status | Pull request |
-|---|---|---|---|
-| S0 | Baseline audit | TESTED | [#80](https://github.com/tomerar/keepCleanr/pull/80) |
-| S1 | Correctness tests and defects found by them | TESTED | [#80](https://github.com/tomerar/keepCleanr/pull/80) |
-| S2 | Incremental engine (pure Kotlin) | TESTED | [#81](https://github.com/tomerar/keepCleanr/pull/81), on top of #80 |
-| S3 | Inventory persistence (schema 9) | TESTED | [#82](https://github.com/tomerar/keepCleanr/pull/82), on top of #81 |
-| S4 | Foreground integration, both flavors | TESTED | [#83](https://github.com/tomerar/keepCleanr/pull/83), on top of #82 |
-| S5 | Downloads review | TESTED | [#84](https://github.com/tomerar/keepCleanr/pull/84), on top of #83 |
-| S6 | Goal, history and trend | TESTED | [#85](https://github.com/tomerar/keepCleanr/pull/85), on top of #84 |
-| S7 | Optional background maintenance | TESTED, off by default | [#86](https://github.com/tomerar/keepCleanr/pull/86), on top of #85 |
-| S8a | Guided backup and practice restore | TESTED | [#87](https://github.com/tomerar/keepCleanr/pull/87), on top of #86 |
-| S8b | Virtual groups | TESTED | [#88](https://github.com/tomerar/keepCleanr/pull/88), on top of #87 |
-| S8c | App guidance | TESTED | [#89](https://github.com/tomerar/keepCleanr/pull/89), on top of #88 |
-| S8d | Gallery integration | TESTED | [#90](https://github.com/tomerar/keepCleanr/pull/90), on top of #89 |
-| S8e | Final regression and handoff | TESTED; the phone part is open | [#91](https://github.com/tomerar/keepCleanr/pull/91), on top of #90 |
+| ID | Milestone | Status | Pull request | Merge commit on main |
+|---|---|---|---|---|
+| S0 | Baseline audit | MERGED | [#80](https://github.com/tomerar/keepCleanr/pull/80) | [`98eb59d`](https://github.com/tomerar/keepCleanr/commit/98eb59de47efbcfd67d2fa9672e19f4696a5ecfc) |
+| S1 | Correctness tests and defects found by them | MERGED | [#80](https://github.com/tomerar/keepCleanr/pull/80) | [`98eb59d`](https://github.com/tomerar/keepCleanr/commit/98eb59de47efbcfd67d2fa9672e19f4696a5ecfc) |
+| S2 | Incremental engine (pure Kotlin) | MERGED | [#81](https://github.com/tomerar/keepCleanr/pull/81) | [`20ccf4a`](https://github.com/tomerar/keepCleanr/commit/20ccf4a27cd55661547b5ded7f26e0dcfd8e88c6) |
+| S3 | Inventory persistence (schema 9) | MERGED | [#82](https://github.com/tomerar/keepCleanr/pull/82) | [`60c5dd7`](https://github.com/tomerar/keepCleanr/commit/60c5dd781fe6c6013824c17fd75ba0878bbc4794) |
+| S4 | Foreground integration, both flavors | MERGED | [#83](https://github.com/tomerar/keepCleanr/pull/83) | [`eea635b`](https://github.com/tomerar/keepCleanr/commit/eea635b9da0c10356820542202b00a0f41014c42) |
+| S5 | Downloads review | MERGED | [#84](https://github.com/tomerar/keepCleanr/pull/84) | [`238aee0`](https://github.com/tomerar/keepCleanr/commit/238aee03d5588800edcfc7324dab92e4abcb46bc) |
+| S6 | Goal, history and trend | MERGED | [#85](https://github.com/tomerar/keepCleanr/pull/85) | [`1bc9cdc`](https://github.com/tomerar/keepCleanr/commit/1bc9cdce6f4fa3032d93c64b1cc2c4f4040da2ac) |
+| S7 | Optional background maintenance | MERGED, off by default | [#86](https://github.com/tomerar/keepCleanr/pull/86) | [`8a83a38`](https://github.com/tomerar/keepCleanr/commit/8a83a382017ed0bfe059818dc54c7bc8a564b3f2) |
+| S8a | Guided backup and practice restore | MERGED | [#87](https://github.com/tomerar/keepCleanr/pull/87) | [`e8de0eb`](https://github.com/tomerar/keepCleanr/commit/e8de0eb14022fd73bd17335929578820f4e6fb65) |
+| S8b | Virtual groups | MERGED | [#88](https://github.com/tomerar/keepCleanr/pull/88) | [`1ddd497`](https://github.com/tomerar/keepCleanr/commit/1ddd497e78d087feed33c2b581fa955c2f0e12fb) |
+| S8c | App guidance | MERGED | [#89](https://github.com/tomerar/keepCleanr/pull/89) | [`bc825d2`](https://github.com/tomerar/keepCleanr/commit/bc825d257b260e5bcabd63028e7cc3b27aea82d0) |
+| S8d | Gallery integration | MERGED | [#90](https://github.com/tomerar/keepCleanr/pull/90) | [`d627c44`](https://github.com/tomerar/keepCleanr/commit/d627c44bde6ff50d327a9e3a922ba99dd3a3fb50) |
+| S8e | Final regression and handoff | MERGED; the phone part is open | [#91](https://github.com/tomerar/keepCleanr/pull/91) | [`0ae60d0`](https://github.com/tomerar/keepCleanr/commit/0ae60d0b8b5dc697d4f6e95ae98cc593a1fe555c) |
+| S9.1 | Who may read and publish in the background | MERGED | inside [#86](https://github.com/tomerar/keepCleanr/pull/86) | [`8a83a38`](https://github.com/tomerar/keepCleanr/commit/8a83a382017ed0bfe059818dc54c7bc8a564b3f2) |
+| S9.2 | Time and memory of scans; duplicates read again before they go | MERGED | [#94](https://github.com/tomerar/keepCleanr/pull/94) | [`7cad3dd`](https://github.com/tomerar/keepCleanr/commit/7cad3dd1f009bb30f1c430589511476c4837bf74) |
+| S9.3 | Upgrade of a used version 8 app | MERGED | [#94](https://github.com/tomerar/keepCleanr/pull/94) | [`7cad3dd`](https://github.com/tomerar/keepCleanr/commit/7cad3dd1f009bb30f1c430589511476c4837bf74) |
+| S9.4 | Both builds, and the gallery integration plan | MERGED | [#95](https://github.com/tomerar/keepCleanr/pull/95) | [`d3f9e69`](https://github.com/tomerar/keepCleanr/commit/d3f9e695111b123a91a6b03b16f1c9397b77faa5) |
+| S9 CI | Android images kept between runs | MERGED | [#93](https://github.com/tomerar/keepCleanr/pull/93) | [`09111d3`](https://github.com/tomerar/keepCleanr/commit/09111d3030f0ba223adefabf9dac9b837c5421ed) |
 
 ## S0: baseline
 
@@ -210,6 +215,45 @@ Defects reproduced by a test and fixed here:
 - **Together with #77** (gallery G4b, open): six files conflict, checked with a trial merge that was thrown away: `CHANGELOG.md`, `AppScreens.kt`, `MainActivity.kt`, `H3HelpTest.kt`, the English `help.xml` and the generated `hebrew-review.md`. In each of them both sides add lines at the same place, so both stay. Whichever is merged second needs a new full test run.
 - **Left open**: everything marked "phone" in the record. Until M-2 is done, SCAN-4 and SCAN-5 are not proven.
 - **Rollback**: each milestone names its own. The whole program: revert the pull requests from the top down. A phone that already ran schema 9 needs a fresh install for an older build (see S3).
+
+## S9: hardening
+
+Assignment: [S9](S9-HARDENING.md). No new feature, permission, table or column.
+
+### S9.1: who may read and publish
+
+- **Defect, reproduced**: `BackgroundLook.run` started its work before it knew whether it was its turn. Of 12 new tests with barriers, 6 failed on the old code. A second look read the phone next to the first, and one that had lost its turn could still be reading when a scan of the user began.
+- **Defect, reproduced**: a weekly summary stayed in the notification shade after the downloads were opened, the switch was turned off or access was taken back.
+- **Now**: a look registers first and starts only then. A scan of the user, the switch or the scheduler ends it and waits for it. Whatever is published is complete, and a summary that isn't true any more is taken away.
+- **Tests**: `MaintenanceS9ConcurrencyTest`, 15 cases in both flavors, none with a fixed waiting time. Eight deliberate defects: all caught.
+- **Where**: inside #86, before it was merged, because the fault was there.
+
+### S9.2: time and memory
+
+- **Measured first**: [performance report](PERFORMANCE_REPORT.md), with what each step of a refresh costs.
+- **Changes** (#94): published and current rows are compared side by side; a first reading is written once; paths are kept in plain arrays; the saved list of a folder tree is gone through only when a file is missing; checking a path makes no other texts. Every scan still compares with everything that exists.
+- **Archives** (#94): the files that came out of an archive are read again only when they changed. Their checksums live in memory and never lead to a deletion by themselves.
+- **Safety gain**: before an unpacked archive goes to the trash, every unpacked file is read again and compared by content; it was size and date before. Before a duplicate goes, all of it is read again too; before, only the copy that stays was.
+- **A fault of this work, found by the review of #94 and fixed before the merge**: the first version skipped the look at the beginning and the end of a duplicate whose checksum was remembered. A file written over in place with the same size and date then still counted as a copy. Three tests reproduce it and its neighbours.
+- **Tests**: existing oracles, plus the new tables against the standard ones. 21 deliberate defects: 17 caught at once; the other four have a test now. Three more for the duplicate check: all caught.
+
+### S9.3: a used version 8 app
+
+- `UpgradeTest` and `MaintenanceS9UpgradeTest`: settings, kept choices, backup records, trash and history go through the upgrade unchanged, also when the disk is full in the middle and when the app is killed between staging and publishing and opened again.
+- **Limit on going back**: a phone that opened schema 9 can't run a build with schema 8. The way back is a newer build, never clearing the storage or emptying the trash.
+
+### S9.4: both builds, and the gallery
+
+- [What each build can see and do](FLAVOR_CAPABILITIES.md), with a test for every kind of file in both flavors (`MaintenanceS9FlavorTest`). Where the Play build can't see documents, it now opens Android's own Downloads.
+- [Similar photos and maintenance](GALLERY_INTEGRATION.md): #77 put together with main on a branch of its own. Git merged one place without a word and wrongly; it is fixed there with tests. So is a fault of #77 that its review found: a photo whose group had been refused could still be in the list Android asks about.
+
+### Found while merging
+
+- CI of #88 failed in a gallery test: a comparison started at the moment the last one ended was lost. That was a real fault with a fix in #90. The fix was brought forward into #88, where its test fails without it.
+- A gallery test failed now and then because it did what the user does on a thread of its own, which the app never does. The test acts on the app's thread now; no assertion changed (#95).
+- The SMB test of issue #36 failed once more, on #94, and this time the diagnostic caught it: the folder was already gone, and only the first listing after the delete was behind. Nothing of S9 touches it. The issue stays open.
+- A test of #94 failed in CI because its set-up called the executor on the main thread, where the executor now reads a whole duplicate. The app calls it in the background everywhere. The set-up does too now, the check is unchanged, and `MaintenanceS9DuplicateTest` shows the same through the app: a copy written over since the scan stays, and nothing is read on the main thread.
+- CI downloads Robolectric's Android images in every run, and Maven Central refused several runs at once (HTTP 429). #93 keeps them between runs. No check was skipped for it.
 
 ## Automated review of #80–#82 (2027-01-01)
 
