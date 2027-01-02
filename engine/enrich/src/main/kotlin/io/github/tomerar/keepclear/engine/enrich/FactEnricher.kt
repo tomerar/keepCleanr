@@ -5,6 +5,7 @@ import io.github.tomerar.keepclear.core.hash.Sha256
 import io.github.tomerar.keepclear.core.model.Category
 import io.github.tomerar.keepclear.core.safety.Witness
 import io.github.tomerar.keepclear.core.storage.KPath
+import io.github.tomerar.keepclear.core.storage.Stat
 import io.github.tomerar.keepclear.core.storage.StorageException
 import io.github.tomerar.keepclear.core.storage.StorageGateway
 import io.github.tomerar.keepclear.core.storage.Streams.readUpTo
@@ -16,12 +17,34 @@ import io.github.tomerar.keepclear.engine.scan.ScanItem
 import java.io.InputStream
 import java.security.MessageDigest
 import java.util.zip.CRC32
+import java.util.zip.CheckedInputStream
 
-/** Optional cache for full hashes, keyed by path and invalidated by size/mtime/identity (design.md §4). */
+/**
+ * Optional cache for what files were found to hold, keyed by path and invalidated by size/mtime/identity (design.md
+ * §4). It only saves reading: whatever is deleted because of it is read again by the executor first (D6).
+ */
 interface HashCache {
     suspend fun get(item: ScanItem): String?
 
     suspend fun put(item: ScanItem, sha256: String)
+
+    /** S9: the same for a file that came out of an archive, with the checksum zip files use. */
+    suspend fun extracted(file: Stat): Checksums? = null
+
+    suspend fun putExtracted(file: Stat, sums: Checksums) = Unit
+
+    /** S9: what an archive says it holds. */
+    suspend fun listing(zip: ScanItem): ArchiveListing? = null
+
+    suspend fun putListing(zip: ScanItem, listing: ArchiveListing) = Unit
+}
+
+/** One reading of a file. */
+data class Checksums(val crc32: Long, val sha256: String)
+
+/** The files of a zip by their path in the sibling folder; empty when nothing can be proved about it (SEC-2). */
+data class ArchiveListing(val files: List<File>) {
+    data class File(val path: String, val size: Long, val crc32: Long)
 }
 
 /** Why an item is redundant (H2): its duplicate group and the files that must stay for that to hold. */
@@ -101,9 +124,12 @@ class FactEnricher(
         val found = HashMap<String, Evidence>()
         for (candidate in candidates) {
             val originals = originalsBySize[candidate.size] ?: continue
-            val candidatePre = prehash(candidate) ?: continue
             for (original in originals) {
-                if (prehash(original) != candidatePre) continue
+                // Two files whose full hashes are known need no look at their first and last bytes.
+                if (hashCache?.get(candidate) == null || hashCache.get(original) == null) {
+                    val candidatePre = prehash(candidate) ?: break
+                    if (prehash(original) != candidatePre) continue
+                }
                 val a = fullHash(candidate) ?: break
                 val b = fullHash(original) ?: continue
                 if (a == b) {
@@ -138,7 +164,7 @@ class FactEnricher(
 
     private suspend fun fullHash(item: ScanItem): String? {
         hashCache?.get(item)?.let { return it }
-        val hash = read(item) { Sha256.of(it) } ?: return null
+        val hash = read(item) { Sha256.of(it, item.size) } ?: return null
         hashCache?.put(item, hash)
         return hash
     }
@@ -154,43 +180,51 @@ class FactEnricher(
     // ---------------------------------------------------------------------------------- archives
 
     private suspend fun archiveFact(zip: ScanItem): Pair<Fact, List<Witness>>? {
-        val entries = try {
-            ZipCentralDirectory.read(gateway, zip.ref, zip.size)
-        } catch (e: StorageException) {
-            null
-        } ?: return null
-        val files = entries.filterNot { it.isDirectory }
-        if (files.isEmpty()) return null
-        val relPaths = files.map { ZipCentralDirectory.safeRelativePath(it.name) ?: return null }
+        // First the folder: without one there is nothing to compare, and the archive isn't opened at all.
         val folder = KPath.Local(zip.path.dropLast(4)) // ".zip"
-        val folderStat = gateway.stat(folder)
-        if (folderStat?.isDirectory != true) return null
+        if (gateway.stat(folder)?.isDirectory != true) return null
+        val files = (hashCache?.listing(zip) ?: readListing(zip) ?: return null).files
+        if (files.isEmpty()) return null
         val matched = mutableListOf<Witness>()
-        for ((entry, rel) in files.zip(relPaths)) {
-            val target = KPath.Local("${folder.absolute}/$rel")
+        for (file in files) {
+            val target = KPath.Local("${folder.absolute}/${file.path}")
             val stat = gateway.stat(target) ?: continue
-            if (!stat.isFile || stat.size != entry.size) continue
-            val crc = try {
-                gateway.openRead(target).use { input ->
-                    val c = CRC32()
-                    val buf = ByteArray(1 shl 16)
-                    while (true) {
-                        val n = input.read(buf)
-                        if (n < 0) break
-                        c.update(buf, 0, n)
-                    }
-                    c.value
-                }
-            } catch (e: StorageException) {
-                continue
+            if (!stat.isFile || stat.size != file.size) continue
+            val sums = hashCache?.extracted(stat) ?: readSums(stat) ?: continue
+            // D6: the executor reads the content again before the archive goes, not only the size and the date.
+            if (sums.crc32 == file.crc32) {
+                matched += Witness(target, target.absolute, stat.size, stat.mtimeMillis, sums.sha256)
             }
-            if (crc == entry.crc32) matched += Witness(target, target.absolute, stat.size, stat.mtimeMillis)
         }
         return when (matched.size) {
             files.size -> Fact.ARCHIVE_FULLY_EXTRACTED to matched
             0 -> null
             else -> Fact.ARCHIVE_PARTIALLY_EXTRACTED to matched
         }
+    }
+
+    /** Null = it couldn't be read, which may be different next time; an archive that proves nothing is empty. */
+    private suspend fun readListing(zip: ScanItem): ArchiveListing? {
+        val entries = try {
+            ZipCentralDirectory.read(gateway, zip.ref, zip.size)
+        } catch (e: StorageException) {
+            return null
+        }.orEmpty().filterNot { it.isDirectory }
+        val files = entries.mapNotNull { entry ->
+            ZipCentralDirectory.safeRelativePath(entry.name)?.let { ArchiveListing.File(it, entry.size, entry.crc32) }
+        }
+        // One unsafe name is enough to trust none of them.
+        return ArchiveListing(if (files.size == entries.size) files else emptyList())
+            .also { hashCache?.putListing(zip, it) }
+    }
+
+    private suspend fun readSums(file: Stat): Checksums? = try {
+        gateway.openRead(file.path).use { input ->
+            val crc = CRC32()
+            Checksums(0, Sha256.of(CheckedInputStream(input, crc), file.size)).copy(crc32 = crc.value)
+        }.also { hashCache?.putExtracted(file, it) }
+    } catch (e: StorageException) {
+        null
     }
 
     private companion object {

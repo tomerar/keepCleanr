@@ -11,4 +11,5 @@ dependencies {
     testImplementation(project(":testing:fixtures"))
     testImplementation(project(":engine:trash"))
     testImplementation(testFixtures(project(":engine:trash")))
+    testImplementation(testFixtures(project(":engine:scan")))
 }

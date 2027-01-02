@@ -24,6 +24,16 @@ class Sha256Test {
     }
 
     @Test
+    fun `the expected size never changes the answer, right or wrong`() {
+        for (length in listOf(0, 1, 8_191, 8_192, 8_193, 100_000, 3_000_000)) {
+            val bytes = ByteArray(length) { (it * 31).toByte() }
+            for (size in listOf(-1L, 0L, 1L, length.toLong(), length * 2L, Long.MAX_VALUE)) {
+                Sha256.of(bytes.inputStream(), size) shouldBe Sha256.of(bytes)
+            }
+        }
+    }
+
+    @Test
     fun `hex validation`() {
         Sha256.isValidHex("a".repeat(64)) shouldBe true
         Sha256.isValidHex("A".repeat(64)) shouldBe false

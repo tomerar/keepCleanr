@@ -276,7 +276,7 @@ class ActionExecutor(
         if (w.mtime != null && ws.mtimeMillis != w.mtime) return false
         val sha = w.sha256 ?: return true
         val actual = try {
-            gateway.openRead(w.ref).use { Sha256.of(it) }
+            gateway.openRead(w.ref).use { Sha256.of(it, w.size) }
         } catch (e: java.io.IOException) {
             return false
         }

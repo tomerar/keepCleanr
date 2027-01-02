@@ -20,6 +20,8 @@ All notable changes to KeepClear are documented here. Format: [Keep a Changelog]
 - Privacy: after you take a permission back, names, previews and selections found with it leave the screen as soon as you return to KeepClear. The same happens when you take single photos out of "Selected photos" (maintenance U7).
 
 ### Changed
+- Scans are quicker and need less memory, and archives that were already compared are not opened again in the next scan (maintenance S9).
+- Before an archive whose files were all unpacked goes to the trash, every unpacked file is read again and compared by content, not only by size and date (maintenance S9).
 - Repeated scans read only what changed in Android's media index and save only the differences. What you see is still checked against everything that exists (maintenance S4, ADR 0016).
 - Device check (test builds) compares a repeated scan with a full one and shows both times.
 - Thumbnails, temp files, WhatsApp statuses older than 24 hours and OS junk now stay in "Clean now" even when they are recent (owner decision B1; rules v3). Favourites and everything else recent still go to Review.

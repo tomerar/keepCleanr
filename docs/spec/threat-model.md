@@ -52,6 +52,7 @@ Out of scope: a fully compromised OS or root-level malware (it can already do an
 **Mitigations:**
 - KeepClear **never extracts** archives. It only reads the central directory.
 - Entry names are normalised (backslash → slash, NFC). Entries that are absolute, contain `..`, drive letters or NUL disqualify the archive from SAFE (→ REVIEW "unusual archive").
+- A matching checksum in the archive is only the reason to ask. The evidence names every extracted file with its SHA-256, and the executor reads them again right before the archive goes (S9). A file changed meanwhile keeps the archive.
 - Each resolved entry path must stay inside the sibling folder after canonicalisation.
 - Matching requires name **and** size **and** CRC-32 (computed from the sibling file) for every entry. Limits: ≤ 100,000 entries, ≤ 4 MiB central directory; beyond that → REVIEW.
 - Residual risk: a forged CRC can still mark a zip SAFE. Impact is low (the zip goes to trash and can be restored).
