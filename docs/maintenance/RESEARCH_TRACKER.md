@@ -148,7 +148,7 @@ The heads of #86–#91 are newer than in the snapshot of #92: the fix of S9.1 we
 
 | Remaining gap | What it means for the user | Next pull request | It is done when |
 |---|---|---|---|
-| No phone result | Speed, battery and OxygenOS behaviour are unknown | none needed: the owner's Device check | M-1 to M-14 are written down with the device and its version |
+| No phone result | Speed, battery and OxygenOS behaviour are unknown | none needed: the owner's Device check | M-1 to M-15 are written down with the device and its version |
 | Photos in the FOSS build aren't compared | "Similar photos" doesn't show with All files access | Gallery: compare walked photos through their MediaStore row | The same groups with and without All files access; a replaced photo is never compared |
 | The Play build can't restore inside KeepClear | Copies have to be brought back by hand | Restore into the photo library | Every restored file is read back and equal; no existing file is touched |
 | Album copies of memories are shown, not offered | The same photo in the camera's folder and in an album takes space twice | none: a decision for the owner (S10c built the rest) | The owner says whether an album copy may go to the trash while the camera's own stays |

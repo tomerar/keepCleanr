@@ -187,6 +187,20 @@ Test kinds: **U** = JVM unit/property with `FakeStorageGateway`, **I** = instrum
 | E-RF-10 | A backup has a name that Android can't store, or that is too long | The characters are replaced with `_` and the name is cut; the ending stays. | U |
 | E-RF-11 | Trial mode | Nothing is written, and the result says so with the folder's name. | U, I |
 
+### Files the user picks (maintenance S13a)
+
+| ID | Trigger | Behaviour | Test |
+|---|---|---|---|
+| E-CF-1 | A picked file was deleted, or its access ended, before KeepClear is in front again or while files are compared | It leaves the screen with its name, and the screen says how many did. The result it was part of is dropped. | U |
+| E-CF-2 | A file changes while it is read | It isn't called the same as any other. The list shows its new size and date. | U |
+| E-CF-3 | Android shows one file in two places of its picker | The same place under two addresses is listed once. When Android doesn't say where a file is, KeepClear says that two with the same content may be one file. | U, UI |
+| E-CF-4 | The file is held by another app and may be in a cloud, or has no content of its own | Listed, and the screen says that it isn't read. It is never opened, also not for the comparison. The picker is asked for files on the phone only. | U, I |
+| E-CF-5 | A provider fails, in any way | As if the file were gone; the others stay. | U |
+| E-CF-6 | A file has no known size | Listed last; it isn't in the total, and the screen says so. | U |
+| E-CF-7 | The user stops, leaves the screen or leaves KeepClear while files are compared | Reading ends within one file. After leaving the screen nothing of it remains; after coming back, only what is still there. | U, UI |
+| E-CF-8 | Android ends KeepClear behind the picker | The answer opens the screen with the files that were picked now. Earlier ones are forgotten. | phone |
+| E-CF-9 | The phone has no file picker | KeepClear says that it couldn't be opened. | shared with E-AP |
+
 ### Apps and Android's own screens (maintenance S8c)
 
 | ID | Trigger | Behaviour | Test |

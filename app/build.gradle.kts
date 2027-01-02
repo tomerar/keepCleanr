@@ -99,6 +99,8 @@ dependencies {
     // G4a: the read-only gallery comparison (advisory; no file action, no network).
     implementation(project(":engine:gallery"))
     implementation(project(":core:gallery-android"))
+    // S13a: the content of files the user picks is compared by it.
+    implementation(project(":core:hash"))
     implementation(project(":core:safety"))
     implementation(libs.androidx.work.runtime.ktx)
     implementation(project(":core:model"))

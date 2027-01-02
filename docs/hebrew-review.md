@@ -11,7 +11,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 **new** and **changed** strings are new since the last review; `reviewed` ones are unchanged. After a review,
 `python3 scripts/hebrew-review.py --mark-reviewed` makes the current texts the new baseline.
 
-1223 Hebrew strings; 851 new since the last review (735 new, 116 changed).
+1237 Hebrew strings; 865 new since the last review (749 new, 116 changed).
 
 ## Contents
 
@@ -22,7 +22,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 - [Review (categories, groups, item preview)](#review-categories-groups-item-preview) (49, 23 new since last review)
 - [Swipe review](#swipe-review) (24, 17 new since last review)
 - [Similar photos](#similar-photos) (57, 57 new since last review)
-- [Downloads](#downloads) (64, 64 new since last review)
+- [Downloads](#downloads) (65, 65 new since last review)
 - [Move to backup and restore](#move-to-backup-and-restore) (259, 157 new since last review)
 - [Trash](#trash) (52, 25 new since last review)
 - [Apps](#apps) (44, 17 new since last review)
@@ -32,7 +32,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 - [Notifications](#notifications) (7, 5 new since last review)
 - [Device check (test builds)](#device-check-test-builds) (9, 1 new since last review)
 - [Launcher shortcuts](#launcher-shortcuts) (6, 6 new since last review)
-- [Other](#other) (232, 232 new since last review)
+- [Other](#other) (245, 245 new since last review)
 - [Explanations (why / if deleted)](#explanations-why--if-deleted) (96, 16 new since last review)
 - [Not used in code](#not-used-in-code) (2, 2 new since last review)
 
@@ -362,6 +362,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 
 | Key | English | עברית | Also | Status |
 |---|---|---|---|---|
+| `chosen_entry` | Look at files you choose | לבדוק קבצים שתבחרו |  | **new** (new since last review) |
 | `downloads_checked` | Last full scan: %1$s | סריקה מלאה אחרונה: %1$s | Home | **new** (new since last review) |
 | `downloads_empty_all` | There are no files in the folders checked. | אין קבצים בתיקיות שנבדקו. |  | **new** (new since last review) |
 | `downloads_empty_later` | Nothing was put off for later. | שום דבר לא נדחה למאוחר יותר. |  | **new** (new since last review) |
@@ -395,7 +396,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `downloads_noun_installer` | Install file | קובץ התקנה |  | **new** (new since last review) |
 | `downloads_noun_photo` | Photo | תמונה |  | **new** (new since last review) |
 | `downloads_noun_video` | Video | סרטון |  | **new** (new since last review) |
-| `downloads_open_system` | Open Android's Downloads | לפתוח את ההורדות של אנדרואיד |  | **new** (new since last review) |
+| `downloads_open_system` | Open Android's Downloads | לפתוח את ההורדות של אנדרואיד | Other | **new** (new since last review) |
 | `downloads_scope_all` | Every file in your Downloads folders, except ones still downloading. | כל הקבצים בתיקיות ההורדות, חוץ מאלה שעוד יורדים. |  | **new** (new since last review) |
 | `downloads_screen_title` | Downloads | הורדות |  | **new** (new since last review) |
 | `downloads_search` | Search by name | לחפש לפי שם |  | **new** (new since last review) |
@@ -886,7 +887,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `crash_share` | Share the report | לשתף את הדוח |  | **new** (new since last review) |
 | `crash_title` | KeepClear closed unexpectedly. Share a report? | KeepClear נסגר באופן לא צפוי. לשתף דוח? | Move to backup and restore | **new** (new since last review) |
 | `help_access_body` | With your permission to see photos and videos, KeepClear finds screenshots, big videos and what to back up. ⏎  ⏎ WhatsApp keeps its photos and videos in its own folder, and old phones and other apps leave folders behind. To see those, KeepClear asks for access to all files. It only reads them on this phone and never sends them anywhere. ⏎  ⏎ KeepClear also works without it: choose WhatsApp's folder once instead, and everything else stays as it is. ⏎  ⏎ You can turn the access off at any time in Android's settings. | בעזרת ההרשאה לראות תמונות וסרטונים, KeepClear מוצא צילומי מסך, סרטונים גדולים ומה כדאי לגבות. ⏎  ⏎ וואטסאפ שומר את התמונות והסרטונים בתיקייה משלו, וטלפונים ישנים ואפליקציות אחרות משאירים תיקיות מאחור. כדי לראות אותן KeepClear מבקש גישה לכל הקבצים. הוא רק קורא אותם בטלפון הזה ולא שולח אותם לשום מקום. ⏎  ⏎ KeepClear עובד גם בלי זה: אפשר לבחור פעם אחת את התיקייה של וואטסאפ במקום, וכל השאר נשאר כמו שהוא. ⏎  ⏎ אפשר לבטל את הגישה בכל זמן בהגדרות של אנדרואיד. |  | **new** (new since last review) |
-| `help_access_body_play` | With your permission to see photos and videos, KeepClear finds screenshots, big videos and what to back up. ⏎  ⏎ WhatsApp keeps its photos and videos in its own folder. To see it, KeepClear asks you to choose that folder once, in Android's own folder picker. It only reads what is there on this phone and never sends it anywhere. ⏎  ⏎ You can take the access back at any time in Android's settings. | בעזרת ההרשאה לראות תמונות וסרטונים, KeepClear מוצא צילומי מסך, סרטונים גדולים ומה כדאי לגבות. ⏎  ⏎ וואטסאפ שומר את התמונות והסרטונים בתיקייה משלו. כדי לראות אותה KeepClear מבקש לבחור אותה פעם אחת, בבוחר התיקיות של אנדרואיד. הוא רק קורא את מה שיש בה בטלפון הזה ולא שולח את זה לשום מקום. ⏎  ⏎ אפשר לבטל את הגישה בכל זמן בהגדרות של אנדרואיד. |  | **new** (new since last review) |
+| `help_access_body_play` | With your permission to see photos and videos, KeepClear finds screenshots, big videos and what to back up. ⏎  ⏎ Android doesn't show it documents, installers and archives. In Downloads you can choose such files yourself and see how much space each one takes. ⏎  ⏎ WhatsApp keeps its photos and videos in its own folder. To see it, KeepClear asks you to choose that folder once, in Android's own folder picker. It only reads what is there on this phone and never sends it anywhere. ⏎  ⏎ You can take the access back at any time in Android's settings. | בעזרת ההרשאה לראות תמונות וסרטונים, KeepClear מוצא צילומי מסך, סרטונים גדולים ומה כדאי לגבות. ⏎  ⏎ מסמכים, קובצי התקנה וקבצים דחוסים אנדרואיד לא מראה לו. בהורדות אפשר לבחור קבצים כאלה בעצמכם ולראות כמה מקום תופס כל אחד. ⏎  ⏎ וואטסאפ שומר את התמונות והסרטונים בתיקייה משלו. כדי לראות אותה KeepClear מבקש לבחור אותה פעם אחת, בבוחר התיקיות של אנדרואיד. הוא רק קורא את מה שיש בה בטלפון הזה ולא שולח את זה לשום מקום. ⏎  ⏎ אפשר לבטל את הגישה בכל זמן בהגדרות של אנדרואיד. |  | **new** (new since last review) |
 | `help_access_title` | Why KeepClear asks to see all files | למה צריך גישה לכל הקבצים |  | **new** (new since last review) |
 | `help_access_title_play` | Why KeepClear asks for access | למה צריך גישה |  | **new** (new since last review) |
 | `help_battery_steps` | If the phone keeps stopping the backup, allow it to run in the background. On this phone: | אם הטלפון עוצר את הגיבוי שוב ושוב, כדאי לאפשר לו לרוץ ברקע. בטלפון הזה: |  | **new** (new since last review) |
@@ -1038,6 +1039,19 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `changed_note` | Only files KeepClear could see on both days. "Less" doesn't always mean deleted: files may have moved to a memory card. | רק קבצים ש-KeepClear היה יכול לראות בשני הימים. „פחות” לא תמיד אומר שנמחק: ייתכן שקבצים עברו לכרטיס זיכרון. |  | **new** (new since last review) |
 | `changed_title` | What changed by kind | מה השתנה לפי סוג |  | **new** (new since last review) |
 | `check_reminder_text` | 3 months since the last check — connect the USB drive for another check | עברו 3 חודשים מהבדיקה האחרונה — לחבר את הדיסק און קי לבדיקה חוזרת |  | **new** (new since last review) |
+| `chosen_delete_note` | KeepClear doesn't delete files you choose here, because it couldn't restore them. You can delete them in Android's Downloads. Files deleted there may be gone for good. | ‏KeepClear לא מוחק קבצים שבחרתם כאן, כי לא היה יכול לשחזר אותם. אפשר למחוק אותם בהורדות של אנדרואיד. קבצים שנמחקים שם אולי נמחקים לצמיתות. |  | **new** (new since last review) |
+| `chosen_elsewhere` | [one] %1$s file belongs to another app and may not be on the phone. KeepClear doesn't read it. / [other] %1$s files belong to other apps and may not be on the phone. KeepClear doesn't read them. | [one] קובץ אחד שייך לאפליקציה אחרת, ואולי הוא לא בטלפון. KeepClear לא קורא אותו. / [two] שני קבצים שייכים לאפליקציות אחרות, ואולי הם לא בטלפון. KeepClear לא קורא אותם. / [other] %1$s קבצים שייכים לאפליקציות אחרות, ואולי הם לא בטלפון. KeepClear לא קורא אותם. |  | **new** (new since last review) |
+| `chosen_forgets` | KeepClear sees only the files you choose and forgets them when you leave this screen. It doesn't change them. | ‏KeepClear רואה רק את הקבצים שבחרתם, ושוכח אותם כשיוצאים מהמסך. הוא לא משנה אותם. |  | **new** (new since last review) |
+| `chosen_gone` | [one] %1$s file can't be seen any more, so it isn't shown. / [other] %1$s files can't be seen any more, so they aren't shown. | [one] קובץ אחד כבר לא נראה ל-KeepClear, ולכן הוא לא מופיע. / [two] שני קבצים כבר לא נראים ל-KeepClear, ולכן הם לא מופיעים. / [other] %1$s קבצים כבר לא נראים ל-KeepClear, ולכן הם לא מופיעים. |  | **new** (new since last review) |
+| `chosen_intro` | Android doesn't let KeepClear see documents, installers and archives here. You can choose some yourself: KeepClear shows how much space each one takes and can look for exact copies among them. | אנדרואיד לא מאפשר ל-KeepClear לראות כאן מסמכים, קובצי התקנה וקבצים דחוסים. אפשר לבחור קבצים כאלה בעצמכם: KeepClear מראה כמה מקום תופס כל אחד, ואפשר לחפש ביניהם עותקים זהים. |  | **new** (new since last review) |
+| `chosen_list` | The files, largest first | הקבצים, מהגדול לקטן |  | **new** (new since last review) |
+| `chosen_looking` | Looking at the files… | בודק את הקבצים… |  | **new** (new since last review) |
+| `chosen_maybe_one` | Android doesn't say where all of these are. Some may be one file that it shows in two places, and then deleting one deletes it everywhere. | אנדרואיד לא אומר איפה כל אחד מהם נמצא. אולי חלקם קובץ אחד שמופיע בשני מקומות, ואז מחיקה של אחד מוחקת אותו בכל מקום. |  | **new** (new since last review) |
+| `chosen_no_size` | [one] %1$s file has no known size, so it isn't in the total. / [other] %1$s files have no known size, so they aren't in the total. | [one] לקובץ אחד אין גודל ידוע, ולכן הוא לא בסכום. / [two] לשני קבצים אין גודל ידוע, ולכן הם לא בסכום. / [other] ל-%1$s קבצים אין גודל ידוע, ולכן הם לא בסכום. |  | **new** (new since last review) |
+| `chosen_pick` | Choose files | לבחור קבצים |  | **new** (new since last review) |
+| `chosen_pick_more` | Choose more files | לבחור עוד קבצים |  | **new** (new since last review) |
+| `chosen_same` | [one] %1$s file with this content / [other] %1$s files with exactly the same content | [one] קובץ אחד עם התוכן הזה / [two] שני קבצים עם אותו תוכן בדיוק / [other] %1$s קבצים עם אותו תוכן בדיוק |  | **new** (new since last review) |
+| `chosen_title` | Files you choose | קבצים שתבחרו |  | **new** (new since last review) |
 | `copies_changed` | Something changed on the phone since you chose. Please look again. | משהו השתנה בטלפון מאז שבחרתם. כדאי לבדוק שוב. |  | **new** (new since last review) |
 | `copies_confirm_note` | Right before that, KeepClear reads each file and the copy that stays once more. If one of them changed, nothing happens to it. | רגע לפני כן KeepClear קורא שוב כל קובץ ואת העותק שנשאר. אם אחד מהם השתנה, לא קורה לו כלום. |  | **new** (new since last review) |
 | `copies_done_none` | No exact copies were found. Files compared: %1$s. | לא נמצאו עותקים זהים. קבצים שהושוו: %1$s. |  | **new** (new since last review) |

@@ -30,6 +30,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -95,6 +96,21 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(state.summary) { copiesVm.controller.show(state.summary) }
                 LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
                     if (!isChangingConfigurations) copiesVm.controller.stop()
+                }
+                // S13a: files the user picks. The answer comes back to its screen, also when Android ended KeepClear
+                // behind the picker.
+                val chosenVm: ChosenFilesViewModel = viewModel()
+                val pickFiles = rememberLauncherForActivityResult(PickFiles()) { uris ->
+                    if (uris.isNotEmpty() &&
+                        vm.state.value.screens.last() != Screen.ChosenFiles
+                    ) {
+                        vm.open(Screen.ChosenFiles)
+                    }
+                    chosenVm.controller.add(uris.map { it.toString() })
+                }
+                LifecycleStartEffect(Unit) {
+                    chosenVm.controller.recheck()
+                    onStopOrDispose { if (!isChangingConfigurations) chosenVm.controller.stop() }
                 }
                 // S8b: the user's own groups, worked out again with every scan and every reminder.
                 val groupsVm: FileGroupsViewModel = viewModel()
@@ -343,6 +359,18 @@ class MainActivity : ComponentActivity() {
                                 onRemove = vm::clean,
                             ),
                         ),
+                        chosen = ChosenHost(
+                            flow = chosenVm.controller.state,
+                            actions = ChosenActions(
+                                onPick = {
+                                    vm.screenOpened(runCatching { pickFiles.launch(PickFiles.ANY) }.isSuccess)
+                                },
+                                onCompare = chosenVm.controller::compare,
+                                onStop = chosenVm.controller::stop,
+                                onLeave = chosenVm.controller::forget,
+                                onOpenSystemDownloads = { open(vm, SystemScreens.downloads()) },
+                            ),
+                        ),
                         gallery = GalleryHost(
                             flow = galleryVm.state,
                             actions = GalleryActions(
@@ -489,6 +517,7 @@ class MainActivity : ComponentActivity() {
                             onNoticeDone = vm::dismissDownloadsNotice,
                             onScanAgain = vm::scan,
                             onOpenSystemDownloads = { open(vm, SystemScreens.downloads()) },
+                            onChooseFiles = { vm.open(Screen.ChosenFiles) },
                         ),
                         appsActions = AppsActions(
                             onAllowUsageAccess = { open(vm, SystemScreens.usageAccess()) },

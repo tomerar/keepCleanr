@@ -45,6 +45,7 @@ All notable changes to KeepClear are documented here. Format: [Keep a Changelog]
 
 ### Added
 - Restore from a backup without All files access, also in the Google Play build: into a folder you choose on the phone. Every file is checked, nothing is replaced, and KeepClear gives the access to the folder up afterwards (maintenance S13b).
+- Files you choose: where KeepClear can't see documents, installers and archives, as in the Google Play build, you can pick some in Android's file picker, see how much space each one takes and look for exact copies among them. KeepClear changes nothing, doesn't read files of other apps, and forgets the list when you leave the screen (maintenance S13a).
 - Suggestions: what could be done next, each with its reason, the files it is about, what to know and how much it could free. They are worked out on the phone from the last scan and from what you decided, every file counts once, and nothing is selected or deleted because of them (maintenance S12).
 - What changed by kind: which kinds of files grew or shrank between two complete scans at least a week apart, only when KeepClear could see the same files on both days (maintenance S12).
 - Find exact copies: files with the same content, in any folder and under any name, when you ask for it. Nothing is selected for you, the last copy can't be chosen, and both files are read again before one goes to the trash (maintenance S10c).
