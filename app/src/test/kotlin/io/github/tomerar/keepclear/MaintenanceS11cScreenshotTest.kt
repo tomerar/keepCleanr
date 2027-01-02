@@ -52,32 +52,44 @@ class MaintenanceS11cScreenshotTest(private val locale: String, private val nigh
 
     @Test
     @Config(sdk = [36], qualifiers = "w320dp-h640dp-xhdpi")
-    fun smallIntro() = small { introPage(1) }
-
-    @Test
-    @Config(sdk = [36], qualifiers = "w320dp-h640dp-xhdpi")
-    fun smallSettings() = small { settings() }
-
-    @Test
-    @Config(sdk = [36], qualifiers = "w320dp-h640dp-xhdpi")
-    fun smallApps() = small { apps() }
-
-    @Test
-    @Config(sdk = [36], qualifiers = "w320dp-h640dp-xhdpi")
-    fun smallRestore() = small { restore() }
-
-    @Test
-    @Config(sdk = [36], qualifiers = "w320dp-h640dp-xhdpi")
-    fun smallHistory() = small {
-        show { HistoryScreen(H3ScreenshotTest.ownerHistory, onBack = {}, zone = ZoneId.of("UTC")) }
-        capture("history")
+    fun smallIntro() {
+        small { introPage(1) }
     }
 
     @Test
     @Config(sdk = [36], qualifiers = "w320dp-h640dp-xhdpi")
-    fun smallPreview() = small {
-        show { PreviewScreen(item, onBack = {}) }
-        capture("preview")
+    fun smallSettings() {
+        small { settings() }
+    }
+
+    @Test
+    @Config(sdk = [36], qualifiers = "w320dp-h640dp-xhdpi")
+    fun smallApps() {
+        small { apps() }
+    }
+
+    @Test
+    @Config(sdk = [36], qualifiers = "w320dp-h640dp-xhdpi")
+    fun smallRestore() {
+        small { restore() }
+    }
+
+    @Test
+    @Config(sdk = [36], qualifiers = "w320dp-h640dp-xhdpi")
+    fun smallHistory() {
+        small {
+            show { HistoryScreen(H3ScreenshotTest.ownerHistory, onBack = {}, zone = ZoneId.of("UTC")) }
+            capture("history")
+        }
+    }
+
+    @Test
+    @Config(sdk = [36], qualifiers = "w320dp-h640dp-xhdpi")
+    fun smallPreview() {
+        small {
+            show { PreviewScreen(item, onBack = {}) }
+            capture("preview")
+        }
     }
 
     companion object {

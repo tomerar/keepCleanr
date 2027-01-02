@@ -339,7 +339,6 @@
     <plurals name="space_days_missing">
         <item quantity="one">יום אחד בלי בדיקה</item>
         <item quantity="two">יומיים בלי בדיקה</item>
-        <item quantity="many">%1$s ימים בלי בדיקה</item>
         <item quantity="other">%1$s ימים בלי בדיקה</item>
     </plurals>
 

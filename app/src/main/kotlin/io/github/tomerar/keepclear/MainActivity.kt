@@ -129,8 +129,13 @@ class MainActivity : ComponentActivity() {
                 val reminderPermissionLauncher =
                     rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
                         notificationsOff = !granted
-                        val answer = mapOf(Manifest.permission.POST_NOTIFICATIONS to granted)
-                        if (RefusedAccess.onlyInSettings(answer, ::shouldShowRequestPermissionRationale)) {
+                        // Before Android 13 there is no such question, so there is no answer either.
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                            RefusedAccess.onlyInSettings(
+                                mapOf(Manifest.permission.POST_NOTIFICATIONS to granted),
+                                ::shouldShowRequestPermissionRationale,
+                            )
+                        ) {
                             refused = RefusedAccess.NOTIFICATIONS
                         }
                         onNotificationAnswer?.invoke(granted)

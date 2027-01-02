@@ -36,7 +36,7 @@ Nothing here is merged without the owner's approval. The pull requests build on 
 | S10a | Gallery test build from #96 on current main | TESTED | [#96](https://github.com/tomerar/keepCleanr/pull/96) | not run |
 | S10b | Gallery with All files access, read-only | NOT_STARTED | – | – |
 | S10c | More exact duplicates, read-only first | TESTED | [#104](https://github.com/tomerar/keepCleanr/pull/104) | not run |
-| S11c | The other journeys | IMPLEMENTED | – | not run |
+| S11c | The other journeys | TESTED | [#105](https://github.com/tomerar/keepCleanr/pull/105) | not run |
 | S12 | Recommendations, changes by category | NOT_STARTED | – | – |
 | S13 | Play documents and restore, SMB #36, Google Photos | NOT_STARTED | – | – |
 | S14 | Release-readiness audit | NOT_STARTED | – | – |

@@ -1158,7 +1158,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `space_days_end` | Today | היום |  | **new** (new since last review) |
 | `space_days_first` | The first measurement is from today. A line shows after another day. | המדידה הראשונה היא מהיום. הקו יופיע אחרי יום נוסף. |  | **new** (new since last review) |
 | `space_days_goal` | The dashed line is your goal of %1$s. | הקו המקווקו הוא היעד שבחרתם: %1$s. |  | **new** (new since last review) |
-| `space_days_missing` | [one] %1$s day without a check / [other] %1$s days without a check | [one] יום אחד בלי בדיקה / [two] יומיים בלי בדיקה / [many] %1$s ימים בלי בדיקה / [other] %1$s ימים בלי בדיקה |  | **new** (new since last review) |
+| `space_days_missing` | [one] %1$s day without a check / [other] %1$s days without a check | [one] יום אחד בלי בדיקה / [two] יומיים בלי בדיקה / [other] %1$s ימים בלי בדיקה |  | **new** (new since last review) |
 | `space_days_note` | Free space once a day, on days KeepClear checked. Other days stay empty. Everything on the phone changes it, not only KeepClear. | המקום הפנוי פעם ביום, בימים שבהם KeepClear בדק. ימים אחרים נשארים ריקים. הכול בטלפון משפיע עליו, לא רק KeepClear. |  | **new** (new since last review) |
 | `space_days_range` | Lowest %1$s · highest %2$s | הכי מעט %1$s · הכי הרבה %2$s |  | **new** (new since last review) |
 | `space_days_spoken` | Free space from %1$s to %2$s. Lowest %3$s, highest %4$s, last %5$s. | המקום הפנוי מ-%1$s עד %2$s. הכי מעט %3$s, הכי הרבה %4$s, ובסוף %5$s. |  | **new** (new since last review) |
