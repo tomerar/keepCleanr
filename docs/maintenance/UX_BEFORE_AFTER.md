@@ -131,3 +131,15 @@ Before, in Play: one sheet that said All files access is missing, and a button t
 | Does KeepClear keep the access? | – | No, and it says so |
 
 **What was given up.** One more question before the list, every time.
+
+## S13a · Files you choose
+
+Before: [Downloads in Play](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/downloads_first_iw_light_api36.png) said what it can't see, and sent people to Android's Downloads. After: [the way in](../../app/src/test/screenshots/downloads_first_iw_light_api36.png), [what it is](../../app/src/test/screenshots/chosen_empty_iw_light_api36.png), [the files](../../app/src/test/screenshots/chosen_ready_iw_light_api36.png) ([dark, English](../../app/src/test/screenshots/chosen_ready_en_dark_api36.png)), [exact copies](../../app/src/test/screenshots/chosen_done_iw_light_api36.png) ([320 dp and the largest text](../../app/src/test/screenshots/chosen_done_iw_light_font200_api36.png)).
+
+| Question | Before | After |
+|---|---|---|
+| Which of these documents takes the most space? | Another app | Pick them; the largest is first |
+| Is this the same file twice? | Open both and compare by eye | Compared byte for byte, when asked |
+| Can I delete it here? | Not said | No, why, and where |
+
+**What was given up.** It doesn't clean anything by itself: an honest look was possible, a deletion that can be undone was not.

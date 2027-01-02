@@ -75,6 +75,8 @@ fun AppScreens(
     fileGroups: FileGroupsHost = FileGroupsHost(),
     /** S10c: the search for exact copies. */
     copies: CopiesHost = CopiesHost(),
+    /** S13a: files the user picked. */
+    chosen: ChosenHost = ChosenHost(),
 ) {
     // F1b: system Back pops the shown tab's stack, then goes to the first tab; there it closes the app.
     BackHandler(enabled = Nav.handlesBack(state), onBack = onBack)
@@ -120,6 +122,7 @@ fun AppScreens(
                     spaceActions,
                     fileGroups,
                     copies,
+                    chosen,
                 )
             }
         }
@@ -269,6 +272,7 @@ private fun CurrentScreen(
     spaceActions: SpaceActions,
     fileGroups: FileGroupsHost,
     copies: CopiesHost,
+    chosen: ChosenHost,
 ) {
     val summary = state.summary
     // PR H3: Help's and Settings' links open screens only; "Restore from a backup" is the Backup tab's own flow.
@@ -385,6 +389,14 @@ private fun CurrentScreen(
                 onOpenTrash = safeActions.onOpenTrash,
                 result = result,
                 onBack = onBack,
+            )
+        }
+
+        Screen.ChosenFiles -> {
+            ChosenFilesScreen(
+                chosen.flow?.collectAsStateWithLifecycle()?.value ?: chosen.value,
+                chosen.actions,
+                onBack,
             )
         }
 

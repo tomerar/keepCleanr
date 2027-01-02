@@ -383,4 +383,32 @@
     <string name="refused_photos_body">After a refusal, Android may not ask again. On KeepClear\'s page in Android\'s settings, open \"Permissions\" and allow photos and videos.\n\nYou can go on without it: KeepClear shows what it can, and deletes nothing it can\'t see.</string>
     <string name="refused_notifications_title">Notifications are off</string>
     <string name="refused_notifications_body">After a refusal, Android may not ask again. Allow notifications for KeepClear in Android\'s settings, then turn this on here.\n\nYou can go on without it: everything else works the same.</string>
+
+    <!-- S13a: files the user picks in Android's own picker. -->
+    <string name="chosen_entry">Look at files you choose</string>
+    <string name="chosen_title">Files you choose</string>
+    <string name="chosen_intro">Android doesn\'t let KeepClear see documents, installers and archives here. You can choose some yourself: KeepClear shows how much space each one takes and can look for exact copies among them.</string>
+    <string name="chosen_forgets">KeepClear sees only the files you choose and forgets them when you leave this screen. It doesn\'t change them.</string>
+    <string name="chosen_pick">Choose files</string>
+    <string name="chosen_pick_more">Choose more files</string>
+    <string name="chosen_looking">Looking at the files…</string>
+    <string name="chosen_list">The files, largest first</string>
+    <plurals name="chosen_gone">
+        <item quantity="one">%1$s file can\'t be seen any more, so it isn\'t shown.</item>
+        <item quantity="other">%1$s files can\'t be seen any more, so they aren\'t shown.</item>
+    </plurals>
+    <plurals name="chosen_no_size">
+        <item quantity="one">%1$s file has no known size, so it isn\'t in the total.</item>
+        <item quantity="other">%1$s files have no known size, so they aren\'t in the total.</item>
+    </plurals>
+    <plurals name="chosen_elsewhere">
+        <item quantity="one">%1$s file belongs to another app and may not be on the phone. KeepClear doesn\'t read it.</item>
+        <item quantity="other">%1$s files belong to other apps and may not be on the phone. KeepClear doesn\'t read them.</item>
+    </plurals>
+    <plurals name="chosen_same">
+        <item quantity="one">%1$s file with this content</item>
+        <item quantity="other">%1$s files with exactly the same content</item>
+    </plurals>
+    <string name="chosen_maybe_one">Android doesn\'t say where all of these are. Some may be one file that it shows in two places, and then deleting one deletes it everywhere.</string>
+    <string name="chosen_delete_note">KeepClear doesn\'t delete files you choose here, because it couldn\'t restore them. You can delete them in Android\'s Downloads. Files deleted there may be gone for good.</string>
 </resources>

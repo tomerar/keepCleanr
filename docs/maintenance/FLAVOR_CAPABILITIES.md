@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # What each build can see and do
 
-2027-01-02 · S9.4, updated in S10c, S12 and S13b · [ADR 0005](../adr/0005-flavors-play-foss.md) decides the permissions, this page what follows from them. "Tested" means automated tests on a made-up phone in both flavors. **Nothing here was checked on a real phone yet** (M-1 to M-14).
+2027-01-02 · S9.4, updated in S10c, S12, S13a and S13b · [ADR 0005](../adr/0005-flavors-play-foss.md) decides the permissions, this page what follows from them. "Tested" means automated tests on a made-up phone in both flavors. **Nothing here was checked on a real phone yet** (M-1 to M-14).
 
 - **FOSS** (F-Droid, GitHub): All files access, and the list of installed apps.
 - **Google Play**: photos, videos and audio, plus WhatsApp's own folder when the user picks it. No All files access: Google doesn't list cleaners among its permitted uses ([research 05](../research/05-play-policy-and-flavors.md)).
@@ -19,7 +19,7 @@ FOSS without All files access behaves like the Play column, and its screens offe
 | Downloads | Everything in the folder, and what is new since the last review | **Only photos, videos and audio in it.** The screen says so and opens Android's own Downloads (added in S9) | `MaintenanceS9FlavorTest`, `MaintenanceS5ScreensTest` |
 | APK, APKS | Sees them. REVIEW, never pre-selected | **Not visible** | `MaintenanceS9FlavorTest` |
 | ZIP | Sees them. SAFE only when every file in it is also in the folder beside it, by content | **Not visible** | `FactEnricherTest`, `MaintenanceS9FlavorTest` |
-| PDF, documents | Sees them. REVIEW when old and in Downloads, otherwise only listed in the user's groups | **Not visible** | `MaintenanceS9FlavorTest` |
+| PDF, documents | Sees them. REVIEW when old and in Downloads, otherwise only listed in the user's groups | **Not visible**. The user can pick some and see sizes and exact copies, nothing more (S13a) | `MaintenanceS9FlavorTest`, `MaintenanceS13aTest` |
 | WhatsApp media | Sees the folder | After the user picks WhatsApp's folder in Android's picker; its own trash inside that folder | `WhatsAppFolderTest` |
 | WhatsApp chats and their backups | Protected, never offered | Protected, never offered | `core:safety` |
 | Exact copies under "Clean now" | A messenger's "Sent" files against the rest of the phone, by content | Only between files KeepClear can read by path, so in practice none | [Gallery](GALLERY_INTEGRATION.md) |
@@ -53,7 +53,7 @@ FOSS without All files access behaves like the Play column, and its screens offe
 ## Gaps, most important first
 
 1. **A restore in Play needs one more question and keeps less.** Done in S13b with a folder the user picks; what is left: files don't go back to their old folders, a memory card can't be the destination, and restored files get the day of the restore as their date. [How to get files back](../RECOVERY.md) says what to do by hand.
-2. **Play doesn't show documents, installers or archives in Downloads.** Android offers no permission for it below All files access, and its picker refuses the Download folder itself ([research 04](../research/04-android-apis.md)). S9 adds a button to Android's own Downloads. Asking Google for All files access would be a new decision (ADR 0005, research 05 §8.3), not a fix.
+2. **Play doesn't show documents, installers or archives in Downloads.** Android offers no permission for it below All files access, and its picker refuses the Download folder itself ([research 04](../research/04-android-apis.md)). S9 adds a button to Android's own Downloads, and S13a a screen for files the user picks there. KeepClear doesn't delete picked files: a single file's access reaches no trash, and deleting for good is not an option here. Asking Google for All files access would be a new decision (ADR 0005, research 05 §8.3), not a fix.
 3. **Exact copies among photos in Play**: done in S10c with "Find exact copies", through the library and without a new permission. A test covers the route with a stand-in for the library; a phone hasn't run it.
 
 No build asks for anything it didn't ask for before S9.

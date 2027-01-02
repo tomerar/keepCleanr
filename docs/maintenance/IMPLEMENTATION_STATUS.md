@@ -39,7 +39,7 @@ Nothing here is merged without the owner's approval. The pull requests build on 
 | S11c | The other journeys | TESTED | [#105](https://github.com/tomerar/keepCleanr/pull/105) | not run |
 | S12 | Suggestions that explain themselves, changes by kind | TESTED | [#106](https://github.com/tomerar/keepCleanr/pull/106) | not run |
 | S13b | Restore without All files access, recovery guide | TESTED | [#107](https://github.com/tomerar/keepCleanr/pull/107) | not run |
-| S13a | Files the user chooses, in Play | NOT_STARTED | – | – |
+| S13a | Files the user chooses, in Play | TESTED | [#108](https://github.com/tomerar/keepCleanr/pull/108) | not run |
 | S13c | Home backup, SMB #36, Google Photos | NOT_STARTED | – | – |
 | S14 | Release-readiness audit | NOT_STARTED | – | – |
 
@@ -393,3 +393,18 @@ CI found two more: the gallery said a stopped comparison could continue although
 - **Limits**: only the phone's own storage is accepted. Restored files get the day of the restore as their date. Opening SMB or Nextcloud to restore still writes the marker file there. Android ends the access when the restore screen closes, so a second restore asks again, on purpose.
 - **Needs a phone**: M-14. The provider of a real phone, its speed with hundreds of files and OxygenOS's picker are not known.
 - **Rollback**: revert; no stored format changed.
+
+## S13a: files the user picks
+
+- **User problem**: the Play build can't see documents, installers and archives, which is most of what fills Downloads. It said so and sent people to Android's Downloads.
+- **Requirements**: REV-16 (new), E-CF-1…9 (new), SAFETY-1, PRIV-1; backlog S13a; P01, P02, P04, P09, P14, P15 (nothing here changes a file, so test mode and the real one are the same).
+- **What it does**: Android's file picker, several files at once, no permission. Sizes and total, largest first; on request, which have the same content, by SHA-256 of all of it. Only files on the phone with the size of another one are read.
+- **What it doesn't, and why**: no deletion. A file's own address lets an app delete it for good (`DocumentsContract.deleteDocument`) and not move it to a trash, and rule 2 allows no such deletion. Whether to offer it behind "Delete for good" is the owner's decision. Nothing is opened or installed.
+- **One file, two addresses**: Android's picker shows a file under Downloads, Images and its folder, each with its own address. KeepClear says so instead of calling it a copy, unless it knows both places.
+- **Session access**: no address is kept and no lasting access is asked for. Coming back to KeepClear looks at every file again; what is gone leaves the screen.
+- **Code**: `ChosenFiles.kt` (`ChosenFilesController`, pure but for `AndroidChosenSource`), `ChosenFilesScreen.kt`. `ChosenSource` can only look and read.
+- **Found by the tests while building it**: one file without a known size emptied the whole list; a stop in the very first moment of a comparison was lost. Both are fixed and tested.
+- **Tests**: `MaintenanceS13aTest`, `MaintenanceS13aScreensTest`, `MaintenanceS13aScreenshotTest`, both flavors.
+- **Limits**: a provider that never answers keeps "Looking at the files…" on the screen until the user leaves. Not in totals, suggestions or groups, on purpose.
+- **Needs a phone**: M-15. OxygenOS's picker, and what its providers say about size and date, are not known.
+- **Rollback**: revert; nothing is stored.

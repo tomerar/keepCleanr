@@ -397,4 +397,36 @@
     <string name="refused_photos_body">אחרי סירוב, אנדרואיד לא תמיד שואל שוב. בדף של KeepClear בהגדרות של אנדרואיד אפשר לפתוח את „הרשאות” ולאשר תמונות וסרטונים.\n\nאפשר להמשיך גם בלי זה: KeepClear מציג את מה שהוא יכול, ולא מוחק שום דבר שהוא לא רואה.</string>
     <string name="refused_notifications_title">ההתראות כבויות</string>
     <string name="refused_notifications_body">אחרי סירוב, אנדרואיד לא תמיד שואל שוב. אפשר לאשר התראות ל-KeepClear בהגדרות של אנדרואיד, ואז להפעיל את זה כאן.\n\nאפשר להמשיך גם בלי זה: כל השאר עובד כרגיל.</string>
+
+    <!-- S13a: files the user picks in Android's own picker. -->
+    <string name="chosen_entry">לבדוק קבצים שתבחרו</string>
+    <string name="chosen_title">קבצים שתבחרו</string>
+    <string name="chosen_intro">אנדרואיד לא מאפשר ל-KeepClear לראות כאן מסמכים, קובצי התקנה וקבצים דחוסים. אפשר לבחור קבצים כאלה בעצמכם: KeepClear מראה כמה מקום תופס כל אחד, ואפשר לחפש ביניהם עותקים זהים.</string>
+    <string name="chosen_forgets">‏KeepClear רואה רק את הקבצים שבחרתם, ושוכח אותם כשיוצאים מהמסך. הוא לא משנה אותם.</string>
+    <string name="chosen_pick">לבחור קבצים</string>
+    <string name="chosen_pick_more">לבחור עוד קבצים</string>
+    <string name="chosen_looking">בודק את הקבצים…</string>
+    <string name="chosen_list">הקבצים, מהגדול לקטן</string>
+    <plurals name="chosen_gone">
+        <item quantity="one">קובץ אחד כבר לא נראה ל-KeepClear, ולכן הוא לא מופיע.</item>
+        <item quantity="two">שני קבצים כבר לא נראים ל-KeepClear, ולכן הם לא מופיעים.</item>
+        <item quantity="other">%1$s קבצים כבר לא נראים ל-KeepClear, ולכן הם לא מופיעים.</item>
+    </plurals>
+    <plurals name="chosen_no_size">
+        <item quantity="one">לקובץ אחד אין גודל ידוע, ולכן הוא לא בסכום.</item>
+        <item quantity="two">לשני קבצים אין גודל ידוע, ולכן הם לא בסכום.</item>
+        <item quantity="other">ל-%1$s קבצים אין גודל ידוע, ולכן הם לא בסכום.</item>
+    </plurals>
+    <plurals name="chosen_elsewhere">
+        <item quantity="one">קובץ אחד שייך לאפליקציה אחרת, ואולי הוא לא בטלפון. KeepClear לא קורא אותו.</item>
+        <item quantity="two">שני קבצים שייכים לאפליקציות אחרות, ואולי הם לא בטלפון. KeepClear לא קורא אותם.</item>
+        <item quantity="other">%1$s קבצים שייכים לאפליקציות אחרות, ואולי הם לא בטלפון. KeepClear לא קורא אותם.</item>
+    </plurals>
+    <plurals name="chosen_same">
+        <item quantity="one">קובץ אחד עם התוכן הזה</item>
+        <item quantity="two">שני קבצים עם אותו תוכן בדיוק</item>
+        <item quantity="other">%1$s קבצים עם אותו תוכן בדיוק</item>
+    </plurals>
+    <string name="chosen_maybe_one">אנדרואיד לא אומר איפה כל אחד מהם נמצא. אולי חלקם קובץ אחד שמופיע בשני מקומות, ואז מחיקה של אחד מוחקת אותו בכל מקום.</string>
+    <string name="chosen_delete_note">‏KeepClear לא מוחק קבצים שבחרתם כאן, כי לא היה יכול לשחזר אותם. אפשר למחוק אותם בהורדות של אנדרואיד. קבצים שנמחקים שם אולי נמחקים לצמיתות.</string>
 </resources>

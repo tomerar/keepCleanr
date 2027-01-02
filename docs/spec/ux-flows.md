@@ -399,6 +399,13 @@ Entry: „למצוא עותקים זהים” in the review hub and under "What 
 - Nothing is selected and no copy is recommended: which place is the right one is the user's to know.
 - The editable confirmation of 4.3, with one more line: both files are read again right before.
 
+### 4.3b Files you choose (REV-16, maintenance S13a)
+
+- **Way in**: Downloads, where it says that only photos, videos and audio are visible: "Look at files you choose". It isn't there with All files access.
+- **First**: what it is for, that KeepClear forgets the files afterwards, and "Choose files". Android's picker opens at Downloads and takes several at once.
+- **Then**: the number and total size, "Look for exact copies" when at least two have the same size, "Choose more files", and the files from the largest to the smallest.
+- **Copies** come above the list, in cards. There is nothing to select. Under the list: why KeepClear doesn't delete these, and Android's Downloads, where it can be done.
+
 ### 4.4 Old-phone leftovers detail
 Each folder row shows what's inside ("1,840 photos, 220 voice recordings, 12 apps' data") and per-folder actions `[Look inside]`, `[Move]`, `[Delete]`. The old `/sdcard/WhatsApp` shows a lock row: "Databases and Backups inside are your old chats. KeepClear won't delete them." / "Databases ו-Backups שבתוכה הם הצ'אטים הישנים שלך. KeepClear לא ימחק אותם."
 

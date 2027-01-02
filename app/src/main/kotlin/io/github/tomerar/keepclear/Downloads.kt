@@ -46,6 +46,8 @@ class DownloadsActions(
     val onScanAgain: () -> Unit = {},
     /** S9: Android's own Downloads, where documents, installers and archives can be seen too. */
     val onOpenSystemDownloads: () -> Unit = {},
+    /** S13a: the screen for files the user picks. */
+    val onChooseFiles: () -> Unit = {},
 )
 
 /** When „להזכיר מאוחר יותר” brings a file back: the start of that day, in the phone's own time zone. */

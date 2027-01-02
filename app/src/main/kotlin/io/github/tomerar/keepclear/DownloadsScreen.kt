@@ -45,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -440,6 +441,12 @@ private fun Status(
                 Modifier.testTag("downloadsOpenSystem"),
                 style = KcButtonStyle.Text,
             )
+            KcButton(
+                stringResource(R.string.chosen_entry),
+                actions.onChooseFiles,
+                Modifier.testTag("downloadsChooseFiles"),
+                style = KcButtonStyle.Text,
+            )
         } else {
             Text(
                 stringResource(R.string.downloads_scope_all),
@@ -592,21 +599,23 @@ private fun DownloadRow(
 /** A picture or a video shows itself; everything else the sign of its kind, never the icon of an app. */
 @Composable
 internal fun FilePicture(item: ClassifiedItem, type: FileType) {
-    val icon = when (type) {
-        FileType.INSTALLERS -> KcIcons.Installer
-        FileType.ARCHIVES -> KcIcons.Move
-        FileType.DOCUMENTS -> KcIcons.Document
-        FileType.PHOTOS -> KcIcons.Image
-        FileType.VIDEOS -> KcIcons.Video
-        FileType.AUDIO -> KcIcons.Audio
-        FileType.OTHER -> KcIcons.File
-    }
     Box(contentAlignment = Alignment.Center) {
-        RowBadge(icon)
+        RowBadge(typeIcon(type))
         if (type == FileType.PHOTOS || type == FileType.VIDEOS) {
             Box(Modifier.size(40.dp).clip(KcShapes.thumbnail)) { Thumb(item, 40, showName = false) }
         }
     }
+}
+
+@Composable
+internal fun typeIcon(type: FileType): ImageVector = when (type) {
+    FileType.INSTALLERS -> KcIcons.Installer
+    FileType.ARCHIVES -> KcIcons.Move
+    FileType.DOCUMENTS -> KcIcons.Document
+    FileType.PHOTOS -> KcIcons.Image
+    FileType.VIDEOS -> KcIcons.Video
+    FileType.AUDIO -> KcIcons.Audio
+    FileType.OTHER -> KcIcons.File
 }
 
 private fun typeNoun(type: FileType): Int = when (type) {

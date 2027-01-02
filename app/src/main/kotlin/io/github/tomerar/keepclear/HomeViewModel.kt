@@ -239,6 +239,9 @@ sealed interface Screen {
     /** Maintenance S5, S11b: the download folders in one list: what is new, everything, and what was put off. */
     data object Downloads : Screen
 
+    /** S13a: files the user picks in Android's own picker. */
+    data object ChosenFiles : Screen
+
     data class Group(val ruleId: String, val category: Category) : Screen
 
     data class Preview(val path: String, val ruleId: String, val category: Category) : Screen
