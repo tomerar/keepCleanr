@@ -12,6 +12,7 @@ import io.github.tomerar.keepclear.engine.classify.Total
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
@@ -42,7 +43,12 @@ class MaintenanceS9GalleryTest {
 
     private lateinit var p: MaintenancePhone
     private val fakes = GalleryFakes()
-    private val work = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** One thing at a time, like the main thread the app's controller runs on. */
+    private val work = CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1))
+
+    private fun act(block: () -> Unit) = runBlocking(work.coroutineContext.minusKey(Job)) { block() }
+
     private val memory = "$ROOT/DCIM/Camera/beach.jpg"
     private val saved = "$ROOT/Download/beach.jpg"
     private val again = "$ROOT/Download/beach (1).jpg"
@@ -179,11 +185,11 @@ class MaintenanceS9GalleryTest {
             },
             scope = work,
         )
-        controller.start(old, scanComplete = true)
+        act { controller.start(old, scanComplete = true) }
         TestApp.awaitMain("compared") { controller.state.value.phase == GalleryPhase.DONE }
-        controller.sync(old)
+        act { controller.sync(old) }
         TestApp.awaitMain("the older one waits") { calls.get() == 2 }
-        controller.sync(null)
+        act { controller.sync(null) }
         TestApp.awaitMain("the newer one is shown") { controller.state.value.groups.isEmpty() }
         first.complete(Unit)
         TestApp.settle(200)
@@ -206,9 +212,9 @@ class MaintenanceS9GalleryTest {
             },
             scope = work,
         )
-        controller.start(old, scanComplete = true)
+        act { controller.start(old, scanComplete = true) }
         TestApp.awaitMain("the comparison waits") { calls.get() == 1 }
-        controller.sync(null)
+        act { controller.sync(null) }
         TestApp.awaitMain("the newer scan was asked") { calls.get() == 2 }
         TestApp.settle(200)
         first.complete(Unit)

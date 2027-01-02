@@ -24,9 +24,11 @@ import io.github.tomerar.keepclear.engine.gallery.SourceKey
 import io.github.tomerar.keepclear.engine.gallery.SourceVersion
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.job
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -54,6 +56,10 @@ class G4bGalleryReviewTest {
 
     /** One thing at a time, like the main thread the app's controller runs on. */
     private val work = CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1))
+
+    /** What the user does, on that same thread: nothing of the controller's own runs in the middle of it. */
+    private fun act(block: () -> Unit) = runBlocking(work.coroutineContext.minusKey(Job)) { block() }
+
     private val coordinator by lazy { fakes.coordinator() }
     private val controller = GalleryController(
         coordinator = { coordinator },
@@ -92,7 +98,7 @@ class G4bGalleryReviewTest {
     }
 
     private fun compared(items: List<ClassifiedItem> = library()): GalleryUi {
-        controller.start(GalleryFakes.summary(items), scanComplete = true)
+        act { controller.start(GalleryFakes.summary(items), scanComplete = true) }
         // Until the new comparison begins, the last one is still shown as done. Only the follower stays when it ends.
         val end = System.currentTimeMillis() + 10_000
         while (work.coroutineContext.job.children.count { it.isActive } > 1 && System.currentTimeMillis() < end) {
@@ -116,19 +122,19 @@ class G4bGalleryReviewTest {
         assertTrue("nothing preselected", done.groups.all { it.chosen.isEmpty() })
         val memory = done.groupWith(1)
         assertEquals("the memory is never offered, the saved copy is", setOf(path(2)), memory.choosable)
-        controller.toggleChoice(memory.id, path(1))
+        act { controller.toggleChoice(memory.id, path(1)) }
         assertTrue("a memory can't be chosen", controller.state.value.groupWith(1).chosen.isEmpty())
-        controller.toggleChoice(memory.id, path(2))
+        act { controller.toggleChoice(memory.id, path(2)) }
         assertEquals(setOf(path(2)), controller.state.value.groupWith(1).chosen)
 
         val pair = done.groupWith(3)
         assertEquals(setOf(path(3), path(4)), pair.choosable)
-        controller.toggleChoice(pair.id, path(3))
+        act { controller.toggleChoice(pair.id, path(3)) }
         val after = controller.state.value.groupWith(3)
         assertEquals("the last photo of the pair is not offered", emptySet<String>(), after.choosable)
-        controller.toggleChoice(pair.id, path(4))
+        act { controller.toggleChoice(pair.id, path(4)) }
         assertEquals("choosing every member is impossible", setOf(path(3)), controller.state.value.groupWith(3).chosen)
-        controller.toggleChoice(pair.id, path(3))
+        act { controller.toggleChoice(pair.id, path(3)) }
         assertTrue("a second tap un-chooses", controller.state.value.groupWith(3).chosen.isEmpty())
     }
 
@@ -136,19 +142,19 @@ class G4bGalleryReviewTest {
     fun `choices live in this session only and are bound to the group version and the photos as compared`() {
         val done = compared()
         val pair = done.groupWith(3)
-        controller.toggleChoice(pair.id, path(3))
+        act { controller.toggleChoice(pair.id, path(3)) }
         // A new scan says photo 3 changed (another size): it leaves the group and its choice is dropped (E-G07).
         val changed = library().map {
             if (it.item.path == path(3)) it.copy(item = it.item.copy(size = it.item.size + 1)) else it
         }
-        controller.sync(GalleryFakes.summary(changed))
+        act { controller.sync(GalleryFakes.summary(changed)) }
         val synced = until { s -> s.groups.none { g -> g.members.any { it.item.item.path == path(3) } } }
         assertTrue(synced.groups.all { it.chosen.isEmpty() })
 
         // A new comparison starts with nothing chosen (GAL-9: nothing carried onto a new version).
-        controller.sync(GalleryFakes.summary(library()))
+        act { controller.sync(GalleryFakes.summary(library())) }
         val again = compared()
-        controller.toggleChoice(again.groupWith(3).id, path(4))
+        act { controller.toggleChoice(again.groupWith(3).id, path(4)) }
         compared()
         assertTrue(controller.state.value.groups.all { it.chosen.isEmpty() })
 
@@ -166,9 +172,9 @@ class G4bGalleryReviewTest {
         val items = library()
         val summary = GalleryFakes.summary(items)
         val before = summary.total(Category.REVIEW)
-        controller.start(summary, scanComplete = true)
+        act { controller.start(summary, scanComplete = true) }
         val done = until { it.phase == GalleryPhase.DONE }
-        controller.toggleChoice(done.groupWith(3).id, path(3))
+        act { controller.toggleChoice(done.groupWith(3).id, path(3)) }
         assertEquals(before, summary.total(Category.REVIEW))
     }
 
@@ -178,7 +184,7 @@ class G4bGalleryReviewTest {
     fun `the plan moves only the chosen REVIEW photo to the trash with the group's kept photo as evidence`() {
         val done = compared()
         val memory = done.groupWith(1)
-        controller.toggleChoice(memory.id, path(2))
+        act { controller.toggleChoice(memory.id, path(2)) }
         val disposal = controller.disposal(memory.id)!!
         val plan = GalleryReview.plan("p", disposal)!!
         val op = plan.ops.single()
@@ -320,7 +326,7 @@ class G4bGalleryReviewTest {
 
     private fun chosenDisposal(): GalleryDisposal {
         val group = compared().groupWith(1)
-        controller.toggleChoice(group.id, path(2))
+        act { controller.toggleChoice(group.id, path(2)) }
         return controller.disposal(group.id)!!
     }
 
