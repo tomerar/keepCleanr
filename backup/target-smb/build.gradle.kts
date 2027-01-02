@@ -33,4 +33,9 @@ dependencies {
     implementation(libs.bouncycastle.bcprov)
     implementation(libs.kotlinx.coroutines.core)
     testImplementation(libs.junit4)
+    // S13c: whole backups and restores against the real Samba, with the connection cut on the way.
+    testImplementation(testFixtures(project(":core:storage-api")))
+    testImplementation(project(":engine:move"))
+    testImplementation(testFixtures(project(":engine:move")))
+    testImplementation(project(":engine:restore"))
 }

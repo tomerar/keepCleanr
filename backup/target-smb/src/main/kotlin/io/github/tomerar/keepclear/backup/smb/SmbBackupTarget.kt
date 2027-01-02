@@ -15,6 +15,7 @@ import com.hierynomus.smbj.auth.AuthenticationContext
 import com.hierynomus.smbj.connection.Connection
 import com.hierynomus.smbj.session.SMB2GuestSigningRequiredException
 import com.hierynomus.smbj.session.Session
+import com.hierynomus.smbj.share.DiskEntry
 import com.hierynomus.smbj.share.DiskShare
 import io.github.tomerar.keepclear.backup.BackupTarget
 import io.github.tomerar.keepclear.backup.TargetCaps
@@ -33,6 +34,7 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.EnumSet
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 /** Where an SMB backup goes: what the user typed on the phone (M15). The password is never logged. */
@@ -194,6 +196,10 @@ class SmbBackupTarget(
         .withSigningRequired(!location.isGuest)
         // D3: SMB3 encryption whenever the server offers it (smbj then encrypts instead of signing).
         .withEncryptData(true)
+        // S13c, issue #36: smbj 0.15 otherwise answers a second look at a folder from its memory, on servers with SMB3
+        // directory leases (Windows, Samba since 4.22), until the server's notice of a change has come in. It also
+        // keeps the folder open there. What KeepClear says about a backup must come from the server, every time.
+        .withDirectoryLeasingEnabled(false)
         // D3: refuses this phone's own addresses, after DNS, right before connecting.
         // (Connecting waits at most 5 s, like smbj's own default, so a computer that is off is noticed quickly.)
         .withSocketFactory(ThisDevice.socketFactory(location.hosts, minOf(timeoutSeconds * 1000, 5_000L).toInt()))
@@ -336,7 +342,9 @@ class SmbBackupTarget(
             smbPath(rel),
             EnumSet.of(AccessMask.GENERIC_WRITE),
             EnumSet.of(FileAttributes.FILE_ATTRIBUTE_NORMAL),
-            EnumSet.noneOf(SMB2ShareAccess::class.java),
+            // S13c: when the Wi-Fi goes away, the server keeps this open until it notices, and that can take long. So
+            // that the next try can take the unfinished file away meanwhile, deleting isn't refused to others.
+            EnumSet.of(SMB2ShareAccess.FILE_SHARE_DELETE),
             // Never overwrite (MOVE-6): fails with OBJECT_NAME_COLLISION if the name is taken.
             SMB2CreateDisposition.FILE_CREATE,
             EnumSet.of(SMB2CreateOptions.FILE_NON_DIRECTORY_FILE),
@@ -364,9 +372,10 @@ class SmbBackupTarget(
     override suspend fun rename(fromRel: String, toRel: String) = io(fromRel) { share ->
         share.openFile(
             smbPath(fromRel),
-            EnumSet.of(AccessMask.DELETE, AccessMask.GENERIC_READ),
+            EnumSet.of(AccessMask.DELETE, AccessMask.FILE_READ_ATTRIBUTES),
             null,
-            EnumSet.noneOf(SMB2ShareAccess::class.java),
+            // S13c: a virus scanner on the computer may be reading the new file at this moment.
+            SMB2ShareAccess.ALL,
             SMB2CreateDisposition.FILE_OPEN,
             null,
         ).use { it.rename(smbPath(toRel), false) }
@@ -392,7 +401,7 @@ class SmbBackupTarget(
             p,
             EnumSet.of(AccessMask.GENERIC_READ),
             null,
-            EnumSet.of(SMB2ShareAccess.FILE_SHARE_READ),
+            EnumSet.of(SMB2ShareAccess.FILE_SHARE_READ, SMB2ShareAccess.FILE_SHARE_DELETE),
             SMB2CreateDisposition.FILE_OPEN,
             EnumSet.of(SMB2CreateOptions.FILE_NON_DIRECTORY_FILE),
         )
@@ -412,13 +421,45 @@ class SmbBackupTarget(
         }
     }
 
+    /**
+     * Gone when this returns (S13c, issue #36). A server removes an item when the last program that has it open lets go,
+     * and says "done" before that. So KeepClear first asks for it alone: then nobody else has it, and it goes at once.
+     * A **file** that is open elsewhere (also by this phone's own connection that broke off) gets another name first, so
+     * that its name is free now and the rest goes when it is let go. An open **folder** stays, with an error.
+     */
     override suspend fun delete(rel: String) = io(rel) { share ->
         val p = smbPath(rel)
         when {
-            share.folderExists(p) -> share.rmdir(p, false)
-            share.fileExists(p) -> share.rm(p)
+            share.folderExists(p) -> share.open(p, folder = true, alone = true).use { it.deleteOnClose() }
+
+            share.fileExists(p) -> try {
+                share.open(p, folder = false, alone = true).use { it.deleteOnClose() }
+            } catch (e: SMBApiException) {
+                if (e.status != NtStatus.STATUS_SHARING_VIOLATION) throw e
+                share.open(p, folder = false, alone = false).use {
+                    it.rename(smbPath(asideOf(rel)), false)
+                    it.deleteOnClose()
+                }
+            }
+
             else -> throw StorageException.NotFound(kpath(rel))
         }
+    }
+
+    private fun DiskShare.open(path: String, folder: Boolean, alone: Boolean): DiskEntry = open(
+        path,
+        EnumSet.of(AccessMask.DELETE),
+        null,
+        if (alone) EnumSet.noneOf(SMB2ShareAccess::class.java) else SMB2ShareAccess.ALL,
+        SMB2CreateDisposition.FILE_OPEN,
+        EnumSet.of(
+            if (folder) SMB2CreateOptions.FILE_DIRECTORY_FILE else SMB2CreateOptions.FILE_NON_DIRECTORY_FILE,
+        ),
+    )
+
+    private fun asideOf(rel: String): String {
+        val dir = rel.substringBeforeLast('/', "")
+        return (if (dir.isEmpty()) "" else "$dir/") + ".kc-tmp-gone-" + UUID.randomUUID()
     }
 
     override suspend fun list(relDir: String): List<Stat> = io(relDir) { share ->

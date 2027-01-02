@@ -32,6 +32,14 @@ class SmbSecurityTest {
     }
 
     @Test
+    fun `folder listings come from the server, never from memory (issue 36)`() {
+        // CI's Samba has no directory leases yet, so only this catches a library that turns them on again.
+        assertFalse(
+            target(SmbLocation("nas", "photos", user = "me", password = "pw")).config().isDirectoryLeasingEnabled,
+        )
+    }
+
+    @Test
     fun `a user's session that is unsigned or quietly a guest is refused, a guest place is not`() {
         assertNull(SmbSessionCheck.problem(false, guest = false, anonymous = false, signed = true, encrypted = false))
         assertNull(SmbSessionCheck.problem(false, guest = false, anonymous = false, signed = false, encrypted = true))
