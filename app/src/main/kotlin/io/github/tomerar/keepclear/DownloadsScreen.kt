@@ -43,7 +43,9 @@ import io.github.tomerar.keepclear.core.designsystem.component.InfoSheet
 import io.github.tomerar.keepclear.core.designsystem.component.KcButton
 import io.github.tomerar.keepclear.core.designsystem.component.KcButtonStyle
 import io.github.tomerar.keepclear.core.designsystem.component.KcCard
+import io.github.tomerar.keepclear.core.designsystem.component.KcListRow
 import io.github.tomerar.keepclear.core.designsystem.component.NoticeBar
+import io.github.tomerar.keepclear.core.designsystem.component.RowBadge
 import io.github.tomerar.keepclear.core.i18n.R
 import io.github.tomerar.keepclear.engine.classify.DownloadKind
 import io.github.tomerar.keepclear.engine.classify.DownloadsReview
@@ -73,44 +75,24 @@ internal fun dayText(millis: Long): String = Bidi.isolate(
 private fun totalSentence(id: Int, total: Total, vararg more: Any): String =
     pluralStringResource(id, total.files, Bidi.isolate(totalText(total)), *more)
 
-/** The one Home entry (U1, U3): a fact and a way in. Nothing is shown before the first scan. */
+/** Downloads on Home (U1, U3): always in the same place, with a fact and a way in. Nothing before the first scan. */
 @Composable
-internal fun DownloadsCard(state: HomeUiState, onOpen: () -> Unit) {
-    val ui = state.downloads ?: return
+internal fun DownloadsRow(ui: DownloadsUi, onOpen: () -> Unit) {
     val review = ui.review
     val existing = review.existing
-    KcCard(onClick = onOpen, modifier = Modifier.testTag("openDownloads")) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.downloads_title), style = MaterialTheme.typography.titleMedium)
-                Text(
-                    when {
-                        review.pending.files > 0 -> totalSentence(R.plurals.downloads_home_ready, review.pending)
-                        !ui.upToDate -> stringResource(R.string.downloads_not_up_to_date)
-                        ui.firstLook -> stringResource(R.string.downloads_first_look)
-                        existing != null -> stringResource(R.string.downloads_home_existing, totalText(existing.total))
-                        else -> stringResource(R.string.downloads_nothing_new)
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.testTag("downloadsLine"),
-                )
-            }
-            Icon(KcIcons.Chevron, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
-
-/** U1: what is shown may be older than today; a full scan that just ended says so itself. */
-@Composable
-internal fun LastChecked(state: HomeUiState) {
-    val at = state.lastCheckedAt ?: return
-    if ((state.scan as? ScanState.Done)?.complete == true) return
-    Text(
-        stringResource(R.string.downloads_checked, dayText(at)),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.testTag("lastChecked"),
+    KcListRow(
+        title = stringResource(R.string.downloads_title),
+        modifier = Modifier.testTag("openDownloads"),
+        supporting = when {
+            review.pending.files > 0 -> totalSentence(R.plurals.downloads_home_ready, review.pending)
+            !ui.upToDate -> stringResource(R.string.downloads_not_up_to_date)
+            ui.firstLook -> stringResource(R.string.downloads_first_look)
+            existing != null -> stringResource(R.string.downloads_home_existing, totalText(existing.total))
+            else -> stringResource(R.string.downloads_nothing_new)
+        },
+        supportingModifier = Modifier.testTag("downloadsLine"),
+        onClick = onOpen,
+        badge = { RowBadge(KcIcons.File) },
     )
 }
 

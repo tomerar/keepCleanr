@@ -66,8 +66,15 @@ data class DownloadsReview(
     val newestAt: Long? = null,
     /** The evidence behind every item above, by path. */
     val entries: Map<String, ReviewEntry> = emptyMap(),
+    /** What waits because its "remind me later" day came, by path. */
+    val due: Set<String> = emptySet(),
 ) {
     val pending: Total get() = groups.fold(Total()) { t, g -> Total(t.files + g.total.files, t.bytes + g.total.bytes) }
+
+    /** Everything that waits arrived after KeepClear first looked, and nobody has decided about any of it before. */
+    val allNew: Boolean get() = groups.isNotEmpty() && groups.all { g ->
+        g.items.all { entries[it.item.path]?.arrival == Arrival.NEW && it.item.path !in due }
+    }
 
     fun group(groupId: String): GroupSummary? = (groups + listOfNotNull(existing)).firstOrNull { it.ruleId == groupId }
 
@@ -79,6 +86,7 @@ data class DownloadsReview(
             groups = groups.mapNotNull { g -> group(g.ruleId, g.items.filter { it.item.path !in paths }) },
             existing = existing?.let { g -> group(g.ruleId, g.items.filter { it.item.path !in paths }) },
             entries = entries - paths,
+            due = due - paths,
         )
     }
 
@@ -103,6 +111,7 @@ data class DownloadsReview(
             val pending = mutableListOf<ClassifiedItem>()
             val existing = mutableListOf<ClassifiedItem>()
             val entries = HashMap<String, ReviewEntry>()
+            val due = HashSet<String>()
             var later = Total()
             var nextDueAt: Long? = null
             var newestAt: Long? = null
@@ -114,6 +123,7 @@ data class DownloadsReview(
                 when {
                     ReviewLedger.isPending(entry, decision, now) -> {
                         pending += item
+                        if (decision?.kind == ReviewDecision.Kind.LATER) due += item.item.path
                         newestAt = maxOf(newestAt ?: 0, entry.versionSeenAt, decision?.dueAt ?: 0)
                     }
 
@@ -141,6 +151,7 @@ data class DownloadsReview(
                 nextDueAt = nextDueAt,
                 newestAt = newestAt,
                 entries = entries,
+                due = due,
             )
         }
 

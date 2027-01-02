@@ -333,7 +333,10 @@ private fun TrashChip(trash: TrashUi, onOpenTrash: () -> Unit, compact: Boolean,
     val locale = LocalConfiguration.current.locales[0]
     val empty = bytes == null
     val size = bytes?.let { Bidi.isolate(ByteSize.format(it, locale)) }
-    val visible = if (size != null) {
+    // S11a: at 200% on a very narrow screen not even the compact bar has room for the size. The word alone is right;
+    // a size with its unit cut off („258M”) is not. TalkBack still says the size.
+    var wordOnly by remember(size, LocalConfiguration.current.screenWidthDp) { mutableStateOf(false) }
+    val visible = if (size != null && !wordOnly) {
         stringResource(R.string.trash_chip_label, size)
     } else {
         stringResource(R.string.trash_chip_empty_label)
@@ -361,6 +364,7 @@ private fun TrashChip(trash: TrashUi, onOpenTrash: () -> Unit, compact: Boolean,
                 softWrap = false,
                 onTextLayout = {
                     fits = !it.hasVisualOverflow
+                    if (!fits && compact) wordOnly = true
                     if (!fits) onCut()
                 },
                 // Shrinks rather than cutting the size, never below its size at 100% font.

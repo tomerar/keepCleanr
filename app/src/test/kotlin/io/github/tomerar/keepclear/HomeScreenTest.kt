@@ -65,7 +65,7 @@ class HomeScreenTest {
     fun `incomplete scan says so (E-PERM-1)`() {
         show(HomeUiState(mediaAccess = MediaAccess.FULL, scan = ScanState.Done(10, 10, complete = false)))
         compose.onNodeWithText(
-            "Scan stopped because access was removed. These numbers are incomplete.",
+            "The last scan couldn't see everything, so some files may be missing.",
         ).assertIsDisplayed()
     }
 

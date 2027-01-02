@@ -11,13 +11,13 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 **new** and **changed** strings are new since the last review; `reviewed` ones are unchanged. After a review,
 `python3 scripts/hebrew-review.py --mark-reviewed` makes the current texts the new baseline.
 
-1079 Hebrew strings; 704 new since the last review (589 new, 115 changed).
+1106 Hebrew strings; 733 new since the last review (617 new, 116 changed).
 
 ## Contents
 
 - [Intro and permissions](#intro-and-permissions) (41, 17 new since last review)
 - [Top app bar and tabs](#top-app-bar-and-tabs) (5, 3 new since last review)
-- [Home](#home) (41, 23 new since last review)
+- [Home](#home) (67, 52 new since last review)
 - [Clean now](#clean-now) (44, 28 new since last review)
 - [Review (categories, groups, item preview)](#review-categories-groups-item-preview) (49, 23 new since last review)
 - [Swipe review](#swipe-review) (24, 17 new since last review)
@@ -34,7 +34,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 - [Launcher shortcuts](#launcher-shortcuts) (6, 6 new since last review)
 - [Other](#other) (155, 155 new since last review)
 - [Explanations (why / if deleted)](#explanations-why--if-deleted) (96, 16 new since last review)
-- [Not used in code](#not-used-in-code) (2, 2 new since last review)
+- [Not used in code](#not-used-in-code) (3, 2 new since last review)
 
 ## Intro and permissions
 
@@ -107,28 +107,52 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `home_big_win_backup_button` | Back up photos | לגבות תמונות | Review (categories, groups, item preview), Other | **new** (new since last review) |
 | `home_big_win_review` | The most space comes from choosing what to delete: %1$s | הכי הרבה מקום יתפנה ממה שתבחרו למחוק: %1$s |  | **new** (new since last review) |
 | `home_busy` | Working on it… | KeepClear עובד על זה… |  | **new** (new since last review) |
+| `home_card_after_scan` | Shows after a scan | יופיע אחרי סריקה |  | **new** (new since last review) |
 | `home_card_counting` | Counting… | סופרים… | Move to backup and restore | reviewed |
 | `home_card_needs_access` | Shows after you allow access | יופיע אחרי האישור |  | **changed** (new since last review) |
 | `home_card_review_title` | Choose what to delete | לבחור מה למחוק | Review (categories, groups, item preview) | **changed** (new since last review) |
 | `home_clean_button` | Free up %1$s | לפנות %1$s |  | **changed** (new since last review) |
-| `home_free_label` | free | פנויים |  | **new** (new since last review) |
+| `home_free_of` | free of %1$s | פנויים מתוך %1$s |  | **new** (new since last review) |
+| `home_goal_none` | Set a goal, or see the last 30 days | לבחור יעד או לראות את 30 הימים האחרונים |  | **new** (new since last review) |
 | `home_hero_safe` | %1$s can be freed safely | אפשר לפנות בבטחה %1$s |  | **new** (new since last review) |
 | `home_lane_elsewhere` | None on the phone. Some on the memory card or another drive | אין בטלפון. יש בכרטיס הזיכרון או בכונן אחר |  | **new** (new since last review) |
 | `home_lane_empty` | Nothing here right now | אין כאן כלום כרגע |  | **new** (new since last review) |
 | `home_notice_dismiss` | Close | לסגור | Review (categories, groups, item preview), Downloads, Other | **new** (new since last review) |
 | `home_see_details` | See details | לראות פרטים | Apps, Other | **new** (new since last review) |
 | `home_storage_line` | %1$s used · %2$s free | %1$s בשימוש · %2$s פנויים |  | reviewed |
-| `home_total_move_body` | Photos and videos to back up, check, then free. | תמונות וסרטונים לגבות, לבדוק ואז לפנות. |  | reviewed |
-| `home_total_review_body` | Screenshots, big videos, old-phone folders. Nothing is deleted unless you choose it. | צילומי מסך, סרטונים גדולים, תיקיות מהטלפון הקודם. שום דבר לא נמחק בלי שתבחרו. |  | **changed** (new since last review) |
+| `home_total_review_body` | Nothing is deleted unless you choose it. | שום דבר לא נמחק בלי שתבחרו. |  | **changed** (new since last review) |
 | `low_space_light` | Your phone is almost full. KeepClear is using as little space as possible. | הטלפון כמעט מלא. KeepClear משתמש בכמה שפחות מקום. |  | reviewed |
 | `low_space_minimal` | Less than 100 MB left. To avoid filling the phone, KeepClear isn't saving any data until there's room. Start by clearing apps' temporary files. | נשארו פחות מ-100MB. כדי לא למלא את הטלפון, KeepClear לא שומר נתונים עד שיתפנה מקום. כדאי להתחיל מניקוי קבצים זמניים. |  | reviewed |
 | `partial_banner` | KeepClear sees only the photos you picked. Allow all to get full numbers. | KeepClear רואה רק את התמונות שבחרתם. כדי לקבל מספרים מלאים, אפשר לתת גישה לכולן. |  | **changed** (new since last review) |
 | `partial_change` | Change | לשנות |  | reviewed |
 | `scan_again` | Scan again | לסרוק שוב | Downloads | reviewed |
 | `scan_cancel` | Cancel | לבטל |  | reviewed |
-| `scan_incomplete` | Scan stopped because access was removed. These numbers are incomplete. | הסריקה נעצרה כי הגישה הוסרה. המספרים האלה חלקיים. |  | reviewed |
-| `scan_status_done` | Scanned %1$s · %2$s | נסרקו %1$s · %2$s |  | reviewed |
+| `scan_checked` | Checked: %1$s | נבדק: %1$s |  | **new** (new since last review) |
+| `scan_incomplete` | The last scan couldn't see everything, so some files may be missing. | הסריקה האחרונה לא ראתה הכול, ולכן ייתכן שחסרים קבצים. |  | **changed** (new since last review) |
 | `scan_status_running` | Counting files… %1$s so far | סופרים קבצים… %1$s עד עכשיו |  | reviewed |
+| `scope_all` | Seeing all folders, except other apps' private ones. | רואים את כל התיקיות, חוץ מתיקיות פרטיות של אפליקציות אחרות. |  | **new** (new since last review) |
+| `scope_folder` | Seeing WhatsApp's folder only. | רואים רק את התיקייה של וואטסאפ. |  | **new** (new since last review) |
+| `scope_media_folder` | Seeing photos, videos, audio and WhatsApp's folder. | רואים תמונות, סרטונים, שמע ואת התיקייה של וואטסאפ. |  | **new** (new since last review) |
+| `space_not_measured` | The free space couldn't be measured now. | לא היה אפשר למדוד עכשיו את המקום הפנוי. | Other | **new** (new since last review) |
+| `step_backup_body` | What was already copied stays. You can see why it stopped and continue from the same place. | מה שכבר הועתק נשאר. אפשר לראות למה הוא נעצר ולהמשיך מאותה נקודה. |  | **new** (new since last review) |
+| `step_backup_button` | Go to the backup | לעבור לגיבוי |  | **new** (new since last review) |
+| `step_backup_title` | The backup stopped before it finished | הגיבוי נעצר לפני שהסתיים |  | **new** (new since last review) |
+| `step_checked_clean` | Nothing to clean in what was checked | אין מה לנקות במה שנבדק |  | **new** (new since last review) |
+| `step_downloads_body` | %1$s in total. Nothing is selected. | %1$s ביחד. שום קובץ לא נבחר. |  | **new** (new since last review) |
+| `step_downloads_button` | Review the downloads | לעבור על ההורדות |  | **new** (new since last review) |
+| `step_downloads_new` | [one] %1$s new download / [other] %1$s new downloads | [one] הורדה חדשה אחת / [two] שתי הורדות חדשות / [other] %1$s הורדות חדשות |  | **new** (new since last review) |
+| `step_downloads_review` | [one] %1$s download to review / [other] %1$s downloads to review | [one] הורדה אחת לבדיקה / [two] שתי הורדות לבדיקה / [other] %1$s הורדות לבדיקה |  | **new** (new since last review) |
+| `step_goal_body` | There is enough space for your goal. What shows below can wait. | יש מספיק מקום ליעד שבחרתם. מה שמופיע למטה יכול לחכות. |  | **new** (new since last review) |
+| `step_goal_title` | Nothing urgent | אין שום דבר דחוף |  | **new** (new since last review) |
+| `step_quiet_body` | There is nothing to clean, choose or back up right now. | אין כרגע מה לנקות, לבחור או לגבות. |  | **new** (new since last review) |
+| `step_safe_body` | %1$s. Nothing is deleted before you confirm. | %1$s. שום דבר לא נמחק לפני שתאשרו. |  | **new** (new since last review) |
+| `step_scan_body` | It only reads. Nothing is changed or deleted. | הסריקה רק קוראת. שום דבר לא משתנה ולא נמחק. |  | **new** (new since last review) |
+| `step_scan_button` | Scan now | לסרוק עכשיו |  | **new** (new since last review) |
+| `step_scan_title` | A scan shows what takes space | סריקה תראה מה תופס מקום |  | **new** (new since last review) |
+| `step_scanning_body` | When the scan ends, what you can do next shows here. | כשהסריקה תסתיים, יופיע כאן מה אפשר לעשות. |  | **new** (new since last review) |
+| `step_scanning_title` | KeepClear is looking at what's on the phone | ‏KeepClear בודק מה יש בטלפון |  | **new** (new since last review) |
+| `step_stopped_body` | What shows below is from an earlier scan. | מה שמופיע למטה הוא מסריקה קודמת. |  | **new** (new since last review) |
+| `step_stopped_title` | The scan was stopped. Some files may be missing | הסריקה הופסקה. ייתכן שחסרים קבצים |  | **new** (new since last review) |
 | `strip_legend_free` | Free | פנוי |  | **new** (new since last review) |
 | `strip_legend_move` | To back up | לגיבוי |  | **new** (new since last review) |
 | `strip_legend_other` | Other | אחר |  | **new** (new since last review) |
@@ -137,6 +161,8 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `trim_button` | Clear temporary files | לנקות קבצים זמניים | Clean now, Apps | reviewed |
 | `trim_result` | Android freed %1$s. | אנדרואיד פינה %1$s. | Clean now, Apps | reviewed |
 | `trim_result_zero` | Android found nothing to clear right now. Apps' temporary files are usually already small, and on a nearly full phone Android clears them by itself. | אנדרואיד לא מצא כרגע מה לנקות. בדרך כלל הקבצים הזמניים של אפליקציות כבר קטנים, וכשהטלפון כמעט מלא אנדרואיד מנקה אותם בעצמו. | Clean now, Apps | reviewed |
+| `when_today` | today, %1$s | היום, %1$s |  | **new** (new since last review) |
+| `when_yesterday` | yesterday, %1$s | אתמול, %1$s |  | **new** (new since last review) |
 
 ## Clean now
 
@@ -336,7 +362,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 
 | Key | English | עברית | Also | Status |
 |---|---|---|---|---|
-| `downloads_checked` | Last full scan: %1$s | סריקה מלאה אחרונה: %1$s |  | **new** (new since last review) |
+| `downloads_checked` | Last full scan: %1$s | סריקה מלאה אחרונה: %1$s | Home | **new** (new since last review) |
 | `downloads_existing_header` | Already there before | היו כאן כבר קודם |  | **new** (new since last review) |
 | `downloads_first_look` | KeepClear now knows what is in Downloads. Files that arrive from now on will show here. | ‏KeepClear יודע עכשיו מה יש בהורדות. קבצים שיגיעו מעכשיו יופיעו כאן. |  | **new** (new since last review) |
 | `downloads_home_existing` | Nothing new. Large files from before: %1$s. | אין שום דבר חדש. קבצים גדולים מקודם: %1$s. |  | **new** (new since last review) |
@@ -1093,7 +1119,6 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `space_help_trash` | Waiting in the trash | מחכה בסל המחזור |  | **new** (new since last review) |
 | `space_help_uncovered` | With all of this, %1$s would still be missing. Backing up photos and videos can help: after a checked backup you can choose to free their space. | גם עם כל זה יחסרו %1$s. גיבוי של תמונות וסרטונים יכול לעזור: אחרי גיבוי שנבדק אפשר לבחור לפנות את המקום שלהם. |  | **new** (new since last review) |
 | `space_home_none` | Choose how much free space you'd like, and see how it changes. | אפשר לבחור כמה מקום פנוי תרצו שיהיה, ולראות איך הוא משתנה. |  | **new** (new since last review) |
-| `space_not_measured` | The free space couldn't be measured now. | לא היה אפשר למדוד עכשיו את המקום הפנוי. |  | **new** (new since last review) |
 | `space_title` | Free space goal | יעד למקום פנוי |  | **new** (new since last review) |
 | `space_trend_down` | Down by about %1$s a day over the last %2$s days. | ירד בערך ב-%1$s ליום ב-%2$s הימים האחרונים. |  | **new** (new since last review) |
 | `space_trend_few` | An estimate needs measurements from %2$s different days in two weeks. So far: %1$s. | כדי להעריך כיוון צריך מדידות מ-%2$s ימים שונים בתוך שבועיים. עד עכשיו: %1$s. |  | **new** (new since last review) |
@@ -1101,6 +1126,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `space_trend_goal_range` | At this pace it would drop to your goal in %1$s to %2$s days. This is an estimate. | בקצב הזה הוא ירד אל היעד בעוד %1$s עד %2$s ימים. זו הערכה. |  | **new** (new since last review) |
 | `space_trend_mixed` | Free space went up and down, so there is no estimate. | המקום הפנוי עלה וירד, ולכן אין הערכה. |  | **new** (new since last review) |
 | `space_trend_steady` | Free space is steady or growing. | המקום הפנוי יציב או גדל. |  | **new** (new since last review) |
+| `space_where_title` | What takes space | מה תופס מקום |  | **new** (new since last review) |
 | `summary_goal` | %1$s missing to your goal. | חסרים %1$s ליעד שבחרתם. |  | **new** (new since last review) |
 | `summary_setting_body` | At most one notification a week, and never at night, when new downloads wait for you. | לכל היותר התראה אחת בשבוע, ואף פעם לא בלילה, כשהורדות חדשות מחכות לכם. |  | **new** (new since last review) |
 | `summary_setting_denied` | Android doesn't let KeepClear show notifications, so this stays off. | אנדרואיד לא מאפשר ל-KeepClear להציג התראות, ולכן זה נשאר כבוי. |  | **new** (new since last review) |
@@ -1214,6 +1240,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 |---|---|---|---|---|
 | `keep_notice` | KeepClear won't suggest %1$s again. | KeepClear לא יציע שוב את %1$s. |  | **new** (new since last review) |
 | `move_pick_target` | Choose where to back up | לבחור לאן לגבות |  | **changed** (new since last review) |
+| `scan_status_done` | Scanned %1$s · %2$s | נסרקו %1$s · %2$s |  | reviewed |
 
 ## Store listing (F-Droid / IzzyOnDroid)
 

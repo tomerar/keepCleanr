@@ -96,7 +96,7 @@ class Shots(
     /** The main button's confirmation, opened the way the user opens it. */
     fun confirm() {
         show { Home() }
-        compose.onNodeWithTag("open_SAFE").performClick()
+        compose.onNodeWithTag("open_SAFE").performScrollTo().performClick()
         // Design QA item 5: the picture shows the confirm button ready, after its 500 ms fill.
         compose.waitUntil(5_000) {
             compose.onAllNodesWithTag("confirmClean").fetchSemanticsNodes()

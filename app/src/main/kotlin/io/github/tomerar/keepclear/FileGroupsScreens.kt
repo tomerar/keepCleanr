@@ -47,6 +47,8 @@ import io.github.tomerar.keepclear.core.designsystem.component.InfoSheet
 import io.github.tomerar.keepclear.core.designsystem.component.KcButton
 import io.github.tomerar.keepclear.core.designsystem.component.KcButtonStyle
 import io.github.tomerar.keepclear.core.designsystem.component.KcCard
+import io.github.tomerar.keepclear.core.designsystem.component.KcListRow
+import io.github.tomerar.keepclear.core.designsystem.component.RowBadge
 import io.github.tomerar.keepclear.core.i18n.R
 import io.github.tomerar.keepclear.engine.classify.ClassifiedItem
 import io.github.tomerar.keepclear.engine.classify.FileGroup
@@ -64,28 +66,22 @@ private val AGES = listOf(
     365 to R.string.groups_age_year,
 )
 
-/** The Home entry: what the user made, and how many files asked to be looked at again. Nothing before a scan. */
+/** The groups on Home: how many files asked to be looked at again, or what the user made. Nothing before a scan. */
 @Composable
-internal fun FileGroupsCard(ui: FileGroupsUi, onOpen: () -> Unit) {
+internal fun FileGroupsRow(ui: FileGroupsUi, onOpen: () -> Unit) {
     if (!ui.loaded || !ui.scanned) return
-    KcCard(onClick = onOpen, modifier = Modifier.testTag("openGroups")) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.groups_title), style = MaterialTheme.typography.titleMedium)
-                Text(
-                    when {
-                        ui.due > 0 -> countSentence(R.plurals.groups_due, ui.due)
-                        ui.groups.isEmpty() -> stringResource(R.string.groups_home_none)
-                        else -> countSentence(R.plurals.groups_count, ui.groups.size)
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.testTag("groupsLine"),
-                )
-            }
-            Icon(KcIcons.Chevron, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
+    KcListRow(
+        title = stringResource(R.string.groups_title),
+        modifier = Modifier.testTag("openGroups"),
+        supporting = when {
+            ui.due > 0 -> countSentence(R.plurals.groups_due, ui.due)
+            ui.groups.isEmpty() -> stringResource(R.string.groups_home_none)
+            else -> countSentence(R.plurals.groups_count, ui.groups.size)
+        },
+        supportingModifier = Modifier.testTag("groupsLine"),
+        onClick = onOpen,
+        badge = { RowBadge(KcIcons.List) },
+    )
 }
 
 /** All the groups: what each shows now, a switch, and a way to make another one. */

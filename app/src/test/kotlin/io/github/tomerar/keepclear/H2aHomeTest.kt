@@ -256,7 +256,8 @@ class H2aHomeTest {
 
     @Test
     fun `the legend uses nouns`() {
-        home(OwnerPhone.home)
+        // S11a: the strip's names and sizes are on the free space screen; on Home the lanes' rows carry them.
+        home(OwnerPhone.home.copy(screens = listOf(Screen.Home, Screen.Space), space = SpaceUi()))
         val texts = StripSegment.entries.mapNotNull { seg ->
             compose.onAllNodesWithTag("legend_${seg.name}", useUnmergedTree = true).fetchSemanticsNodes()
                 .singleOrNull()?.let { n ->
@@ -321,7 +322,7 @@ class H2aHomeTest {
 
     private fun openConfirm(state: HomeUiState = OwnerPhone.home) {
         home(state)
-        compose.onNodeWithTag("open_SAFE").performClick()
+        compose.onNodeWithTag("open_SAFE").performScrollTo().performClick()
     }
 
     @Test

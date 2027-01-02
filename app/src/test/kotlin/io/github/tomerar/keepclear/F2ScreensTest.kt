@@ -592,15 +592,35 @@ class F2ScreensTest {
     }
 
     @Test
-    fun `where your space is sits under the strip, not as a section of its own`() {
+    fun `the strip is on Home, its names and sizes one tap away, and neither is a section of its own`() {
+        // S11a (SCAN-1): the legend moved from under Home's strip to the screen that the line below it opens.
+        var state by mutableStateOf(
+            HomeUiState(
+                summary = summary(),
+                totalBytes = 128_000_000_000,
+                freeBytes = 16_800_000_000,
+                space = SpaceUi(),
+            ),
+        )
         compose.setContent {
             KeepClearTheme {
-                HomeScreen(
-                    HomeUiState(summary = summary(), totalBytes = 128_000_000_000, freeBytes = 16_800_000_000),
-                    showDebugTools = false,
+                AppScreens(
+                    state = state,
+                    onOpen = { state = Nav.open(state, it) },
+                    onBack = {},
+                    home = {
+                        HomeScreen(
+                            state,
+                            showDebugTools = false,
+                            actions = HomeActions(onOpenSpace = { state = Nav.open(state, Screen.Space) }),
+                        )
+                    },
                 )
             }
         }
+        compose.onNodeWithTag("storage").assertExists()
+        assertEquals(0, compose.onAllNodesWithText("Where your space is").size)
+        compose.onNodeWithTag("openSpace").performClick()
         compose.onNodeWithTag("areas", useUnmergedTree = true).assertExists()
         assertEquals(0, compose.onAllNodesWithText("Where your space is").size)
     }

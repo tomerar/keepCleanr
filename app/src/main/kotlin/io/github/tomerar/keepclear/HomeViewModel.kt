@@ -54,7 +54,8 @@ sealed interface ScanState {
 
     data class Running(val files: Int, val bytes: Long) : ScanState
 
-    data class Done(val files: Int, val bytes: Long, val complete: Boolean) : ScanState
+    /** [at]: when it ended; null when that isn't known. */
+    data class Done(val files: Int, val bytes: Long, val complete: Boolean, val at: Long? = null) : ScanState
 }
 
 data class HomeUiState(
@@ -73,6 +74,10 @@ data class HomeUiState(
     val wrongFolder: Boolean = false,
     val spaceMode: SpaceMode = SpaceMode.NORMAL,
     val scan: ScanState = ScanState.Idle,
+    /** S11a: the user stopped the latest scan, so what is shown may miss files until another one ends. */
+    val scanStopped: Boolean = false,
+    /** S11a: nothing was measured or asked of Android yet; what is missing here isn't known to be missing. */
+    val starting: Boolean = false,
     /** Classification of the last scan (M5: read-only browsing). */
     val summary: ClassificationSummary? = null,
     val trash: TrashUi = TrashUi(),
@@ -273,7 +278,7 @@ sealed interface Screen {
 
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application as KeepClearApplication
-    private val _state = MutableStateFlow(HomeUiState())
+    private val _state = MutableStateFlow(HomeUiState(starting = true))
     val state: StateFlow<HomeUiState> = _state
     internal var scanJob: Job? = null
         private set
@@ -429,6 +434,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 cloned = p.cloned,
                 lastCheckedAt = p.lastChecked,
                 space = p.space,
+                starting = false,
             )
         }
         // U7: names and selections found with wider access are never shown after it is taken back.
@@ -440,9 +446,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             before.mediaGrants != after.mediaGrants ||
             before.cloned.readable != after.cloned.readable ||
             before.grantedFolders != after.grantedFolders
-        val canScan = after.mediaAccess != MediaAccess.NONE || after.grantedFolders.isNotEmpty()
         // E13: a scan the user cancelled is not started again by coming back to KeepClear.
-        if (canScan && !scanCancelled && (after.scan == ScanState.Idle || gainedAccess)) scan()
+        if (after.canScan && !scanCancelled && (after.scan == ScanState.Idle || gainedAccess)) scan()
         if (after.allFiles == true || after.grantedFolders.isNotEmpty()) loadTrash()
     }
 
@@ -474,6 +479,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     fun scan() {
         scanCancelled = false
         scanJob?.cancel()
+        // S11a: it says so at once, also while it waits for a background look to end.
+        _state.update { it.copy(scan = ScanState.Running(0, 0), scanStopped = false) }
         val s = _state.value
         // M12b: without All files access, granted folders (WhatsApp's) are walked at their real paths.
         val persist = s.spaceMode.persistScanResults
@@ -489,7 +496,6 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         val excluded = backupScanExclusions(app)
         val roots =
             ScanRoots.of(s.allFiles == true, app.volumeRoots(), s.cloned.readable, s.grantedFolders, excluded)
-        _state.update { it.copy(scan = ScanState.Running(0, 0)) }
         val selected = if (onlySelected(s)) SelectedPhotos.visible(app.mediaCatalog) else null
         // LOW-3/LOW-4: a database write failure (e.g. disk full) never stops the refresh; it goes on in memory and
         // the result is shown as incomplete. What is shown always comes from what was read, never from the store.
@@ -521,7 +527,9 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     } else {
                         accessRestarts = 0
                         selectedShown = selected
-                        _state.update { it.copy(scan = ScanState.Done(event.files, event.bytes, event.complete)) }
+                        val done =
+                            ScanState.Done(event.files, event.bytes, event.complete, System.currentTimeMillis())
+                        _state.update { it.copy(scan = done) }
                         lastRefresh = report to event.complete
                         if (report?.outcome == RefreshReport.Outcome.PUBLISHED) published(event.complete)
                         classify(runItems)
@@ -1337,7 +1345,9 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         scanJob?.cancel()
         // U1: the last look at the phone didn't finish, so nothing can say "nothing new" until one does.
         lastRefresh = lastRefresh?.copy(second = false)
-        _state.update { it.copy(scan = ScanState.Idle, downloads = it.downloads?.copy(upToDate = false)) }
+        _state.update {
+            it.copy(scan = ScanState.Idle, scanStopped = true, downloads = it.downloads?.copy(upToDate = false))
+        }
     }
 }
 

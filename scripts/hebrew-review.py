@@ -31,7 +31,7 @@ CODE_DIRS = [ROOT / "app/src", ROOT / "core", ROOT / "engine", ROOT / "backup"]
 SCREENS = [
     ("Intro and permissions", ["IntroScreen", "MediaAccess", "Onboarding"]),
     ("Top app bar and tabs", ["Navigation"]),
-    ("Home", ["HomeScreen", "HomeViewModel", "UiText"]),
+    ("Home", ["HomeScreen", "HomeSummary", "HomeViewModel", "NextStep", "UiText"]),
     ("Clean now", ["SafeScreen", "SafeConfirm"]),
     ("Review (categories, groups, item preview)", ["ReviewScreens", "RuleText", "UserChoices"]),
     ("Swipe review", ["SwipeReview"]),

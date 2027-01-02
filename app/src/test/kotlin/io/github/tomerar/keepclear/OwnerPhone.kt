@@ -103,8 +103,9 @@ object OwnerPhone {
             freeBytes = FREE_BYTES,
             mediaAccess = MediaAccess.FULL,
             allFiles = true,
-            scan = ScanState.Done(files = items.size, bytes = items.sumOf { it.item.size }, complete = true),
+            scan = ScanState.Done(items.size, items.sumOf { it.item.size }, complete = true, at = NOW - 300_000),
             summary = summary,
+            lastCheckedAt = NOW - 300_000,
         )
     }
 
