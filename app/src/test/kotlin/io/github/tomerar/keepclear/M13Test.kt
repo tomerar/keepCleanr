@@ -5,6 +5,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import io.github.tomerar.keepclear.core.designsystem.KeepClearTheme
 import io.github.tomerar.keepclear.engine.classify.AppInfo
@@ -87,8 +88,11 @@ class M13Test {
         compose.onNodeWithTag("uninstall_old.game").performClick()
         assertEquals("old.game", uninstalled)
         compose.onNodeWithTag("unused_daily.app").assertDoesNotExist()
-        compose.onNodeWithTag("apps").performScrollToNode(hasTestTag("info_daily.app"))
-        compose.onNodeWithTag("info_daily.app").performClick()
+        // S11c: Android's page of an app is one tap inside the app's own details.
+        compose.onNodeWithTag("apps").performScrollToNode(hasTestTag("app_daily.app"))
+        compose.onNodeWithTag("app_daily.app").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("guideAppInfo").performScrollTo().performClick()
         assertEquals("daily.app", info)
     }
 

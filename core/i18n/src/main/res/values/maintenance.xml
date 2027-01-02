@@ -318,4 +318,20 @@
     <string name="copies_stays_last">This copy stays</string>
     <string name="copies_changed">Something changed on the phone since you chose. Please look again.</string>
     <string name="copies_confirm_note">Right before that, KeepClear reads each file and the copy that stays once more. If one of them changed, nothing happens to it.</string>
+
+    <!-- S11c: Settings in groups; the days without a check. -->
+    <string name="settings_section_help">Help and getting files back</string>
+    <string name="settings_section_reminders">Reminders and checks</string>
+    <string name="settings_section_cleaning">Cleaning and backup</string>
+    <string name="settings_section_app">About</string>
+    <plurals name="space_days_missing">
+        <item quantity="one">%1$s day without a check</item>
+        <item quantity="other">%1$s days without a check</item>
+    </plurals>
+
+    <!-- S11c: Android refused and doesn't ask again; its settings are the way left. -->
+    <string name="refused_photos_title">KeepClear still can\'t see your photos</string>
+    <string name="refused_photos_body">After a refusal, Android may not ask again. On KeepClear\'s page in Android\'s settings, open \"Permissions\" and allow photos and videos.\n\nYou can go on without it: KeepClear shows what it can, and deletes nothing it can\'t see.</string>
+    <string name="refused_notifications_title">Notifications are off</string>
+    <string name="refused_notifications_body">After a refusal, Android may not ask again. Allow notifications for KeepClear in Android\'s settings, then turn this on here.\n\nYou can go on without it: everything else works the same.</string>
 </resources>

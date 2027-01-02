@@ -330,4 +330,22 @@
     <string name="copies_stays_last">העותק הזה נשאר</string>
     <string name="copies_changed">משהו השתנה בטלפון מאז שבחרתם. כדאי לבדוק שוב.</string>
     <string name="copies_confirm_note">רגע לפני כן KeepClear קורא שוב כל קובץ ואת העותק שנשאר. אם אחד מהם השתנה, לא קורה לו כלום.</string>
+
+    <!-- S11c: ההגדרות בקבוצות; הימים בלי בדיקה. -->
+    <string name="settings_section_help">עזרה ושחזור</string>
+    <string name="settings_section_reminders">תזכורות ובדיקות</string>
+    <string name="settings_section_cleaning">ניקוי וגיבוי</string>
+    <string name="settings_section_app">על האפליקציה</string>
+    <plurals name="space_days_missing">
+        <item quantity="one">יום אחד בלי בדיקה</item>
+        <item quantity="two">יומיים בלי בדיקה</item>
+        <item quantity="many">%1$s ימים בלי בדיקה</item>
+        <item quantity="other">%1$s ימים בלי בדיקה</item>
+    </plurals>
+
+    <!-- S11c: אנדרואיד סירב ולא שואל שוב; נשארות ההגדרות שלו. -->
+    <string name="refused_photos_title">ל-KeepClear עדיין אין גישה לתמונות</string>
+    <string name="refused_photos_body">אחרי סירוב, אנדרואיד לא תמיד שואל שוב. בדף של KeepClear בהגדרות של אנדרואיד אפשר לפתוח את „הרשאות” ולאשר תמונות וסרטונים.\n\nאפשר להמשיך גם בלי זה: KeepClear מציג את מה שהוא יכול, ולא מוחק שום דבר שהוא לא רואה.</string>
+    <string name="refused_notifications_title">ההתראות כבויות</string>
+    <string name="refused_notifications_body">אחרי סירוב, אנדרואיד לא תמיד שואל שוב. אפשר לאשר התראות ל-KeepClear בהגדרות של אנדרואיד, ואז להפעיל את זה כאן.\n\nאפשר להמשיך גם בלי זה: כל השאר עובד כרגיל.</string>
 </resources>

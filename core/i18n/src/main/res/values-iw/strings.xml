@@ -742,7 +742,7 @@
     <string name="grid_show_list">להציג כרשימה</string>
     <string name="grid_show_grid">להציג כתמונות</string>
     <string name="grid_show_months">להציג לפי חודשים</string>
-    <string name="grid_search_hint">חיפוש לפי שם או תאריך, למשל יולי 2021</string>
+    <string name="grid_search_hint">שם או תאריך, למשל יולי 2021</string>
     <string name="grid_search_clear">לנקות את החיפוש</string>
     <string name="grid_no_match">אין קובץ שמתאים לחיפוש.</string>
     <string name="grid_preview">להציג</string>
@@ -874,6 +874,7 @@
     <string name="apps_archive">לארכב</string>
     <string name="apps_archive_note">ארכוב שומר את הנתונים ואת הסמל של האפליקציה ומפנה את האפליקציה עצמה. לוחצים על הסמל כדי לקבל אותה בחזרה.</string>
     <string name="apps_split">אפליקציה %1$s · נתונים %2$s · קבצים זמניים %3$s</string>
+    <string name="apps_split_no_cache">אפליקציה %1$s · נתונים %2$s</string>
 
     <!-- PR H5: power users (review group tools, rules, test-mode export, network drive fields). -->
     <string name="group_tools_open">למיין ולסנן</string>

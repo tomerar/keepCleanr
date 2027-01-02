@@ -434,7 +434,8 @@ fun SubScreenTopBar(title: String, onBack: () -> Unit, modifier: Modifier = Modi
                     WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
                 )
                 .heightIn(min = 64.dp)
-                .padding(horizontal = 4.dp),
+                // S11c: two lines of the largest text keep a distance from the edges; one line never grows the bar.
+                .padding(horizontal = 4.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack, modifier = Modifier.testTag("back")) {

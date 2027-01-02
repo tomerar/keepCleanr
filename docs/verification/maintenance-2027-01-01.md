@@ -99,3 +99,4 @@ Test mode stays **on**. Use two harmless documents that you download for this. W
 | M-9 | Settings: turn on "Check once a day what's new", charge overnight, look at the battery page next day | One look at most; KeepClear isn't near the top. Otherwise turn it off |
 | M-10 | Apps: open an app, then its storage page | Android's page opens, or KeepClear says it couldn't |
 | M-11 | Hebrew, largest text, dark mode, TalkBack on the new screens | Nothing is cut off; every button has a name |
+| M-12 | Refuse the photos question twice, then tap "Allow access" again. Do the same with notifications and a switch in Settings (S11c) | A sheet says what is missing; its button opens Android's page of KeepClear, where it can be allowed |

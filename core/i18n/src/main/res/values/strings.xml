@@ -703,7 +703,7 @@
     <string name="grid_show_list">Show as a list</string>
     <string name="grid_show_grid">Show as pictures</string>
     <string name="grid_show_months">Show by month</string>
-    <string name="grid_search_hint">Search by name or date, e.g. July 2021</string>
+    <string name="grid_search_hint">Name or date, like July 2021</string>
     <string name="grid_search_clear">Clear the search</string>
     <string name="grid_no_match">No file matches this search.</string>
     <string name="grid_preview">Preview</string>
@@ -835,6 +835,7 @@
     <string name="apps_archive">Archive</string>
     <string name="apps_archive_note">Archiving keeps the app\'s data and icon and frees the app itself. Tap the icon to get it back.</string>
     <string name="apps_split">App %1$s · Data %2$s · Temporary files %3$s</string>
+    <string name="apps_split_no_cache">App %1$s · Data %2$s</string>
 
     <!-- PR H5: power users (review group tools, rules, test-mode export, network drive fields). -->
     <string name="group_tools_open">Sort and filter</string>

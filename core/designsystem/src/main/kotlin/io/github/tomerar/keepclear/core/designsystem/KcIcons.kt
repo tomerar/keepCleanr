@@ -40,6 +40,10 @@ object KcIcons {
     val Help: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.kc_ic_help)
     val History: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.kc_ic_history)
 
+    // S11c: a chosen chip, and an install file (an app to add, not the Apps tab).
+    val Check: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.kc_ic_check)
+    val Installer: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.kc_ic_installer)
+
     /** The lane's icon (SAFE leaf, REVIEW photos, MOVE box). */
     @Composable
     fun lane(lane: KcLane): ImageVector = when (lane) {

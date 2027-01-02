@@ -18,7 +18,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -54,6 +53,7 @@ import io.github.tomerar.keepclear.core.designsystem.component.InfoSheet
 import io.github.tomerar.keepclear.core.designsystem.component.KcButton
 import io.github.tomerar.keepclear.core.designsystem.component.KcButtonStyle
 import io.github.tomerar.keepclear.core.designsystem.component.KcCard
+import io.github.tomerar.keepclear.core.designsystem.component.KcChoiceChip
 import io.github.tomerar.keepclear.core.designsystem.component.ResultBanner
 import io.github.tomerar.keepclear.core.designsystem.component.ThumbStrip
 import io.github.tomerar.keepclear.core.designsystem.component.VerifiedStamp
@@ -553,10 +553,10 @@ private fun androidx.compose.foundation.lazy.LazyListScope.moveSources(
             // Owner brief H2 item 12: never "הכול" alone on its line.
             io.github.tomerar.keepclear.core.designsystem.component.BalancedChipRow {
                 MoveAge.entries.forEach { a ->
-                    FilterChip(
+                    KcChoiceChip(
+                        stringResource(ageLabel(a)),
                         selected = age == a,
                         onClick = { onAge(a) },
-                        label = { Text(stringResource(ageLabel(a))) },
                         modifier = Modifier.testTag("age_${a.name}"),
                     )
                 }

@@ -3,7 +3,6 @@ package io.github.tomerar.keepclear
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,15 +24,12 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -76,7 +72,9 @@ import io.github.tomerar.keepclear.core.designsystem.component.InfoSheet
 import io.github.tomerar.keepclear.core.designsystem.component.KcButton
 import io.github.tomerar.keepclear.core.designsystem.component.KcButtonStyle
 import io.github.tomerar.keepclear.core.designsystem.component.KcCard
+import io.github.tomerar.keepclear.core.designsystem.component.KcChoiceChip
 import io.github.tomerar.keepclear.core.designsystem.component.KcSearchField
+import io.github.tomerar.keepclear.core.designsystem.component.NoteChip
 import io.github.tomerar.keepclear.core.designsystem.component.ThumbStrip
 import io.github.tomerar.keepclear.core.i18n.R
 import io.github.tomerar.keepclear.core.model.Category
@@ -624,10 +622,10 @@ private fun GroupToolsPanel(
                 GroupSort.OLDEST to R.string.group_sort_oldest,
                 GroupSort.LARGEST to R.string.group_sort_largest,
             ).forEach { (sort, text) ->
-                FilterChip(
+                KcChoiceChip(
+                    stringResource(text),
                     selected = view.sort == sort,
                     onClick = { onSort(sort) },
-                    label = { Text(stringResource(text)) },
                     modifier = Modifier.testTag("sort_${sort.name}"),
                 )
             }
@@ -635,18 +633,18 @@ private fun GroupToolsPanel(
         val years = remember(group.items) { GroupTools.years(group.items, zone) }
         if (years.size > 1) {
             BalancedChipRow(Modifier.testTag("groupYears")) {
-                FilterChip(
+                KcChoiceChip(
+                    stringResource(R.string.group_year_all),
                     selected = view.year == null,
                     onClick = { onYear(null) },
-                    label = { Text(stringResource(R.string.group_year_all)) },
                     modifier = Modifier.testTag("year_all"),
                 )
                 years.forEach { y ->
-                    FilterChip(
+                    KcChoiceChip(
+                        // A year is a number: isolated, never mirrored into the sentence around it.
+                        Bidi.isolate(y.toString()),
                         selected = view.year == y,
                         onClick = { onYear(if (view.year == y) null else y) },
-                        // A year is a number: isolated, never mirrored into the sentence around it.
-                        label = { Text(Bidi.isolate(y.toString())) },
                         modifier = Modifier.testTag("year_$y"),
                     )
                 }
@@ -860,10 +858,10 @@ private fun ConfirmRow(item: ClassifiedItem, onRemove: (ClassifiedItem) -> Unit)
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                Bidi.isolateLtr(item.item.path.substringBeforeLast('/')),
+                placeText(item.item.path),
                 style = MaterialTheme.typography.bodySmall,
                 maxLines = 2,
-                overflow = TextOverflow.StartEllipsis,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.testTag("confirmFolder"),
             )
         }
@@ -1030,20 +1028,24 @@ fun PreviewScreen(
                 }
             }
             item {
+                // S11c (UI-7): the name and the place in words, never a raw path.
                 Text(
-                    Bidi.isolateLtr(item.item.path),
-                    style = MaterialTheme.typography.bodySmall,
+                    Bidi.fileName(item.item.path.substringAfterLast('/')),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.testTag("previewName"),
+                )
+                Text(
+                    placeText(item.item.path),
+                    style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.testTag("path"),
                 )
                 Text(ByteSize.format(item.item.size, locale), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.preview_modified, date), style = MaterialTheme.typography.bodyMedium)
-                AssistChip(onClick = {}, enabled = false, label = { Text(riskText(item)) })
+                NoteChip(riskText(item), Modifier.padding(vertical = 4.dp))
                 if (ClonedApps.isCloned(item.item.path)) {
-                    AssistChip(
-                        onClick = {},
-                        enabled = false,
-                        label = { Text(stringResource(R.string.cloned_label)) },
-                        modifier = Modifier.testTag("clonedChip"),
+                    NoteChip(
+                        stringResource(R.string.cloned_label),
+                        Modifier.padding(bottom = 4.dp).testTag("clonedChip"),
                     )
                 }
                 if (item.keepSignal) {
@@ -1104,7 +1106,7 @@ fun PreviewScreen(
             },
         ) {
             Text(
-                stringResource(R.string.choice_always_junk_body, Bidi.isolateLtr(folder)),
+                stringResource(R.string.choice_always_junk_body, placeText(item.item.path)),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }

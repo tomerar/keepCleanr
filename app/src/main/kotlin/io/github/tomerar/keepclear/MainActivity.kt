@@ -21,6 +21,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.edit
@@ -68,9 +69,14 @@ class MainActivity : ComponentActivity() {
             KeepClearTheme {
                 val vm: HomeViewModel = viewModel()
                 val state by vm.state.collectAsStateWithLifecycle()
+                // S11c: refused, and Android won't ask again: said once, with the way to its settings.
+                var refused by rememberSaveable { mutableStateOf<RefusedAccess?>(null) }
                 val mediaLauncher =
-                    rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+                    rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { answer ->
                         vm.refresh()
+                        if (RefusedAccess.onlyInSettings(answer, ::shouldShowRequestPermissionRationale)) {
+                            refused = RefusedAccess.PHOTOS
+                        }
                     }
                 val app = application as KeepClearApplication
                 val testModeOn by app.testMode.on.collectAsStateWithLifecycle()
@@ -123,6 +129,10 @@ class MainActivity : ComponentActivity() {
                 val reminderPermissionLauncher =
                     rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
                         notificationsOff = !granted
+                        val answer = mapOf(Manifest.permission.POST_NOTIFICATIONS to granted)
+                        if (RefusedAccess.onlyInSettings(answer, ::shouldShowRequestPermissionRationale)) {
+                            refused = RefusedAccess.NOTIFICATIONS
+                        }
                         onNotificationAnswer?.invoke(granted)
                         onNotificationAnswer = null
                     }
@@ -180,6 +190,13 @@ class MainActivity : ComponentActivity() {
                     if (vm.state.value.screens.last() == Screen.Apps) loadApps(vm)
                     notificationsOff = !MoveNotifications.allowed(this@MainActivity)
                     onPauseOrDispose { }
+                }
+                refused?.let { what ->
+                    RefusedAccessSheet(
+                        what,
+                        onOpenSettings = { open(vm, SystemScreens.refused(packageName, what)) },
+                        onDismiss = { refused = null },
+                    )
                 }
                 if (explainNotifications) {
                     AlertDialog(
@@ -573,14 +590,7 @@ class MainActivity : ComponentActivity() {
                                 onClose = moveVm::closeRestore,
                                 // H1c: the settings screen that grants it; the `play` build can't have it.
                                 onAllFilesAccess = if (BuildConfig.FLAVOR == "foss") {
-                                    {
-                                        startActivity(
-                                            Intent(
-                                                Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-                                                "package:$packageName".toUri(),
-                                            ),
-                                        )
-                                    }
+                                    { open(vm, SystemScreens.allFiles(packageName)) }
                                 } else {
                                     null
                                 },
@@ -659,14 +669,7 @@ class MainActivity : ComponentActivity() {
                                 },
                                 actions = HomeActions(
                                     onRequestMedia = { mediaLauncher.launch(MediaAccess.requestPermissions()) },
-                                    onRequestAllFiles = {
-                                        startActivity(
-                                            Intent(
-                                                Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-                                                "package:$packageName".toUri(),
-                                            ),
-                                        )
-                                    },
+                                    onRequestAllFiles = { open(vm, SystemScreens.allFiles(packageName)) },
                                     onScanAgain = vm::scan,
                                     onCancelScan = vm::cancelScan,
                                     onTrim = vm::trimCaches,

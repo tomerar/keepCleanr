@@ -36,7 +36,7 @@ Nothing here is merged without the owner's approval. The pull requests build on 
 | S10a | Gallery test build from #96 on current main | TESTED | [#96](https://github.com/tomerar/keepCleanr/pull/96) | not run |
 | S10b | Gallery with All files access, read-only | NOT_STARTED | – | – |
 | S10c | More exact duplicates, read-only first | TESTED | [#104](https://github.com/tomerar/keepCleanr/pull/104) | not run |
-| S11c | The other journeys | NOT_STARTED | – | – |
+| S11c | The other journeys | IMPLEMENTED | – | not run |
 | S12 | Recommendations, changes by category | NOT_STARTED | – | – |
 | S13 | Play documents and restore, SMB #36, Google Photos | NOT_STARTED | – | – |
 | S14 | Release-readiness audit | NOT_STARTED | – | – |
@@ -344,4 +344,17 @@ CI found two more: the gallery said a stopped comparison could continue although
 - **Tests**: `ExactCopySearchTest` (with a property test over random sets, the trash, and Android's library), `ActionExecutorTest` (hard link), `MaintenanceS10cTest` (the controller, and the whole app to the trash), `MaintenanceS10cScreensTest`, `MaintenanceS10cScreenshotTest` (six states), `H3HelpTest`.
 - **Limits**: it reads whole files, so a phone with many equally large videos needs minutes; the screen says how much there is before it starts. After Android ends the app it starts over. In Play only photos, videos and audio are seen.
 - **Needs a phone**: the time and the battery of a real comparison; Android's own dialog in Play; TalkBack on the boxes.
+- **Rollback**: revert; nothing stored changed.
+
+## S11c: the other journeys
+
+- **User problem**: after Home, Downloads and the exact copies, the rest of the app still had a dead end (a permission refused for good), choices told apart by colour alone, a list of settings without order, raw paths, and rows squeezed by repeated buttons. All findings, and what was left as it is: [UX_AUDIT.md](UX_AUDIT.md); pictures: [UX_BEFORE_AFTER.md](UX_BEFORE_AFTER.md).
+- **Requirements**: UI-9 and ONB-11 (new), E-PERM-7 and E-PERM-8 (new), UI-7, A11Y-1, REV-12, SCAN-9; [S11-UX](S11-UX.md), part S11c; P09, P11.
+- **Code**: `core/designsystem` `KcChoiceChip`, `KcSwitchCard`, `NoteChip`, `BalancedLines` (one short line first) and two icons drawn for KeepClear; `app/RefusedAccess.kt`, `SystemScreens` (All files access with two fallbacks), `SettingsScreen`, `AppsScreen`, `ReviewScreens`, `SpaceScreen`.
+- **No new screen and no new authority**: two sheets that explain and open Android's settings on a tap. What is deleted, moved or kept doesn't change; the confirmation shows the same files with their place in words.
+- **Database**: no change. **Permissions**: no change; nothing more is asked for, and a first refusal is respected without a word.
+- **Tests**: `MaintenanceS11cScreensTest` (the intro's buttons, whole-row switches, every setting still there under a heading, one row per app, places in words, missing days, refused access), `BalancedLinesTest`, `MaintenanceS11cScreenshotTest` (one file, refused access, six screens at 320 dp and 200%). Two tests that tapped "Open app info" in the row now tap it in the app's sheet; what they check is unchanged.
+- **Performance**: no work added; the app list draws fewer things per row.
+- **Limits**: reviewed by the builder, not by users. Zoom, the favourite mark and the move to the next group are in S10b, on the gallery's branch.
+- **Needs a phone**: M-11 again, and M-12 (Android's answers after the second refusal).
 - **Rollback**: revert; nothing stored changed.

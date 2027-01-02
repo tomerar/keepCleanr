@@ -14,8 +14,12 @@ class BalancedLinesTest {
     private val cases = listOf(
         // Everything fits: one line.
         Case(listOf(100, 100, 40), 300, listOf(listOf(0, 1, 2))),
-        // Positive: the old wrap would leave "All" (2) alone; three lines of one instead.
-        Case(listOf(150, 150, 40), 320, listOf(listOf(0), listOf(1), listOf(2))),
+        // Positive: the old wrap would leave "All" (2) alone; the first one is alone instead (S11c).
+        Case(listOf(150, 150, 40), 320, listOf(listOf(0), listOf(1, 2))),
+        // Nothing fits next to anything: one on each line.
+        Case(listOf(200, 200, 200), 320, listOf(listOf(0), listOf(1), listOf(2))),
+        // Five that fit two by two only with the single one first.
+        Case(listOf(120, 120, 120, 120, 120), 260, listOf(listOf(0), listOf(1, 2), listOf(3, 4))),
         // Four that fit two by two.
         Case(listOf(100, 100, 100, 100), 250, listOf(listOf(0, 1), listOf(2, 3))),
         // Five: three and two, never four and one.

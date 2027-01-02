@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -75,4 +77,50 @@ fun InfoChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
             Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
         }
     }
+}
+
+/** A short fact about what is next to it (S11c), e.g. "Maybe a memory". Not a button, and never drawn as a disabled one. */
+@Composable
+fun NoteChip(text: String, modifier: Modifier = Modifier) {
+    Surface(modifier = modifier, shape = KcShapes.chip, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Text(
+            text,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = KcSpacing.m - 4.dp, vertical = 6.dp),
+        )
+    }
+}
+
+/**
+ * One choice out of several, or a filter that is on or off (maintenance S11c). What is chosen has a check mark and an
+ * ink outline next to its colour, so it is never told by colour alone. TalkBack hears "selected".
+ */
+@Composable
+fun KcChoiceChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(text) },
+        leadingIcon = if (selected) {
+            {
+                Icon(
+                    KcIcons.Check,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(FilterChipDefaults.IconSize),
+                )
+            }
+        } else {
+            null
+        },
+        border = FilterChipDefaults.filterChipBorder(
+            enabled = true,
+            selected = selected,
+            borderColor = MaterialTheme.colorScheme.outline,
+            selectedBorderColor = MaterialTheme.colorScheme.primary,
+            selectedBorderWidth = 1.dp,
+        ),
+        modifier = modifier,
+    )
 }
