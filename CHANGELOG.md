@@ -22,6 +22,8 @@ All notable changes to KeepClear are documented here. Format: [Keep a Changelog]
 - Privacy: after you take a permission back, names, previews and selections found with it leave the screen as soon as you return to KeepClear. The same happens when you take single photos out of "Selected photos" (maintenance U7).
 
 ### Changed
+- Downloads is one list now. It opens on what is new; older files and what you put off are one tap away. You can search by name, show only large files or one type, and sort by date or size. Only what you see can be selected: what a filter hides leaves the selection (maintenance S11b).
+- "Remind me later" shows the day before you choose it, and a decision about a download can be taken back later, on the file's own screen (maintenance S11b).
 - Home says one thing at a time: how much space is free and what is missing to your goal, when KeepClear last checked and what it can see, and one next step. Everything else is a short list below. When your goal is reached, nothing is pushed (maintenance S11a).
 - After you stop a scan, Home says that files may be missing until another scan ends (maintenance S11a).
 - Scans are quicker and need less memory, and files that were unpacked from an archive are not read again in the next scan (maintenance S9).

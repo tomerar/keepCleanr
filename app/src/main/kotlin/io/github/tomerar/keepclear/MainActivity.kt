@@ -439,6 +439,7 @@ class MainActivity : ComponentActivity() {
                         downloadsActions = DownloadsActions(
                             onKeep = vm::keepDownloads,
                             onLater = vm::laterDownloads,
+                            onForget = vm::forgetDecision,
                             onUndo = vm::undoDownloads,
                             onNoticeDone = vm::dismissDownloadsNotice,
                             onScanAgain = vm::scan,

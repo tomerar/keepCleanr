@@ -4,103 +4,92 @@ package io.github.tomerar.keepclear.engine.classify
 import io.github.tomerar.keepclear.core.model.Category
 import io.github.tomerar.keepclear.engine.scan.inventory.Arrival
 import io.github.tomerar.keepclear.engine.scan.inventory.ContentVersion
+import io.github.tomerar.keepclear.engine.scan.inventory.ReviewArea
 import io.github.tomerar.keepclear.engine.scan.inventory.ReviewDecision
 import io.github.tomerar.keepclear.engine.scan.inventory.ReviewEntry
 import io.github.tomerar.keepclear.engine.scan.inventory.ReviewLedger
-import java.time.Instant
-import java.time.YearMonth
-import java.time.ZoneOffset
-import java.util.Locale
 
-/**
- * What a download is, by the end of its name only. That orders a list; it says nothing about what is really inside,
- * whether an app is installed, or whether a file may go. [groupId] is the review group it is shown in.
- */
-enum class DownloadKind(val groupId: String, private vararg val extensions: String) {
-    INSTALLERS("downloads_installers", "apk", "apks", "apkm", "xapk"),
-    ARCHIVES("downloads_archives", "zip", "rar", "7z", "tar", "gz", "tgz", "bz2", "xz", "zst"),
-    DOCUMENTS(
-        "downloads_documents",
-        "pdf",
-        "doc",
-        "docx",
-        "odt",
-        "rtf",
-        "txt",
-        "md",
-        "xls",
-        "xlsx",
-        "ods",
-        "csv",
-        "ppt",
-        "pptx",
-        "odp",
-        "epub",
-    ),
-    OTHER("downloads_other"),
-    ;
+/** Where a download stands. Only the first three [waits] for the user. */
+enum class DownloadState(val waits: Boolean = false) {
+    /** It arrived after KeepClear first looked, and nobody has decided about it. */
+    NEW(waits = true),
 
-    companion object {
-        fun of(path: String): DownloadKind {
-            val name = path.substringAfterLast('/')
-            val extension = name.substringAfterLast('.', "").trim().lowercase(Locale.ROOT)
-            return entries.firstOrNull { extension in it.extensions } ?: OTHER
-        }
-    }
+    /** Its content is another one than the one seen, or decided about, before. */
+    CHANGED(waits = true),
+
+    /** Its "remind me later" day came. */
+    DUE(waits = true),
+
+    /** Put off until [Download.dueAt]. */
+    LATER,
+
+    /** "Keep this version": not asked about again unless it changes. */
+    KEPT,
+
+    /** It was there when KeepClear first looked; never called new (U2). */
+    BEFORE,
+
+    /** No scan that ended has this version on record, so nothing can be said about it, and nothing decided. */
+    UNKNOWN,
+
+    /** Not in the review lane: protected, kept, a memory to back up, or something "Clean now" takes. */
+    NOT_REVIEWED,
+}
+
+/** One file in the download folders: the scan's own [item], unchanged, and where it stands. */
+data class Download(
+    val item: ClassifiedItem,
+    val state: DownloadState,
+    /** What scans saw of exactly this version; null when it isn't known. */
+    val entry: ReviewEntry? = null,
+    val dueAt: Long? = null,
+) {
+    val path: String get() = item.item.path
+    val type: FileType = FileType.of(item.item.path)
+
+    /** Only what the review lane offers can be chosen here, by the same rules, confirmation and trash. */
+    val selectable: Boolean get() = state != DownloadState.NOT_REVIEWED
+    val large: Boolean get() = item.item.size >= DownloadsReview.LARGE_BYTES
 }
 
 /**
- * "What changed since my last review?" (maintenance S5): the downloads of the latest scan that still wait for the
- * user. Every item is one of the scan's own REVIEW items, unchanged, so it goes through the same selection,
- * confirmation and trash as in the review lane; being listed here allows nothing.
+ * The download folders as of the latest scan (maintenance S5, S11b): every file KeepClear may see there, and for each
+ * whether it still waits for the user. Every item is one of the scan's own items, unchanged; being listed here allows
+ * nothing.
  */
 data class DownloadsReview(
-    /** New or changed and not decided yet, one group per [DownloadKind] that has any, by month, newest first. */
-    val groups: List<GroupSummary> = emptyList(),
-    /** Large downloads that were already there when KeepClear first looked; never called new (U2). */
-    val existing: GroupSummary? = null,
-    /** What the user put off, and when the first of it comes back. */
-    val later: Total = Total(),
-    val nextDueAt: Long? = null,
+    /** In no particular order; the screen sorts what it shows. */
+    val all: List<Download> = emptyList(),
     /** When the newest of what waits came to the review, or came back to it after "later"; null when nothing waits. */
     val newestAt: Long? = null,
-    /** The evidence behind every item above, by path. */
-    val entries: Map<String, ReviewEntry> = emptyMap(),
-    /** What waits because its "remind me later" day came, by path. */
-    val due: Set<String> = emptySet(),
 ) {
-    val pending: Total get() = groups.fold(Total()) { t, g -> Total(t.files + g.total.files, t.bytes + g.total.bytes) }
+    /** What is new, changed or due (U1). */
+    val waiting: List<Download> = all.filter { it.state.waits }
+    val pending: Total = waiting.total()
+
+    /** Large downloads that were already there when KeepClear first looked; never called new (U2). */
+    val existing: Total = all.filter { it.state == DownloadState.BEFORE && it.large }.total()
+
+    /** What the user put off, and when the first of it comes back. */
+    val later: Total = all.filter { it.state == DownloadState.LATER }.total()
+    val nextDueAt: Long? = all.filter { it.state == DownloadState.LATER }.mapNotNull { it.dueAt }.minOrNull()
 
     /** Everything that waits arrived after KeepClear first looked, and nobody has decided about any of it before. */
-    val allNew: Boolean get() = groups.isNotEmpty() && groups.all { g ->
-        g.items.all { entries[it.item.path]?.arrival == Arrival.NEW && it.item.path !in due }
-    }
+    val allNew: Boolean get() = waiting.isNotEmpty() && waiting.all { it.state == DownloadState.NEW }
 
-    fun group(groupId: String): GroupSummary? = (groups + listOfNotNull(existing)).firstOrNull { it.ruleId == groupId }
+    fun find(path: String): Download? = all.firstOrNull { it.path == path }
 
-    /** Without the items at [paths] (cleaned or decided just now). */
-    fun without(paths: Set<String>): DownloadsReview = if (paths.none { it in entries }) {
-        this
-    } else {
-        copy(
-            groups = groups.mapNotNull { g -> group(g.ruleId, g.items.filter { it.item.path !in paths }) },
-            existing = existing?.let { g -> group(g.ruleId, g.items.filter { it.item.path !in paths }) },
-            entries = entries - paths,
-            due = due - paths,
-        )
-    }
+    /** Without the items at [paths] (cleaned just now). */
+    fun without(paths: Set<String>): DownloadsReview =
+        if (all.none { it.path in paths }) this else copy(all = all.filter { it.path !in paths })
 
     companion object {
-        const val EXISTING = "downloads_existing"
-
-        /** From this size on a file that was already there is offered as "large". */
+        /** From this size on a file is "large". */
         const val LARGE_BYTES = 50_000_000L
 
-        val groupIds: List<String> = DownloadKind.entries.map { it.groupId } + EXISTING
-
         /**
-         * [ledger] is what scans saw, [decisions] what the user decided. An item counts only when the ledger knows
-         * exactly the version that is shown; otherwise nothing can be said about it yet, and it is only in the lane.
+         * [ledger] is what scans saw, [decisions] what the user decided. An item waits only when the ledger knows
+         * exactly the version that is shown; otherwise nothing can be said about it yet.
          */
         fun of(
             summary: ClassificationSummary,
@@ -108,63 +97,48 @@ data class DownloadsReview(
             decisions: Map<String, ReviewDecision>,
             now: Long,
         ): DownloadsReview {
-            val pending = mutableListOf<ClassifiedItem>()
-            val existing = mutableListOf<ClassifiedItem>()
-            val entries = HashMap<String, ReviewEntry>()
-            val due = HashSet<String>()
-            var later = Total()
-            var nextDueAt: Long? = null
+            val all = mutableListOf<Download>()
             var newestAt: Long? = null
-            for (item in summary.groups(Category.REVIEW).flatMap { it.items }) {
-                if (item.item.isTrashed || item.ruleId == AppContent.RULE_ID) continue
-                val version = ContentVersion.of(item.item)
-                val entry = ledger[item.item.path]?.takeIf { it.version.sameAs(version) } ?: continue
-                val decision = decisions[item.item.path]?.takeIf { it.version.sameAs(version) }
-                when {
-                    ReviewLedger.isPending(entry, decision, now) -> {
-                        pending += item
-                        if (decision?.kind == ReviewDecision.Kind.LATER) due += item.item.path
+            for (group in summary.groups) {
+                if (group.ruleId == AppContent.RULE_ID) continue
+                for (item in group.items) {
+                    if (item.item.isTrashed || !ReviewArea.contains(item.item.path)) continue
+                    val version = ContentVersion.of(item.item)
+                    val entry = ledger[item.item.path]?.takeIf { it.version.sameAs(version) }
+                    val decision = decisions[item.item.path]?.takeIf { it.version.sameAs(version) }
+                    val state = stateOf(item, entry, decision, now)
+                    all += Download(item, state, entry, decision?.dueAt.takeIf { state == DownloadState.LATER })
+                    if (entry != null && state.waits) {
                         newestAt = maxOf(newestAt ?: 0, entry.versionSeenAt, decision?.dueAt ?: 0)
                     }
-
-                    decision?.kind == ReviewDecision.Kind.LATER -> {
-                        later += item
-                        nextDueAt = listOfNotNull(nextDueAt, decision.dueAt).minOrNull()
-                        continue
-                    }
-
-                    decision == null && entry.arrival == Arrival.BASELINE && version.size >= LARGE_BYTES -> {
-                        existing += item
-                    }
-
-                    else -> {
-                        continue
-                    }
                 }
-                entries[item.item.path] = entry
             }
-            val byKind = pending.groupBy { DownloadKind.of(it.item.path) }
-            return DownloadsReview(
-                groups = DownloadKind.entries.mapNotNull { kind -> group(kind.groupId, byKind[kind].orEmpty()) },
-                existing = group(EXISTING, existing),
-                later = later,
-                nextDueAt = nextDueAt,
-                newestAt = newestAt,
-                entries = entries,
-                due = due,
-            )
+            return DownloadsReview(all, newestAt)
         }
 
-        private fun group(id: String, items: List<ClassifiedItem>): GroupSummary? {
-            if (items.isEmpty()) return null
-            val byMonth = items.groupBy { month(it) }.toSortedMap(reverseOrder())
-                .map { (month, files) -> month to files.sortedWith(newestFirst) }
-            return GroupSummary(id, Category.REVIEW, items.fold(Total()) { t, i -> t + i }, byMonth)
+        private fun stateOf(
+            item: ClassifiedItem,
+            entry: ReviewEntry?,
+            decision: ReviewDecision?,
+            now: Long,
+        ): DownloadState = when {
+            item.category != Category.REVIEW -> DownloadState.NOT_REVIEWED
+
+            entry == null -> DownloadState.UNKNOWN
+
+            ReviewLedger.isPending(entry, decision, now) -> when {
+                decision?.kind == ReviewDecision.Kind.LATER -> DownloadState.DUE
+                entry.arrival == Arrival.CHANGED -> DownloadState.CHANGED
+                else -> DownloadState.NEW
+            }
+
+            decision?.kind == ReviewDecision.Kind.LATER -> DownloadState.LATER
+
+            decision?.kind == ReviewDecision.Kind.KEEP -> DownloadState.KEPT
+
+            else -> DownloadState.BEFORE
         }
 
-        private val newestFirst = compareByDescending<ClassifiedItem> { it.item.mtimeMillis }.thenBy { it.item.path }
-
-        private fun month(item: ClassifiedItem): String =
-            YearMonth.from(Instant.ofEpochMilli(item.item.mtimeMillis).atZone(ZoneOffset.UTC)).toString()
+        private fun List<Download>.total(): Total = fold(Total()) { t, d -> t + d.item }
     }
 }

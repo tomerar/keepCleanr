@@ -14,7 +14,7 @@ internal object HomeStates {
 
     /** Every download that waits arrived later; none was changed or put off. */
     private val downloads = DownloadsPhone.full.let { ui ->
-        val changed = ui.review.entries.values.filter { it.arrival != Arrival.NEW }.mapTo(HashSet()) { it.path }
+        val changed = ui.review.all.filter { it.entry?.arrival != Arrival.NEW }.mapTo(HashSet()) { it.path }
         ui.copy(review = ui.review.without(changed))
     }
 

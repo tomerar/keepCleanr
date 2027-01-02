@@ -217,7 +217,7 @@ internal fun ruleText(rule: GroupRule): String {
     return parts.joinToString(" · ")
 }
 
-private fun typeName(type: FileType): Int = when (type) {
+internal fun typeName(type: FileType): Int = when (type) {
     FileType.PHOTOS -> R.string.groups_type_photos
     FileType.VIDEOS -> R.string.groups_type_videos
     FileType.AUDIO -> R.string.groups_type_audio

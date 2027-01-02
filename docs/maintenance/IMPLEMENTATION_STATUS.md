@@ -31,9 +31,9 @@ Nothing here is merged without the owner's approval. The pull requests build on 
 
 | ID | Milestone | Status | Pull request | Phone |
 |---|---|---|---|---|
-| S11a | Home: storage summary and one next step | IN_PROGRESS | – | not run |
-| S11b | Downloads: list, filters, search, sort, details | NOT_STARTED | – | – |
-| S10a | Gallery test build from #96 on current main | NOT_STARTED | – | – |
+| S11a | Home: storage summary and one next step | TESTED | [#102](https://github.com/tomerar/keepCleanr/pull/102) | not run |
+| S11b | Downloads: list, filters, search, sort, details | IMPLEMENTED | – | not run |
+| S10a | Gallery test build from #96 on current main | TESTED | [#96](https://github.com/tomerar/keepCleanr/pull/96) | not run |
 | S10b | Gallery with All files access, read-only | NOT_STARTED | – | – |
 | S10c | More exact duplicates, read-only first | NOT_STARTED | – | – |
 | S11c | The other journeys | NOT_STARTED | – | – |
@@ -312,3 +312,18 @@ CI found two more: the gallery said a stopped comparison could continue although
 - **Limits**: the thresholds (50 MB) are reasoned, not tuned. No usability session was run; the five tasks of S11-UX stay unverified.
 - **Needs a phone**: TalkBack's order on a real reader, one-handed reach, the look of the progress line on OxygenOS.
 - **Rollback**: revert; nothing stored.
+
+## S11b: Downloads
+
+- **User problem**: Downloads was an overview of up to five groups, and each group a grid without names. Finding one file meant opening groups one after the other; older files below 50 MB were nowhere; a decision of an earlier day couldn't be seen or taken back.
+- **Requirements**: SCAN-8 (amended in this pull request), SAFETY-10, REV-5, CLS-7, E-DL-7…9 (new); U1–U6, P11, P12; [S11-UX](S11-UX.md), part S11b.
+- **Code**: `engine/classify/DownloadsReview` (one list with the standing of each file; the five groups and their texts are gone), `app/DownloadsFilter.kt` (view, type, size, search, order and the short name; pure), `app/DownloadsScreen.kt`. From `ReviewScreens.kt` the selection bar, the confirmation and the one-by-one review are shared, not copied. File types come from `FileType`, which "Your groups" already used.
+- **The same safe path**: the list hands the scan's own items and the paths confirmed on the screen to `ActionExecutor`, as every review group does. No new way to delete, and no way to open or install a file.
+- **Selection**: always a part of what is on the screen. What a filter hides leaves it, with a note; widening never adds; a file that changed or left the list isn't selected; leaving the list or losing access empties it.
+- **Partial access**: without All files access the screen says that only photos, videos and audio are shown, and leads to Android's own Downloads. It never says "all files" then.
+- **Database**: no change; a decision is the same row as in S5. **Permissions**: no change.
+- **Tests**: `DownloadsReviewTest` (the standing of every kind of file), `DownloadsFilterTest` (views, filters, search, order, short names), `MaintenanceS5Test` (on Home's real ViewModel, both flavors), `MaintenanceS5ScreensTest` (selection, filters, confirmation, decisions, return, back), `MaintenanceS5ScreenshotTest` (eight states). Assertions about the five groups became assertions about the list.
+- **Performance**: the list is worked out once after a scan, a decision or a return, not while drawing; filtering and sorting run only when the filter or the list changes. No provider is asked while scrolling, except for the pictures, as before.
+- **Limits**: after Android ends the process the app starts on Home; the place in the list isn't kept then, on purpose, because nothing may be selected from an old result. In the Play flavor documents, installers and archives can't be listed (S13 looks at what the user can choose by hand).
+- **Needs a phone**: M-3 and M-4 again with this list, TalkBack on the boxes and the sideways chips, thumbnails of real videos.
+- **Rollback**: revert; nothing stored changed.
