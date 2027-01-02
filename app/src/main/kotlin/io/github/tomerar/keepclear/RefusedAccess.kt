@@ -2,6 +2,7 @@
 package io.github.tomerar.keepclear
 
 import android.Manifest
+import android.os.Build
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,7 +36,11 @@ enum class RefusedAccess {
          * about photos back.
          */
         fun photosOnlyInSettings(answer: Map<String, Boolean>, canAskAgain: (String) -> Boolean): Boolean =
-            onlyInSettings(answer - Manifest.permission.READ_MEDIA_AUDIO, canAskAgain)
+            onlyInSettings(
+                // Before Android 13 one permission covers everything, and nothing is asked separately.
+                if (Build.VERSION.SDK_INT >= 33) answer - Manifest.permission.READ_MEDIA_AUDIO else answer,
+                canAskAgain,
+            )
     }
 }
 
