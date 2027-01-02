@@ -74,7 +74,7 @@ class MainActivity : ComponentActivity() {
                 val mediaLauncher =
                     rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { answer ->
                         vm.refresh()
-                        if (RefusedAccess.onlyInSettings(answer, ::shouldShowRequestPermissionRationale)) {
+                        if (RefusedAccess.photosOnlyInSettings(answer, ::shouldShowRequestPermissionRationale)) {
                             refused = RefusedAccess.PHOTOS
                         }
                     }

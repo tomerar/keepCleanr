@@ -202,6 +202,25 @@ class MaintenanceS11cScreensTest {
     }
 
     @Test
+    fun `photos refused for good lead to the settings also when music is allowed`() {
+        val photos = "android.permission.READ_MEDIA_IMAGES"
+        val videos = "android.permission.READ_MEDIA_VIDEO"
+        val music = "android.permission.READ_MEDIA_AUDIO"
+        val some = "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"
+        val refused = mapOf(photos to false, videos to false, music to true, some to false)
+
+        fun onlySettings(answer: Map<String, Boolean>, vararg again: String) =
+            RefusedAccess.photosOnlyInSettings(answer) { it in again }
+        assertTrue(onlySettings(refused))
+        assertFalse("Android asks again", onlySettings(refused, photos))
+        assertFalse("some photos were chosen", onlySettings(refused + (some to true)))
+        assertFalse("videos are allowed", onlySettings(refused + (videos to true)))
+        assertFalse("only music was refused", onlySettings(mapOf(photos to true, videos to true, music to false)))
+        assertTrue(onlySettings(mapOf("android.permission.READ_EXTERNAL_STORAGE" to false))) // Android 11 and 12
+        assertFalse("the question was interrupted", onlySettings(emptyMap()))
+    }
+
+    @Test
     fun `the way to Android's settings opens only after a tap, and there is always a way on`() {
         var opened = 0
         var what by mutableStateOf<RefusedAccess?>(RefusedAccess.PHOTOS)

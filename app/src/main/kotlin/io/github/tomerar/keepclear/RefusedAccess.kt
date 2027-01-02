@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.tomerar.keepclear
 
+import android.Manifest
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,6 +29,13 @@ enum class RefusedAccess {
          */
         fun onlyInSettings(answer: Map<String, Boolean>, canAskAgain: (String) -> Boolean): Boolean =
             answer.isNotEmpty() && answer.values.none { it } && answer.keys.none(canAskAgain)
+
+        /**
+         * The same for photos and videos, asked together with music: music that is allowed doesn't bring the question
+         * about photos back.
+         */
+        fun photosOnlyInSettings(answer: Map<String, Boolean>, canAskAgain: (String) -> Boolean): Boolean =
+            onlyInSettings(answer - Manifest.permission.READ_MEDIA_AUDIO, canAskAgain)
     }
 }
 
