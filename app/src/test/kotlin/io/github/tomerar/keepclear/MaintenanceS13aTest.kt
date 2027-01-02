@@ -206,6 +206,28 @@ class MaintenanceS13aTest {
     }
 
     @Test
+    fun `after the screen closes nothing in memory names a file that was on it (PR 108 review)`() {
+        for (i in listOf("private-1", "private-2")) phone.put(i, "same", "$i.pdf")
+        chosen.add(listOf("private-1"))
+        chosen.compare()
+        // Looking again remembers what was on the screen, and must forget it as well.
+        chosen.add(listOf("private-2"))
+        chosen.recheck()
+        assertEquals(2, ui.files.size)
+        chosen.forget()
+        val held = ChosenFilesController::class.java.declaredFields.filter {
+            it.name !in setOf("source", "scope", "io")
+        }
+            .associate { field ->
+                field.isAccessible = true
+                field.name to field.get(chosen)?.toString()
+            }
+        assertTrue("state" in held.keys.joinToString() && "asked" in held && "before" in held)
+        for ((name, value) in held) assertFalse("$name: $value", value.orEmpty().contains("private"))
+        assertNull("the finished work holds its files too", held["job"])
+    }
+
+    @Test
     fun `an empty answer of the picker changes nothing`() {
         phone.put("a", "x")
         chosen.add(listOf("a"))

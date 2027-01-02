@@ -226,10 +226,12 @@ class ChosenFilesController(
         _state.update { it.copy(phase = ChosenPhase.STOPPED) }
     }
 
-    /** The user left the screen: the list is forgotten. */
+    /** The user left the screen: the list is forgotten, and so is everything that was kept to compare it with. */
     fun forget() {
         job?.cancel()
+        job = null
         asked = emptySet()
+        before = ChosenUi()
         _state.value = ChosenUi()
     }
 
