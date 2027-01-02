@@ -130,6 +130,7 @@ class MaintenanceS8cTest {
         assertFalse(SystemScreens.open(context, SystemScreens.uninstall("a.b")))
         assertFalse("an app that was just removed", SystemScreens.open(context, SystemScreens.app(context, "a.b")))
         assertFalse(SystemScreens.open(context, SystemScreens.storage()))
+        assertFalse(SystemScreens.open(context, SystemScreens.downloads()))
 
         // A phone with only the second of Android's two storage screens.
         val pm = shadowOf(context.packageManager)

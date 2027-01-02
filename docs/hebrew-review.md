@@ -11,7 +11,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 **new** and **changed** strings are new since the last review; `reviewed` ones are unchanged. After a review,
 `python3 scripts/hebrew-review.py --mark-reviewed` makes the current texts the new baseline.
 
-1078 Hebrew strings; 703 new since the last review (588 new, 115 changed).
+1079 Hebrew strings; 704 new since the last review (589 new, 115 changed).
 
 ## Contents
 
@@ -22,7 +22,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 - [Review (categories, groups, item preview)](#review-categories-groups-item-preview) (49, 23 new since last review)
 - [Swipe review](#swipe-review) (24, 17 new since last review)
 - [Similar photos](#similar-photos) (57, 57 new since last review)
-- [Downloads](#downloads) (43, 43 new since last review)
+- [Downloads](#downloads) (44, 44 new since last review)
 - [Move to backup and restore](#move-to-backup-and-restore) (243, 141 new since last review)
 - [Trash](#trash) (54, 27 new since last review)
 - [Apps](#apps) (43, 16 new since last review)
@@ -357,6 +357,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `downloads_notice_kept` | [one] %1$s stays as it is now. / [other] %1$s stay as they are now. | [one] ‏%1$s נשאר כמו שהוא עכשיו. / [two] ‏%1$s נשארים כמו שהם עכשיו. / [other] ‏%1$s נשארים כמו שהם עכשיו. |  | **new** (new since last review) |
 | `downloads_notice_later` | [one] %1$s comes back here on %2$s. / [other] %1$s come back here on %2$s. | [one] ‏%1$s יחזור לכאן ב-%2$s. / [two] ‏%1$s יחזרו לכאן ב-%2$s. / [other] ‏%1$s יחזרו לכאן ב-%2$s. |  | **new** (new since last review) |
 | `downloads_notice_not_saved` | That couldn't be saved. Check that the phone has free space, then try again. | לא היה אפשר לשמור את זה. כדאי לבדוק שיש מקום פנוי בטלפון ולנסות שוב. | Other | **new** (new since last review) |
+| `downloads_open_system` | Open Android's Downloads | לפתוח את ההורדות של אנדרואיד |  | **new** (new since last review) |
 | `downloads_seen_before` | Already there when KeepClear first looked, on %1$s. | היה כאן כבר כש-KeepClear הסתכל בפעם הראשונה, ב-%1$s. |  | **new** (new since last review) |
 | `downloads_seen_changed` | Changed since it was last seen. The change was noticed on %1$s. | השתנה מאז הפעם הקודמת. ‏KeepClear שם לב לשינוי ב-%1$s. |  | **new** (new since last review) |
 | `downloads_seen_new` | New. First seen on %1$s. | חדש. ‏KeepClear ראה אותו לראשונה ב-%1$s. |  | **new** (new since last review) |

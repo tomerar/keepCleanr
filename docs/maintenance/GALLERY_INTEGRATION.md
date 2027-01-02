@@ -1,0 +1,84 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+# Similar photos and the maintenance program
+
+2027-01-02 · S9.4 · What was put together, what "similar photos" and "exact copies" cover today, and how photos found by walking folders can be added. [#77](https://github.com/tomerar/keepCleanr/pull/77) (G4b) is a separate work line: it is integrated on a branch of its own and **not merged by this program**.
+
+## Where it stands
+
+| Part | State |
+|---|---|
+| G4a: compare similar photos, read-only | On main (#76) |
+| S8d: the entry from "What could help", and the fix of a start that got lost | #90 |
+| G4b: choose photos in a group for the trash, with a keep-one guard | #77, open. Integration branch `claude/gallery-g4b-integration`, its own pull request |
+| Phone checks G4a-1 to G4a-4, G4b-1 to G4b-3 | Not run |
+
+## Putting #77 together with S0–S8
+
+Six files conflict. In every one both sides add lines at the same place, so both stay; nothing of either side was dropped.
+
+| File | #77 adds | Maintenance adds | Result |
+|---|---|---|---|
+| `AppScreens.kt` (3 places) | `galleryReview` | `downloadsActions`, `spaceActions`, `fileGroups` | All four |
+| `MainActivity.kt` | A scan updates what the groups may show | A scan updates the user's groups | Both effects |
+| `H3HelpTest.kt` | The similar-photos topic quotes more labels | The "Keeping space free" topic is checked | Both |
+| `help.xml` (English) | A comment | A topic | Both |
+| `CHANGELOG.md` | One entry | Ten entries | All |
+| `docs/hebrew-review.md` | Generated | Generated | Generated again |
+
+**One conflict Git merged without a word, and wrongly.** Maintenance made "access taken back" empty the scan's summary, and the gallery answered by emptying its groups. #77 replaced that function with one that does nothing without a summary. Put together, photos of an access that is gone would have stayed on the screen, still chosen. Two smaller weaknesses were in the same place in #77 itself: an older update of the groups could finish after a newer one, and a comparison that began before a scan ended could bring that scan's older photos back. The integration branch fixes all three in `GalleryController`, and `MaintenanceS9GalleryTest` fails without each of them.
+
+What else Git can't see, and what was checked for it:
+
+| Question | Finding |
+|---|---|
+| Does a refresh that skips unchanged files still give #77 what it needs? | Yes. `sync` compares the latest summary by MediaStore key, size and time. The inventory keeps all three |
+| Is a photo's generation still known when its row comes from the inventory? | Yes. The expected generation comes from the comparison's own reading, not from the scan |
+| Does the background look change a comparison? | No. It writes the inventory only, and never the summary on the screen |
+| Can a similar photo be counted twice as freed space? | No. Choosing changes no total, and the goal of S6 counts only what left the volume. A photo in a trash on the same volume isn't counted |
+| Favourites | A favourite isn't compared. One that became a favourite later leaves its groups at the next scan, and the choke point refuses a group whose kept photo was kept or protected since |
+| Access taken back | The groups and choices are emptied (the fix above), and the comparison's result is hidden (E-G02). The inventory of the earlier access isn't shown (S4) |
+| Changed or deleted since it was chosen | A changed photo leaves the choice at the next scan. A kept photo that is gone is no evidence any more, so its group can't be confirmed |
+| Overlap in the choke point | S9 (#94) makes the evidence for an extracted archive stronger in the same file (`ActionExecutor`). The two changes are about different evidence, and the tests of both must pass together |
+
+## What is covered today
+
+**Similar photos.** JPEG and PNG, read through MediaStore, with limits on file size, pixels and memory. Skipped files are counted and named under "Details", and the screen never says "all photos" then.
+
+**Photos in the FOSS build with All files access: none.** The scan finds them by walking folders, and the comparison reads only MediaStore rows. Every photo is counted as "in places KeepClear can't compare yet", and the link from "What could help" doesn't show. This is the largest gap, because it is the usual set-up of that build.
+
+**Exact copies.** A file under a messenger's `Sent` folder, and only when a file with the same bytes is elsewhere on the phone. Both must be readable by path. Two equal photos in two albums aren't offered, and in Play none are, because nothing is read by path there.
+
+## Design: photos found by walking folders
+
+The scan already notes the MediaStore id of a walked file it also found there (`ScanItem.mediaId`). So no second reader for raw files is needed.
+
+1. **Admit** a walked still image when it has a MediaStore row. The comparison gets a *reading reference* (volume and id) next to the item's own reference (its path). A file without a row stays "can't compare yet".
+2. **Observe** through the row as today: size, time, generation, not in the trash. In addition the row's path, size and time must equal the walked file's. Otherwise the photo counts as changed and is skipped.
+3. **Read** with the same bounded reader, and observe again afterwards. No new decoder, no new limit.
+4. **Act** on the path, not on the row. The photo goes to KeepClear's own 30-day trash like any other file there, and "Undo" is the usual one. The identity checked at the choke point is the file's own.
+5. **Keep-one evidence** names the kept photos by path and file identity. `VisualRetention` already accepts both kinds.
+6. **Key** of the cache: volume and row id as today, so results are shared when access changes. A changed generation or size makes a stored result worthless.
+
+Not in this step: files without a MediaStore row, formats other than JPEG and PNG, and any change to what is compared automatically (nothing is).
+
+Acceptance, before it is turned on:
+
+- The same made-up library gives the same groups with and without All files access.
+- A photo replaced under the same path between scan, reading and confirmation is never compared or moved on old facts.
+- A file whose row says something else than the disk is skipped and counted.
+- Favourites, kept files, memories, protected places and backup drives are refused on the walked path too.
+- Killing the process at any step leaves the kept photo of every group in place (the existing property test, with files as well as rows).
+- 20,000 photos: memory stays within today's limits, and "Stop" works within the time it takes to read one photo.
+- On a phone: G4a-1 to G4a-4 with All files access.
+
+Estimate: one pull request for 1–3 and 6 (read-only), one for 4–5 (actions), in that order.
+
+## Design: exact copies anywhere
+
+Wanted: two photos with the same bytes in two folders. The pieces exist (size, then a part, then the whole SHA-256; the witness that is read again before acting). What is missing is a rule for **which** copy may go: the camera's own is a memory and never offered, a favourite stays, and two albums of equal standing have no right answer, so the user picks. Next step: show such groups in the comparison, marked "exactly the same", with nothing chosen. Acceptance: the last copy can't be chosen, equal bytes are read again right before the move, and one file reached by two paths is never called a copy.
+
+## Limits that stay
+
+- Similar never means equal. A similar photo is never deleted for good and never counts as a backup.
+- The thresholds were not calibrated on real photos (G2 is blocked: no labelled pictures, no test phones).
+- No model, no cloud and no upload.
