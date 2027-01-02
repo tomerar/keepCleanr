@@ -444,7 +444,9 @@ fun GalleryGroupScreen(
                 item { MemberRows(others, group, actions) }
                 item {
                     Text(
-                        stringResource(R.string.gallery_review_choose),
+                        stringResource(
+                            if (group.onlyLook) R.string.gallery_only_look else R.string.gallery_review_choose,
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.testTag("galleryChooseHint"),
@@ -512,7 +514,10 @@ private fun MemberTile(member: GalleryMember, group: GalleryGroupUi, actions: Ga
     val chosen = item.path in group.chosen
     val offered = review && (chosen || item.path in group.choosable)
     MediaTile(
-        thumbnail = rememberTilePainter(item.path, sizeDp = 180) { loader, px -> loader.load(item, px) },
+        // The whole version, not only the name: a photo replaced under the same name shows its new picture.
+        thumbnail = rememberTilePainter(Triple(item.path, item.size, item.mtimeMillis), sizeDp = 180) { loader, px ->
+            loader.load(item, px)
+        },
         typeIcon = kindIcon(FileKinds.of(name)),
         date = date,
         size = size,

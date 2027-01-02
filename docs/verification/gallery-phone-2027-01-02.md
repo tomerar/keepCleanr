@@ -15,7 +15,7 @@ Use only the APK named in the description of #96: `keepclear-test-<run>-<commit>
 ## Before you start
 
 1. Leave **test mode** on (the banner says so) for part 1. Nothing can be moved or deleted then.
-2. Give photo access **without** "All files access". With All files access this build doesn't compare photos yet; it says so and counts them. That reader is the next step (S10b).
+2. Give photo access **without** "All files access". With All files access the build of #96 doesn't compare photos; it says so and counts them. A build with S10b compares them, for looking only: see part 3.
 3. For part 2 use copies made for the test: take three pictures, save copies of them to an album of their own, and work only with those.
 
 ## Part 1: test mode on, nothing can change
@@ -39,5 +39,14 @@ Use only the APK named in the description of #96: `keepclear-test-<run>-<commit>
 | G4b-3 | Choose one copy, confirm, and in Android's dialog say **no** | The copy is still in the gallery, and the result doesn't count it | |
 | G4b-3b | The same, and say yes; then Undo, and allow again | The copy goes to the gallery's bin and comes back; the kept one never moved | |
 | G4b-6 | Make one photo of a group a favourite in the gallery app, scan and compare again | The favourite is in no group and can't be chosen | |
+
+## Part 3: with All files access (a build with S10b)
+
+| | Do | Expect | Result |
+|---|---|---|---|
+| S10b-1 | Compare without All files access and note the number of photos and groups. Then allow All files access, scan and compare again | The same groups of the same photos, or more when folders hold photos the gallery hides. The earlier groups are gone until the new comparison | |
+| S10b-2 | Open a group | No photo can be chosen, and the screen says so. A tap shows the photo larger. Camera photos offer "Back up" | |
+| S10b-3 | "See details" after the comparison | "Changed or gone" is 0 or close to it. A large number would mean that this phone reports file times differently from Android's photo library: write it down | |
+| S10b-4 | Stop in the middle, then Continue | It stops at once and goes on with the same run | |
 
 Write down for each row: passed, failed or not run, the phone, the Android version and the file name of the APK. A row that wasn't done stays empty.

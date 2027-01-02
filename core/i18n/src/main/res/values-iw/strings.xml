@@ -966,6 +966,7 @@
     <string name="gallery_section_memories">זיכרונות לגבות</string>
     <string name="gallery_section_review">תמונות אחרות</string>
     <string name="gallery_review_choose">הקישו על התמונות שאתם לא צריכים כדי לבחור אותן להעברה לסל; לחיצה ארוכה מראה תמונה גדולה. לפחות תמונה אחת מכל קבוצה של תמונות דומות תמיד נשארת.</string>
+    <string name="gallery_only_look">כשיש גישה לכל הקבצים, בינתיים אפשר רק להסתכל כאן על תמונות דומות. אי אפשר לבחור או למחוק שום דבר מהמסך הזה.</string>
     <plurals name="gallery_skipped_kept_changed">
         <item quantity="one">לא נגענו בתמונה אחת, כי תמונה שהשארתם מאותה קבוצה השתנתה או נעלמה.</item>
         <item quantity="two">לא נגענו בשתי תמונות, כי תמונה שהשארתם מאותה קבוצה השתנתה או נעלמה.</item>

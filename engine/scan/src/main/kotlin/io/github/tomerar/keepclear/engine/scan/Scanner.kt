@@ -142,6 +142,7 @@ class Scanner(
                                 identity = child.identity,
                                 mime = row?.mime,
                                 mediaId = row?.id,
+                                mediaVolume = row?.volume,
                                 isFavorite = row?.isFavorite ?: false,
                                 isTrashed = row?.isTrashed ?: false,
                                 source = Source.FILE_WALK,

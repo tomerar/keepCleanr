@@ -51,6 +51,9 @@ object GallerySamples {
         GalleryGroupUi("external_primary:12", saved.drop(1).plus(more[0]).map { GalleryMember(it, false) }, emptyList())
     val pair = GalleryGroupUi("external_primary:22", more.drop(1).take(2).map { GalleryMember(it, false) }, emptyList())
 
+    /** S10b: the same pair, found by walking folders (All files access): for looking only. */
+    val lookOnly = pair.copy(members = pair.members.map { it.copy(item = GalleryFakes.walked(it.item)) })
+
     val running =
         GalleryUi(
             GalleryPhase.RUNNING,

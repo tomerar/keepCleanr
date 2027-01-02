@@ -56,7 +56,7 @@ class MaintenanceS9GalleryTest {
     @Before
     fun setUp() {
         p = MaintenancePhone(tmp.newFolder("phone"))
-        // Photos found by walking folders have no reader yet (docs/maintenance/GALLERY_INTEGRATION.md).
+        // Photos found by walking folders can't be chosen yet (S10b; docs/maintenance/GALLERY_INTEGRATION.md, steps 4–5).
         if (p.walks) p.allFiles(false)
         p.app.galleryFactory = { fakes.coordinator() }
         p.add(memory, 9_000_000, mime = "image/jpeg")

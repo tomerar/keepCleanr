@@ -7,8 +7,10 @@ import io.github.tomerar.keepclear.core.safety.ProtectedPaths
 import io.github.tomerar.keepclear.core.storage.KPath
 import io.github.tomerar.keepclear.engine.classify.ClassificationSummary
 import io.github.tomerar.keepclear.engine.classify.ClassifiedItem
+import io.github.tomerar.keepclear.engine.classify.FileType
 import io.github.tomerar.keepclear.engine.classify.Rules
 import io.github.tomerar.keepclear.engine.gallery.ContentKind
+import io.github.tomerar.keepclear.engine.scan.ScanItem
 import io.github.tomerar.keepclear.engine.scan.Source
 
 /** Why a still image is outside the gallery's work entirely (GAL-1, E-G03). These are never read. */
@@ -73,15 +75,27 @@ internal object GalleryEligibility {
 
         data class Excluded(val reason: GalleryExclusion) : Decision
 
-        /** Still image with no guarded reader for its location yet (for example an all-files walk item). */
+        /** Still image KeepClear can't read safely yet: a walked file MediaStore doesn't know. */
         data object NoReader : Decision
 
         data class Eligible(val kind: ContentKind) : Decision
     }
 
+    /**
+     * The MediaStore row a photo is read through: the item's own, or the one of a file found by walking folders
+     * (S10b), so both are read by the same bounded reader. Null when there is none.
+     */
+    fun readingRef(scan: ScanItem): KPath.Media? = when (scan.source) {
+        Source.MEDIA_STORE -> scan.ref as? KPath.Media
+        Source.FILE_WALK -> scan.mediaRef.takeIf { scan.ref is KPath.Local }
+    }
+
     fun decide(item: ClassifiedItem, exclusions: GalleryExclusions): Decision {
         val scan = item.item
-        if (scan.mime?.startsWith("image/") != true) return Decision.NotStill
+        // Only MediaStore says what a file is. One it doesn't know is counted by its name, so it isn't forgotten.
+        val still = scan.mime?.startsWith("image/")
+            ?: (scan.source == Source.FILE_WALK && FileType.of(scan.path) == FileType.PHOTOS)
+        if (!still) return Decision.NotStill
         return when {
             item.ruleId == Rules.USER_KEPT || scan.isFavorite || exclusions.isKept(scan.path) -> {
                 Decision.Excluded(GalleryExclusion.KEPT)
@@ -103,7 +117,7 @@ internal object GalleryEligibility {
                 Decision.Excluded(GalleryExclusion.JUNK)
             }
 
-            scan.source != Source.MEDIA_STORE || scan.ref !is KPath.Media -> {
+            readingRef(scan) == null -> {
                 Decision.NoReader
             }
 

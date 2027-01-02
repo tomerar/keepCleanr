@@ -25,7 +25,16 @@ data class ScanItem(
      * classifier then treats it like one (never ready to clean), instead of trusting a flag that was never read.
      */
     val flagsKnown: Boolean = true,
-)
+    /** The volume of the MediaStore row [mediaId]; a row's number alone doesn't say which storage it is on. */
+    val mediaVolume: String? = null,
+) {
+    /**
+     * This file's MediaStore row, however the file was found; null when MediaStore doesn't know it. For a walked file
+     * it is another way to read and look at it, never what an action works on: that is [ref].
+     */
+    val mediaRef: KPath.Media?
+        get() = ref as? KPath.Media ?: mediaVolume?.let { volume -> mediaId?.let { KPath.Media(volume, it) } }
+}
 
 /** A MediaStore row (port implemented by `core:storage-media` on Android). */
 data class MediaRow(
