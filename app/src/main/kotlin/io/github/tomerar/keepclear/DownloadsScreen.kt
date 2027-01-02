@@ -104,7 +104,7 @@ internal fun dayText(millis: Long): String = Bidi.isolate(
 
 /** A day of a list, such as "Dec 30" or, of another year, "Dec 30, 2025". */
 @Composable
-private fun shortDay(millis: Long): String {
+internal fun listDay(millis: Long): String {
     val zone = ZoneId.systemDefault()
     val day = Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
     if (day.year != Instant.ofEpochMilli(LocalClock.current()).atZone(zone).year) return dayText(millis)
@@ -559,7 +559,7 @@ private fun DownloadRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(KcSpacing.m),
     ) {
-        Picture(download)
+        FilePicture(download.item, download.type)
         Column(Modifier.weight(1f).padding(vertical = KcSpacing.s)) {
             Text(
                 ShortName.display(name),
@@ -570,13 +570,13 @@ private fun DownloadRow(
                 listOf(
                     stringResource(typeNoun(download.type)),
                     sizeText(download.item.item.size),
-                    shortDay(download.item.item.mtimeMillis),
+                    listDay(download.item.item.mtimeMillis),
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             // In the list of what is new that word says nothing; what changed or came back still says so.
-            if (!inNew || download.state != DownloadState.NEW) standing(download)?.let { Tag(it) }
+            if (!inNew || download.state != DownloadState.NEW) standing(download)?.let { StateTag(it, "downloadState") }
         }
         if (download.selectable) {
             Checkbox(
@@ -590,8 +590,8 @@ private fun DownloadRow(
 
 /** A picture or a video shows itself; everything else the sign of its kind, never the icon of an app. */
 @Composable
-private fun Picture(download: Download) {
-    val icon = when (download.type) {
+internal fun FilePicture(item: ClassifiedItem, type: FileType) {
+    val icon = when (type) {
         FileType.INSTALLERS -> KcIcons.Apps
         FileType.ARCHIVES -> KcIcons.Move
         FileType.DOCUMENTS -> KcIcons.Document
@@ -602,8 +602,8 @@ private fun Picture(download: Download) {
     }
     Box(contentAlignment = Alignment.Center) {
         RowBadge(icon)
-        if (download.type == FileType.PHOTOS || download.type == FileType.VIDEOS) {
-            Box(Modifier.size(40.dp).clip(KcShapes.thumbnail)) { Thumb(download.item, 40, showName = false) }
+        if (type == FileType.PHOTOS || type == FileType.VIDEOS) {
+            Box(Modifier.size(40.dp).clip(KcShapes.thumbnail)) { Thumb(item, 40, showName = false) }
         }
     }
 }
@@ -642,15 +642,16 @@ private fun standing(download: Download): String? = when (download.state) {
     )
 }
 
+/** A short fact about a file in a list, in words. */
 @Composable
-private fun Tag(text: String) {
+internal fun StateTag(text: String, tag: String) {
     Text(
         text,
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.padding(top = KcSpacing.xs).clip(KcShapes.chip)
             .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-            .padding(horizontal = KcSpacing.s, vertical = 2.dp).testTag("downloadState"),
+            .padding(horizontal = KcSpacing.s, vertical = 2.dp).testTag(tag),
     )
 }
 

@@ -158,6 +158,8 @@ fun CategoryListScreen(
     onBackUp: () -> Unit = {},
     /** G4a: "Find similar photos" in the review lane; null where it is not offered. */
     onFindSimilar: (() -> Unit)? = null,
+    /** S10c: "Find exact copies" in the review lane; null where it is not offered. */
+    onFindCopies: (() -> Unit)? = null,
 ) {
     Scaffold(topBar = { SubScreenTopBar(categoryTitle(category), onBack) }) { padding ->
         LazyColumn(
@@ -181,6 +183,7 @@ fun CategoryListScreen(
                     }
                 }
             }
+            if (onFindCopies != null) item { CopiesEntryCard(onFindCopies) }
             if (onFindSimilar != null) item { GalleryEntryCard(onFindSimilar) }
             if (groups.isEmpty()) {
                 item {
@@ -808,6 +811,8 @@ internal fun EditableConfirm(
     onRemove: (ClassifiedItem) -> Unit,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
+    /** What this list adds to the sheet's note; null for nothing. */
+    more: String? = null,
 ) {
     // Owner decision 2026-11-02: a SAFE group opened from "Clean now" can hold items that are deleted for good.
     val text = cleanSheetText(items)
@@ -816,7 +821,10 @@ internal fun EditableConfirm(
         dismissText = stringResource(R.string.trash_cancel),
         onDismiss = onDismiss,
         facts = text.facts,
-        note = if (text.anyForGood) text.note else stringResource(R.string.review_confirm_body),
+        note = listOfNotNull(
+            if (text.anyForGood) text.note else stringResource(R.string.review_confirm_body),
+            more,
+        ).joinToString("\n"),
         risk = text.risk,
         modifier = Modifier.testTag("reviewConfirm"),
         confirmButton = {

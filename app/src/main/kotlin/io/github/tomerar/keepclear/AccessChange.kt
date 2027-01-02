@@ -32,6 +32,7 @@ internal object AccessChange {
 
     private fun withoutResultScreens(screens: List<Screen>): List<Screen> =
         screens.takeWhile {
-            it !is Screen.CategoryList && it !is Screen.Group && it !is Screen.Preview && it != Screen.Downloads
+            it !is Screen.CategoryList && it !is Screen.Group && it !is Screen.Preview && it != Screen.Downloads &&
+                it != Screen.Copies
         }
 }

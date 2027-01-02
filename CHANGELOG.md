@@ -10,6 +10,7 @@ All notable changes to KeepClear are documented here. Format: [Keep a Changelog]
 - Adopt the owner's 2026-11-08 gallery scope: zero additional payment, on-device-only similar/duplicate grouping, deterministic-first selective local AI, incremental reuse and reasoned keeper advice. Add requirements/architecture/accepted ADR policies, edge/threat/test/benchmark/phase annexes, source evidence and a complete builder handoff; link them from the main specs and record G1a as the next unimplemented milestone. No application feature, ML dependency, runtime approval or measured device result is included in this documentation change.
 
 ### Fixed
+- A second name of the same file no longer counts as the copy that stays when a duplicate is removed (maintenance S10c).
 - On a narrow screen with the largest text, the Trash button could cut its size ("258M" for 258 MB). It now shows the word alone there; TalkBack still says the size.
 - "Continue" tapped right after Pause no longer leaves the backup paused again: the run that was ending could stop the new one (maintenance S9).
 - The daily check no longer gets in the way of a scan you started, and two checks never run at the same time (maintenance S9).
@@ -35,6 +36,7 @@ All notable changes to KeepClear are documented here. Format: [Keep a Changelog]
 - Thumbnails, temp files, WhatsApp statuses older than 24 hours and OS junk now stay in "Clean now" even when they are recent (owner decision B1; rules v3). Favourites and everything else recent still go to Review.
 
 ### Added
+- Find exact copies: files with the same content, in any folder and under any name, when you ask for it. Nothing is selected for you, the last copy can't be chosen, and both files are read again before one goes to the trash (maintenance S10c).
 - Help: a topic about keeping space free: what's new in Downloads, the goal, your groups and the daily check (maintenance S8e).
 - Free space goal: "What could help" also leads to the comparison of similar photos, when there are photos to compare (maintenance S8d).
 - Apps: tap an app to see what takes its space and where each part can be cleared. At the end of the list there is a way to Android's own storage screen (maintenance S8c).

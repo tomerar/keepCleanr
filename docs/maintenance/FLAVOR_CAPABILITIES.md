@@ -22,7 +22,8 @@ FOSS without All files access behaves like the Play column, and its screens offe
 | PDF, documents | Sees them. REVIEW when old and in Downloads, otherwise only listed in the user's groups | **Not visible** | `MaintenanceS9FlavorTest` |
 | WhatsApp media | Sees the folder | After the user picks WhatsApp's folder in Android's picker; its own trash inside that folder | `WhatsAppFolderTest` |
 | WhatsApp chats and their backups | Protected, never offered | Protected, never offered | `core:safety` |
-| Exact copies | A messenger's "Sent" files against the rest of the phone, by content | Only between files KeepClear can read by path, so in practice none | [Gallery](GALLERY_INTEGRATION.md) |
+| Exact copies under "Clean now" | A messenger's "Sent" files against the rest of the phone, by content | Only between files KeepClear can read by path, so in practice none | [Gallery](GALLERY_INTEGRATION.md) |
+| "Find exact copies" (S10c) | Every kind of file it sees, from 100 KB. Trash | The photos, videos and audio it may see. The screen says so. Android's confirmation and trash | `ExactCopySearchTest`, `MaintenanceS10cScreensTest`; with Android's real library: not run |
 | Hidden junk, other apps' bins, thumbnails | Sees them where Android allows | Not visible | `engine:classify` |
 | `Android/data`, `Android/obb` | Not visible since Android 11, in any build | Not visible | [research 04](../research/04-android-apis.md) |
 
@@ -53,6 +54,6 @@ FOSS without All files access behaves like the Play column, and its screens offe
 
 1. **Play can back up and free photos but can't put them back by itself.** The copies are ordinary files, so nothing is locked in, but the user has to copy them by hand. Possible without a new permission: Android lets an app add its own new photos and videos to the library. Next step: a restore that adds them under `Pictures/KeepClear` and `Movies/KeepClear`, verified by content like today's. Acceptance: every restored file is read back and equal; existing files are never touched; a stopped restore leaves no half files; dates are kept where Android allows.
 2. **Play doesn't show documents, installers or archives in Downloads.** Android offers no permission for it below All files access, and its picker refuses the Download folder itself ([research 04](../research/04-android-apis.md)). S9 adds a button to Android's own Downloads. Asking Google for All files access would be a new decision (ADR 0005, research 05 §8.3), not a fix.
-3. **Exact copies among photos in Play.** They could be read through the library without a new permission. This belongs to the gallery work: see [Gallery](GALLERY_INTEGRATION.md).
+3. **Exact copies among photos in Play**: done in S10c with "Find exact copies", through the library and without a new permission. A test covers the route with a stand-in for the library; a phone hasn't run it.
 
 No build asks for anything it didn't ask for before S9.

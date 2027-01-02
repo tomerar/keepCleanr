@@ -89,7 +89,7 @@ S10–S14 continue from here ([backlog](PRODUCT_COMPLETION.md)); their state is 
 - **From the research**: Aves and Czkawka ([other projects](../research/03-other-oss.md)).
 - **Where**: `engine/gallery`, `core/gallery-android`, `app/Gallery.kt`; the entry from "What could help".
 - **Automated tests**: GAL-* and E-GC-1 to 5.
-- **Limits**: with All files access no photo is compared yet. Exact copies are looked for only between a messenger's "Sent" folder and the rest of the phone. Similar never means equal and never leads to a deletion for good.
+- **Limits**: with All files access no photo is compared yet. Exact copies are found anywhere since S10c, when the user asks; "Clean now" still offers only a messenger's "Sent" copies. Similar never means equal and never leads to a deletion for good.
 - **Remaining**: [#77](https://github.com/tomerar/keepCleanr/pull/77) (choosing photos for the trash) in its own pull request ([#96](https://github.com/tomerar/keepCleanr/pull/96)); then the reader for photos found by walking ([design](GALLERY_INTEGRATION.md)).
 
 ### 9. Delivery people can trust
@@ -151,7 +151,7 @@ The heads of #86–#91 are newer than in the snapshot of #92: the fix of S9.1 we
 | No phone result | Speed, battery and OxygenOS behaviour are unknown | none needed: the owner's Device check | M-1 to M-11 are written down with the device and its version |
 | Photos in the FOSS build aren't compared | "Similar photos" doesn't show with All files access | Gallery: compare walked photos through their MediaStore row | The same groups with and without All files access; a replaced photo is never compared |
 | The Play build can't restore inside KeepClear | Copies have to be brought back by hand | Restore into the photo library | Every restored file is read back and equal; no existing file is touched |
-| Exact copies only from messengers | Two equal photos in two albums aren't offered | Exact copies in the comparison, nothing chosen | The last copy can't be chosen; the bytes are read again before the move |
+| Album copies of memories are shown, not offered | The same photo in the camera's folder and in an album takes space twice | none: a decision for the owner (S10c built the rest) | The owner says whether an album copy may go to the trash while the camera's own stays |
 
 ## Reporting contract
 

@@ -16,6 +16,7 @@ import io.github.tomerar.keepclear.engine.classify.Total
 import java.io.IOException
 import java.io.InputStream
 import java.security.MessageDigest
+import java.util.concurrent.CancellationException
 
 /** Why a copy is never offered for removal. It can still be the one that stays. */
 enum class Stays {
@@ -193,24 +194,23 @@ class ExactCopySearch(
 
         private suspend fun <T> read(copy: ExactCopy, block: (InputStream) -> T): T? {
             checkCancelled()
-            return try {
-                gateway.openRead(copy.item.item.ref).use(block)
-            } catch (e: IOException) {
-                null
-            } catch (e: SecurityException) {
-                null // access was taken back meanwhile
-            }
+            return orNull { gateway.openRead(copy.item.item.ref).use(block) }
+        }
+
+        /** One file that can't be read, or may not be any more, is skipped; it never ends the search. */
+        private suspend fun <T> orNull(block: suspend () -> T): T? = try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: IOException) {
+            null
+        } catch (e: RuntimeException) {
+            null
         }
 
         private suspend fun unchanged(copy: ExactCopy): Boolean {
             val item = copy.item.item
-            val stat = try {
-                gateway.stat(item.ref)
-            } catch (e: IOException) {
-                null
-            } catch (e: SecurityException) {
-                null
-            } ?: return false
+            val stat = orNull { gateway.stat(item.ref) } ?: return false
             return stat.isFile && stat.size == item.size && stat.mtimeMillis == item.mtimeMillis &&
                 (item.identity == null || stat.identity == null || stat.identity == item.identity)
         }

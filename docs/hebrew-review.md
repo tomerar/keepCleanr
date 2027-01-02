@@ -11,7 +11,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 **new** and **changed** strings are new since the last review; `reviewed` ones are unchanged. After a review,
 `python3 scripts/hebrew-review.py --mark-reviewed` makes the current texts the new baseline.
 
-1124 Hebrew strings; 752 new since the last review (636 new, 116 changed).
+1155 Hebrew strings; 783 new since the last review (667 new, 116 changed).
 
 ## Contents
 
@@ -27,12 +27,12 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 - [Trash](#trash) (54, 27 new since last review)
 - [Apps](#apps) (43, 16 new since last review)
 - [Settings](#settings) (61, 39 new since last review)
-- [Help, history and About](#help-history-and-about) (73, 73 new since last review)
+- [Help, history and About](#help-history-and-about) (75, 75 new since last review)
 - [Nextcloud set-up (Settings › Advanced)](#nextcloud-set-up-settings--advanced) (25, 11 new since last review)
 - [Notifications](#notifications) (7, 5 new since last review)
 - [Device check (test builds)](#device-check-test-builds) (9, 1 new since last review)
 - [Launcher shortcuts](#launcher-shortcuts) (6, 6 new since last review)
-- [Other](#other) (154, 154 new since last review)
+- [Other](#other) (183, 183 new since last review)
 - [Explanations (why / if deleted)](#explanations-why--if-deleted) (96, 16 new since last review)
 - [Not used in code](#not-used-in-code) (2, 2 new since last review)
 
@@ -305,7 +305,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `gallery_back_up` | Back up | לגבות |  | **new** (new since last review) |
 | `gallery_close` | Close | לסגור |  | **new** (new since last review) |
 | `gallery_compare_hint` | This is only a suggestion; nothing is chosen. Tap a photo to see it larger. | זו רק המלצה, שום דבר לא נבחר. אפשר ללחוץ על תמונה כדי לראות אותה גדולה. |  | **new** (new since last review) |
-| `gallery_continue` | Continue | להמשיך |  | **new** (new since last review) |
+| `gallery_continue` | Continue | להמשיך | Other | **new** (new since last review) |
 | `gallery_detail_decoded` | Looked at now: %1$s | נבדקו עכשיו: %1$s |  | **new** (new since last review) |
 | `gallery_detail_eligible` | Photos to compare: %1$s | תמונות להשוואה: %1$s |  | **new** (new since last review) |
 | `gallery_detail_excluded` | Left out on purpose, like favourites, photos you chose not to be offered, protected folders, the gallery's bin or a backup drive: %1$s | הושארו בחוץ בכוונה, כמו מועדפים, תמונות שביקשתם לא להציע, תיקיות מוגנות, סל הגלריה או דיסק גיבוי: %1$s |  | **new** (new since last review) |
@@ -350,7 +350,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `gallery_skipped` | [one] %1$s photo couldn't be compared / [other] %1$s photos couldn't be compared | [one] לא ניתן היה להשוות תמונה אחת / [two] לא ניתן היה להשוות שתי תמונות / [other] לא ניתן היה להשוות %1$s תמונות |  | **new** (new since last review) |
 | `gallery_start` | Compare photos | להשוות תמונות |  | **new** (new since last review) |
 | `gallery_start_again` | Compare again | להשוות שוב |  | **new** (new since last review) |
-| `gallery_stop` | Stop | לעצור |  | **new** (new since last review) |
+| `gallery_stop` | Stop | לעצור | Other | **new** (new since last review) |
 | `gallery_stopped` | Stopped. %1$s of %2$s photos were compared; the groups below come from those only. | ההשוואה נעצרה. ‏%1$s מתוך %2$s תמונות הושוו, והקבוצות כאן הן רק מהן. |  | **new** (new since last review) |
 | `gallery_suggested` | Suggested to keep | מומלץ להשאיר |  | **new** (new since last review) |
 | `gallery_suggested_reasons` | Suggested to keep: %1$s | מומלץ להשאיר: %1$s |  | **new** (new since last review) |
@@ -405,7 +405,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `downloads_seen_later` | Put off for later. It comes back to the new list on %1$s. | נדחה למאוחר יותר. יחזור לרשימת החדשים ב-%1$s. |  | **new** (new since last review) |
 | `downloads_seen_new` | New. First seen on %1$s. | חדש. ‏KeepClear ראה אותו לראשונה ב-%1$s. |  | **new** (new since last review) |
 | `downloads_seen_unknown` | KeepClear hasn't finished a scan with this version yet, so it can't say when it arrived. | ‏KeepClear עוד לא סיים סריקה עם הגרסה הזאת, ולכן אי אפשר לומר מתי היא הגיעה. |  | **new** (new since last review) |
-| `downloads_select` | Select %1$s | לבחור את %1$s |  | **new** (new since last review) |
+| `downloads_select` | Select %1$s | לבחור את %1$s | Other | **new** (new since last review) |
 | `downloads_select_in_list` | Select it in the list | לבחור אותו ברשימה |  | **new** (new since last review) |
 | `downloads_show_all` | See all downloads | לראות את כל ההורדות |  | **new** (new since last review) |
 | `downloads_show_large` | See the large files from before | לראות את הקבצים הגדולים מקודם |  | **new** (new since last review) |
@@ -871,6 +871,8 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `help_access_title` | Why KeepClear asks to see all files | למה צריך גישה לכל הקבצים |  | **new** (new since last review) |
 | `help_access_title_play` | Why KeepClear asks for access | למה צריך גישה |  | **new** (new since last review) |
 | `help_battery_steps` | If the phone keeps stopping the backup, allow it to run in the background. On this phone: | אם הטלפון עוצר את הגיבוי שוב ושוב, כדאי לאפשר לו לרוץ ברקע. בטלפון הזה: |  | **new** (new since last review) |
+| `help_copies_body` | In "Choose what to delete" and in "Free space goal", "Find exact copies" looks for files with exactly the same content, in any folder and under any name. You start it, and you can stop it. It never runs by itself, and it works on this phone only. ⏎  ⏎ KeepClear reads files of the same size from start to end. Files that only look alike aren't copies here; "Similar photos" is for those. ⏎  ⏎ Nothing is selected for you, and at least one copy of each group always stays. Memories, favourites and files KeepClear isn't sure about are shown, but they can't be chosen. ⏎  ⏎ Right before a copy goes to the trash, KeepClear reads it and the copy that stays once more. If one of them changed, nothing happens to it. | ב„לבחור מה למחוק” וב„יעד למקום פנוי”, „למצוא עותקים זהים” מחפש קבצים עם תוכן זהה לגמרי, בכל תיקייה ובכל שם. אתם מפעילים את זה, ואפשר לעצור באמצע. זה אף פעם לא רץ לבד, וזה עובד רק בטלפון. ⏎  ⏎ ‏KeepClear קורא קבצים באותו גודל מההתחלה ועד הסוף. קבצים שרק נראים דומים לא נחשבים כאן עותקים. בשבילם יש „תמונות דומות”. ⏎  ⏎ שום דבר לא נבחר בשבילכם, ובכל קבוצה תמיד נשאר לפחות עותק אחד. זיכרונות, מועדפים וקבצים ש־KeepClear לא בטוח לגביהם מוצגים, אבל אי אפשר לבחור אותם. ⏎  ⏎ רגע לפני שעותק עובר לסל המחזור, KeepClear קורא שוב אותו ואת העותק שנשאר. אם אחד מהם השתנה, לא קורה לו כלום. |  | **new** (new since last review) |
+| `help_copies_title` | Exact copies | עותקים זהים |  | **new** (new since last review) |
 | `help_get_back_body` | From the trash: tap "Trash" at the top of the screen, find the file by its date or name, and tap "Restore". It goes back to where it was. Files stay in the trash for 30 days. ⏎  ⏎ From a backup: connect the USB drive, open the Backup tab and tap "Restore from a backup". Choose whole months or single photos. KeepClear checks each file and restores it to its folder; if that place is taken, it goes to the restore folder instead. ⏎  ⏎ Files deleted for good right away (thumbnails, temporary files) don't need restoring: the phone makes them again. | מסל המחזור: לוחצים על „סל” בראש המסך, מוצאים את הקובץ לפי התאריך או השם, ולוחצים „לשחזר”. הוא חוזר למקום שבו היה. קבצים נשארים בסל 30 יום. ⏎  ⏎ מגיבוי: מחברים את הדיסק און קי, פותחים את לשונית גיבוי ולוחצים „לשחזר מגיבוי”. בוחרים חודשים שלמים או תמונות בודדות. KeepClear בודק כל קובץ ומשחזר אותו לתיקייה שלו; אם המקום תפוס, הוא נשמר בתיקיית השחזורים. ⏎  ⏎ קבצים שנמחקו לצמיתות מיד (תמונות ממוזערות, קבצים זמניים) לא צריך לשחזר: הטלפון יוצר אותם מחדש. |  | **new** (new since last review) |
 | `help_get_back_title` | How to restore a file | איך משחזרים קובץ |  | **new** (new since last review) |
 | `help_how_body` | KeepClear looks at what takes space on this phone and sorts it into three groups. ⏎  ⏎ Clean now: files that are safe to remove, like temporary files, thumbnails and old WhatsApp statuses. One button frees up the space. ⏎  ⏎ Choose what to delete: things only you can decide on, like screenshots, big videos and copies of the same photo. Nothing is deleted until you choose. ⏎  ⏎ Back up: photos and videos worth keeping. KeepClear copies them to a USB drive and checks every copy. Space on the phone comes back only after a second check, and only when you tap "Free up space". | KeepClear בודק מה תופס מקום בטלפון ומחלק את זה לשלוש קבוצות. ⏎  ⏎ לנקות עכשיו: קבצים שבטוח להסיר, כמו קבצים זמניים, תמונות ממוזערות וסטטוסים ישנים של וואטסאפ. כפתור אחד מפנה את המקום. ⏎  ⏎ לבחור מה למחוק: דברים שרק אתם יכולים להחליט עליהם, כמו צילומי מסך, סרטונים גדולים ועותקים של אותה תמונה. שום דבר לא נמחק בלי שתבחרו. ⏎  ⏎ לגבות: תמונות וסרטונים ששווה לשמור. KeepClear מעתיק אותם לדיסק און קי ובודק כל עותק. המקום בטלפון מתפנה רק אחרי בדיקה שנייה, ורק כשלוחצים „לפנות מקום”. |  | **new** (new since last review) |
@@ -1008,6 +1010,35 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `battery_steps_vivo` | Settings › Battery › Background power consumption management › KeepClear: choose "Allow". ⏎ In Recents, lock KeepClear's card so it isn't closed. | הגדרות › סוללה › ניהול צריכת חשמל ברקע › KeepClear: לבחור „לאפשר”. ⏎ במסך האפליקציות האחרונות: לנעול את הכרטיס של KeepClear כדי שלא ייסגר. |  | **new** (new since last review) |
 | `battery_steps_xiaomi` | Settings › Apps › Manage apps › KeepClear › Battery saver: choose "No restrictions". ⏎ In the same place, turn on "Autostart". ⏎ In Recents, lock KeepClear's card so it isn't closed. | הגדרות › אפליקציות › ניהול אפליקציות › KeepClear › חיסכון בסוללה: לבחור „ללא הגבלות”. ⏎ באותו מקום: להפעיל את „הפעלה אוטומטית”. ⏎ במסך האפליקציות האחרונות: לנעול את הכרטיס של KeepClear כדי שלא ייסגר. |  | **new** (new since last review) |
 | `check_reminder_text` | 3 months since the last check — connect the USB drive for another check | עברו 3 חודשים מהבדיקה האחרונה — לחבר את הדיסק און קי לבדיקה חוזרת |  | **new** (new since last review) |
+| `copies_confirm_note` | Right before that, KeepClear reads each file and the copy that stays once more. If one of them changed, nothing happens to it. | רגע לפני כן KeepClear קורא שוב כל קובץ ואת העותק שנשאר. אם אחד מהם השתנה, לא קורה לו כלום. |  | **new** (new since last review) |
+| `copies_done_none` | No exact copies were found. Files compared: %1$s. | לא נמצאו עותקים זהים. קבצים שהושוו: %1$s. |  | **new** (new since last review) |
+| `copies_each` | %1$s each | כל אחד %1$s |  | **new** (new since last review) |
+| `copies_entry_body` | Files with exactly the same content, in any folder and under any name. Nothing is selected for you. | קבצים עם תוכן זהה לגמרי, בכל תיקייה ובכל שם. שום דבר לא נבחר בשבילכם. |  | **new** (new since last review) |
+| `copies_entry_title` | Find exact copies | למצוא עותקים זהים |  | **new** (new since last review) |
+| `copies_extra_note` | That's with one copy left in each group. The space comes back only when the trash is emptied. | זה אם בכל קבוצה נשאר עותק אחד. המקום מתפנה רק כשמרוקנים את סל המחזור. |  | **new** (new since last review) |
+| `copies_extra_title` | Extra copies | עותקים נוספים |  | **new** (new since last review) |
+| `copies_group_title` | [one] %1$s copy / [other] %1$s exact copies | [one] עותק אחד / [two] שני עותקים זהים / [other] %1$s עותקים זהים |  | **new** (new since last review) |
+| `copies_intro` | KeepClear compares files of the same size from start to end. Names and dates don't matter. Nothing is deleted or selected. | ‏KeepClear משווה קבצים באותו גודל מההתחלה ועד הסוף. השמות והתאריכים לא משנים. שום דבר לא נמחק ולא נבחר. |  | **new** (new since last review) |
+| `copies_limits` | Files under %1$s, other apps' own files and files on a memory card aren't included. | קבצים קטנים מ־%1$s, קבצים של אפליקציות אחרות וקבצים בכרטיס זיכרון לא נכללים. |  | **new** (new since last review) |
+| `copies_none_offered` | Every copy here is a memory, a favourite or one KeepClear isn't sure about, so none is offered for removal. Memories leave the phone only after a backup. | כל עותק כאן הוא זיכרון, מועדף או קובץ ש־KeepClear לא בטוח לגביו, ולכן אף אחד מהם לא מוצע למחיקה. זיכרונות יוצאים מהטלפון רק אחרי גיבוי. |  | **new** (new since last review) |
+| `copies_nothing_to_compare` | No two files have the same size, so there are no exact copies here. | אין שני קבצים באותו גודל, ולכן אין כאן עותקים זהים. |  | **new** (new since last review) |
+| `copies_preparing` | Looking at what there is to compare… | בודקים מה יש להשוות… |  | **new** (new since last review) |
+| `copies_progress` | %1$s of %2$s files | %1$s מתוך %2$s קבצים |  | **new** (new since last review) |
+| `copies_running` | Comparing files… | משווים קבצים… |  | **new** (new since last review) |
+| `copies_running_note` | Copies show here as they are found. You can choose once it ends, or when you stop it. | העותקים מופיעים כאן כשהם נמצאים. אפשר לבחור כשההשוואה נגמרת, או כשעוצרים אותה. |  | **new** (new since last review) |
+| `copies_scope_media` | Only the photos, videos and audio KeepClear can see are compared. | מושווים רק התמונות, הסרטונים וקובצי השמע ש־KeepClear רואה. |  | **new** (new since last review) |
+| `copies_scope_selected` | Only the photos and videos you chose are compared. | מושווים רק התמונות והסרטונים שבחרתם. |  | **new** (new since last review) |
+| `copies_skipped` | [one] %1$s file couldn't be compared: it changed, or it can't be opened. / [other] %1$s files couldn't be compared: they changed, or they can't be opened. | [one] קובץ אחד לא הושווה: הוא השתנה, או שאי אפשר לפתוח אותו. / [two] שני קבצים לא הושוו: הם השתנו, או שאי אפשר לפתוח אותם. / [other] %1$s קבצים לא הושוו: הם השתנו, או שאי אפשר לפתוח אותם. |  | **new** (new since last review) |
+| `copies_start` | Look for exact copies | לחפש עותקים זהים |  | **new** (new since last review) |
+| `copies_start_again` | Look again | לחפש שוב |  | **new** (new since last review) |
+| `copies_stays_favourite` | A favourite, so it stays | מועדף, ולכן נשאר |  | **new** (new since last review) |
+| `copies_stays_last` | This copy stays | העותק הזה נשאר |  | **new** (new since last review) |
+| `copies_stays_memory` | A memory, so it stays | זיכרון, ולכן נשאר |  | **new** (new since last review) |
+| `copies_stays_not_sure` | KeepClear isn't sure about it, so it stays | ‏KeepClear לא בטוח לגביו, ולכן הוא נשאר |  | **new** (new since last review) |
+| `copies_stopped` | Stopped after %1$s of %2$s files. What shows here was compared to the end, but there may be more. | ההשוואה נעצרה אחרי %1$s מתוך %2$s קבצים. מה שמופיע כאן הושווה עד הסוף, אבל ייתכן שיש עוד. |  | **new** (new since last review) |
+| `copies_title` | Exact copies | עותקים זהים |  | **new** (new since last review) |
+| `copies_to_compare` | To compare: %1$s | להשוואה: %1$s |  | **new** (new since last review) |
+| `copies_waits` | Paused: KeepClear is working on other files right now. Tap Continue when that's done. | ההשוואה הושהתה: KeepClear עובד עכשיו על קבצים אחרים. אפשר ללחוץ על „להמשיך” כשזה נגמר. |  | **new** (new since last review) |
 | `groups_age` | Not changed for how long? | כמה זמן לא השתנו? |  | **new** (new since last review) |
 | `groups_age_any` | Doesn't matter | לא משנה |  | **new** (new since last review) |
 | `groups_age_half` | 6 months | חצי שנה |  | **new** (new since last review) |

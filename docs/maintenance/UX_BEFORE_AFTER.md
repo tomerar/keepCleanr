@@ -52,3 +52,24 @@ States that had no picture before: [every standing a file can have](../../app/sr
 | Is this an installer or a document? | The group's title | Written in every row, next to the name's own ending |
 
 **What was given up.** The large pictures of the grid. Photos and videos still show themselves in their row and in full on their own screen.
+
+## S10c · Exact copies
+
+There was no such screen, so there is no "before" of it. The two places it starts from changed: [the review list](../../app/src/test/screenshots/gallery_entry_iw_light_api36.png) ([before](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/gallery_entry_iw_light_api36.png)) and [what could help](../../app/src/test/screenshots/space_missing_iw_light_api36.png) ([before](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/space_missing_iw_light_api36.png)).
+
+| State | Picture |
+|---|---|
+| Before it starts, with access to chosen photos only | [he](../../app/src/test/screenshots/copies_ready_iw_light_api36.png) · [en, dark](../../app/src/test/screenshots/copies_ready_en_dark_api36.png) |
+| Comparing | [he](../../app/src/test/screenshots/copies_running_iw_light_api36.png) |
+| Groups, nothing selected | [he](../../app/src/test/screenshots/copies_iw_light_api36.png) · [en, dark](../../app/src/test/screenshots/copies_en_dark_api36.png) |
+| Two of three selected: the last one can't be | [he](../../app/src/test/screenshots/copies_chosen_iw_light_api36.png) · [en, dark](../../app/src/test/screenshots/copies_chosen_en_dark_api36.png) |
+| Only memories: shown, not offered | [he](../../app/src/test/screenshots/copies_memories_iw_light_api36.png) |
+| None found | [he](../../app/src/test/screenshots/copies_none_iw_light_api36.png) |
+| Largest text, narrow screen | [he](../../app/src/test/screenshots/copies_chosen_iw_light_font200_api36.png) |
+
+| Question | Before | After |
+|---|---|---|
+| Do I have this file twice? | Only for a messenger's "Sent" files | For every file KeepClear sees, whatever its name |
+| Which one am I deleting? | – | Name, place and date of every copy, side by side |
+| Can I delete both by mistake? | – | No: the last box is off, with the reason next to it |
+| Why can't I choose this one? | – | "A memory, so it stays", "A favourite, so it stays" |

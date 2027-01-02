@@ -2,15 +2,19 @@
 package io.github.tomerar.keepclear.engine.enrich
 
 import io.github.tomerar.keepclear.core.safety.ActionExecutor
+import io.github.tomerar.keepclear.core.safety.ActionHandler
 import io.github.tomerar.keepclear.core.safety.Confirmation
+import io.github.tomerar.keepclear.core.safety.ConsentRequest
 import io.github.tomerar.keepclear.core.safety.ExecutionReport
 import io.github.tomerar.keepclear.core.safety.OpResult
+import io.github.tomerar.keepclear.core.safety.PlannedOp
 import io.github.tomerar.keepclear.core.safety.ProtectedPaths
 import io.github.tomerar.keepclear.core.safety.SafetyGuard
 import io.github.tomerar.keepclear.core.safety.SkipReason
 import io.github.tomerar.keepclear.core.storage.FakeStorageGateway
 import io.github.tomerar.keepclear.core.storage.FakeStorageGateway.Content
 import io.github.tomerar.keepclear.core.storage.KPath
+import io.github.tomerar.keepclear.core.storage.StorageGateway
 import io.github.tomerar.keepclear.engine.classify.ClassifiedItem
 import io.github.tomerar.keepclear.engine.classify.Classifier
 import io.github.tomerar.keepclear.engine.classify.Total
@@ -334,6 +338,65 @@ class ExactCopySearchTest {
         reason() shouldBe SkipReason.WITNESS_GONE
         fake.exists(copyInDownloads) shouldBe true
     }
+
+    /** What the Play build sees: the same files, reached only through Android's library. */
+    private inner class Library(val rows: Map<KPath.Media, String>) : StorageGateway by fake {
+        private fun file(path: KPath) = KPath.Local(rows.getValue(path as KPath.Media))
+
+        override suspend fun stat(path: KPath) = fake.stat(file(path))?.let {
+            // A row's identity is that of a version: here the same for every row.
+            it.copy(path = path, identity = "generation 1")
+        }
+
+        override suspend fun openRead(path: KPath) = fake.openRead(file(path))
+    }
+
+    @Test
+    fun `files seen only through Android's library - Android is asked, after both were read again`(): Unit =
+        runBlocking {
+            fake.addFile(photo, bytes(300_000, 1), old)
+            fake.addFile(copyInDownloads, bytes(300_000, 1), old)
+            val library = Library(
+                listOf(photo, copyInDownloads).withIndex()
+                    .associate { (i, path) -> KPath.Media("external_primary", i + 1L) to path },
+            )
+            val items = library.rows.map { (row, path) ->
+                Classifier().classify(ScanItem(row, path, 300_000, old, mediaId = row.id), now = now)
+            }
+            val found = ExactCopySearch(library, null).search(ExactCopySearch.candidates(items))
+            paths(found).single() shouldContainExactlyInAnyOrder listOf(photo, copyInDownloads)
+
+            val asked = mutableListOf<PlannedOp>()
+            val android = object : ActionHandler by trash {
+                override fun needsConsent(op: PlannedOp) = true
+
+                override suspend fun requestConsent(ops: List<PlannedOp>): List<ConsentRequest> {
+                    asked += ops
+                    return emptyList()
+                }
+            }
+
+            suspend fun remove(): ExecutionReport.Ran {
+                val chosen = setOf(copyInDownloads)
+                val plan = CleanPlanner.plan(
+                    "p",
+                    items.filter { it.item.path in chosen },
+                    found.groups.single().evidence(chosen),
+                    "copies",
+                )
+                val rules = ProtectedPaths()
+                return ActionExecutor(library, SafetyGuard(rules), rules, android, "s")
+                    .run(plan.confirm(Confirmation.of(chosen, now), "s")) as ExecutionReport.Ran
+            }
+            remove().results.single().shouldBeInstanceOf<OpResult.NeedsConsent>()
+            asked.single().displayPath shouldBe copyInDownloads
+            // The copy that stays was written over: Android isn't even asked.
+            asked.clear()
+            fake.modify(photo, Content.Bytes(bytes(300_000, 1, change = 150_000)), mtime = old)
+            remove().results.single().shouldBeInstanceOf<OpResult.Skipped>().reason shouldBe SkipReason.WITNESS_GONE
+            asked shouldBe emptyList()
+            fake.exists(copyInDownloads) shouldBe true
+        }
 
     @Test
     fun `property - groups are exactly the files with equal bytes, and any choice leaves one of each`(): Unit =

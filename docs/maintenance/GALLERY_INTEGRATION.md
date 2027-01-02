@@ -48,7 +48,7 @@ What else Git can't see, and what was checked for it:
 
 **Photos in the FOSS build with All files access: none.** The scan finds them by walking folders, and the comparison reads only MediaStore rows. Every photo is counted as "in places KeepClear can't compare yet", and the link from "What could help" doesn't show. This is the largest gap, because it is the usual set-up of that build.
 
-**Exact copies.** A file under a messenger's `Sent` folder, and only when a file with the same bytes is elsewhere on the phone. Both must be readable by path. Two equal photos in two albums aren't offered, and in Play none are, because nothing is read by path there.
+**Exact copies.** A file under a messenger's `Sent` folder, and only when a file with the same bytes is elsewhere on the phone. Both must be readable by path. In Play none are, because nothing is read by path there. That is "Clean now"; since S10c a separate screen, "Find exact copies", compares every file KeepClear sees in both builds, when the user asks (below).
 
 ## Design: photos found by walking folders
 
@@ -78,6 +78,8 @@ Estimate: one pull request for 1–3 and 6 (read-only), one for 4–5 (actions),
 ## Design: exact copies anywhere
 
 Wanted: two photos with the same bytes in two folders. The pieces exist (size, then a part, then the whole SHA-256; the witness that is read again before acting). What is missing is a rule for **which** copy may go: the camera's own is a memory and never offered, a favourite stays, and two albums of equal standing have no right answer, so the user picks. Next step: show such groups in the comparison, marked "exactly the same", with nothing chosen. Acceptance: the last copy can't be chosen, equal bytes are read again right before the move, and one file reached by two paths is never called a copy.
+
+**Built in S10c (REV-15), as its own screen and not inside the comparison.** The comparison is about photos that look alike and is part of the gallery's own line (#77, #96); exact copies are also documents, installers and videos, and need no picture to be decoded. Both stay separate: looking alike is never shown as equal, and the screen of exact copies never uses what the comparison found. Two albums with the same photo are shown with the reason both stay. Whether an album copy of a memory may go to the trash while the camera's own stays is a decision for the owner.
 
 ## Limits that stay
 

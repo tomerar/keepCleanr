@@ -79,6 +79,8 @@ object HelpTopics {
         HelpTopic("private_space", R.string.help_private_space_title, R.string.help_private_space_body),
         // Maintenance S8e: Downloads, the goal, the user's groups and the daily look.
         HelpTopic("upkeep", R.string.help_upkeep_title, R.string.help_upkeep_body),
+        // S10c: files with the same content ("Find exact copies").
+        HelpTopic("copies", R.string.help_copies_title, R.string.help_copies_body),
         // G4a: the read-only comparison ("Find similar photos").
         HelpTopic(SIMILAR, R.string.help_similar_title, R.string.help_similar_body),
     )

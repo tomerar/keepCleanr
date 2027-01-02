@@ -272,6 +272,9 @@ sealed interface Screen {
     /** G4a: "Find similar photos" (opened from the review lane; read-only). */
     data object Gallery : Screen
 
+    /** S10c: "Find exact copies" (opened from the review lane). */
+    data object Copies : Screen
+
     /** G4a: one similar group side by side ([GalleryGroupUi.id]). */
     data class GalleryGroup(val id: String) : Screen
 }
@@ -1033,8 +1036,15 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         if (kind == OpKind.RESTORE || kind == OpKind.RESTORE_CHANGED) scan()
     }
 
-    /** SAFE-1 / REV-3: move the confirmed items to the trash through the executor. */
-    fun clean(items: List<ClassifiedItem>, confirmation: Confirmation) {
+    /**
+     * SAFE-1 / REV-3: move the confirmed items to the trash through the executor. [copies]: what each of them relies on
+     * when they were chosen among exact copies (S10c), in place of what the scan itself found.
+     */
+    fun clean(
+        items: List<ClassifiedItem>,
+        confirmation: Confirmation,
+        copies: Map<String, Evidence>? = null,
+    ) {
         if (_state.value.busy) return
         // E-G20 (C221): cleaning takes priority over a running gallery comparison, before anything is planned.
         app.pauseGalleryForFileAction()
@@ -1046,7 +1056,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             // Owner decision 2026-11-02: a row already in Android's trash is deleted for good, with Android's consent.
             val (local, unsupported) = items.partition { it.item.ref is KPath.Local || it.item.ref is KPath.Media }
             // SAFETY-6/8, H2: built from the scan snapshot with duplicate groups and witnesses (CleanPlanner).
-            val unconfirmed = CleanPlanner.plan(UUID.randomUUID().toString(), local, evidence, "clean")
+            val unconfirmed = CleanPlanner.plan(UUID.randomUUID().toString(), local, copies ?: evidence, "clean")
             val ops = unconfirmed.ops
             var done = emptyList<PlannedOp>()
             var forGood = emptyList<PlannedOp>()

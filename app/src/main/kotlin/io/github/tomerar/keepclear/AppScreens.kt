@@ -73,6 +73,8 @@ fun AppScreens(
     spaceActions: SpaceActions = SpaceActions(),
     /** Maintenance S8b: the user's own groups. */
     fileGroups: FileGroupsHost = FileGroupsHost(),
+    /** S10c: the search for exact copies. */
+    copies: CopiesHost = CopiesHost(),
 ) {
     // F1b: system Back pops the shown tab's stack, then goes to the first tab; there it closes the app.
     BackHandler(enabled = Nav.handlesBack(state), onBack = onBack)
@@ -117,6 +119,7 @@ fun AppScreens(
                     downloadsActions,
                     spaceActions,
                     fileGroups,
+                    copies,
                 )
             }
         }
@@ -265,6 +268,7 @@ private fun CurrentScreen(
     downloadsActions: DownloadsActions,
     spaceActions: SpaceActions,
     fileGroups: FileGroupsHost,
+    copies: CopiesHost,
 ) {
     val summary = state.summary
     // PR H3: Help's and Settings' links open screens only; "Restore from a backup" is the Backup tab's own flow.
@@ -335,6 +339,9 @@ private fun CurrentScreen(
                     onFindSimilar = { onOpen(Screen.Gallery) }.takeIf {
                         screen.category == io.github.tomerar.keepclear.core.model.Category.REVIEW
                     },
+                    onFindCopies = { onOpen(Screen.Copies) }.takeIf {
+                        screen.category == io.github.tomerar.keepclear.core.model.Category.REVIEW
+                    },
                 )
             }
         }
@@ -378,6 +385,21 @@ private fun CurrentScreen(
                 onOpenTrash = safeActions.onOpenTrash,
                 result = result,
                 onBack = onBack,
+            )
+        }
+
+        Screen.Copies -> {
+            CopiesScreen(
+                ui = copies.flow?.collectAsStateWithLifecycle()?.value ?: copies.value,
+                state = state,
+                actions = copies.actions,
+                onOpenFile = { onOpen(Screen.Preview(it.item.path, it.ruleId, it.category)) },
+                onBack = onBack,
+                onBackUp = { onOpen(Screen.Backup) },
+                result = result,
+                onUndo = safeActions.onUndo,
+                onOpenTrash = safeActions.onOpenTrash,
+                selection = groupSelection(state, selectionActions, CopiesHost.SELECTION),
             )
         }
 

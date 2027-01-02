@@ -37,7 +37,8 @@ class G4aScreenshotTest(private val locale: String, private val night: Boolean) 
     @Test
     fun entry(): Unit = shots.run {
         show {
-            CategoryListScreen(OwnerPhone.summary, Category.REVIEW, onOpenGroup = {}, onBack = {}, onFindSimilar = {})
+            CategoryListScreen(OwnerPhone.summary, Category.REVIEW, onOpenGroup = {
+            }, onBack = {}, onFindSimilar = {}, onFindCopies = {})
         }
         capture("gallery_entry")
     }

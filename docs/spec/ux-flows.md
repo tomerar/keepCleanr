@@ -371,6 +371,12 @@ Thumbnail strip of selected items (tap ✕ to remove one) + text:
 
 > **למחוק 312 צילומי מסך (1.4GB)?** הם יחכו 30 יום בסל המחזור.
 
+### 4.3a Exact copies (REV-15, maintenance S10c)
+Entry: „למצוא עותקים זהים” in the review hub and under "What could help" on the goal's screen. The screen first says what it compares and how much (`To compare: 64 files · 5.1 GB`), and one button starts it. While it runs: `12 of 64 files`, a bar, `[Stop]`, and the groups found so far without boxes. At the end: "Extra copies", count and size with one copy of each group left, and that the space comes back only when the trash is emptied.
+- A group: picture or type icon, "3 exact copies", the size of each, and a row per copy with name, place and date. A copy that can't be chosen says why instead of having a box.
+- Nothing is selected and no copy is recommended: which place is the right one is the user's to know.
+- The editable confirmation of 4.3, with one more line: both files are read again right before.
+
 ### 4.4 Old-phone leftovers detail
 Each folder row shows what's inside ("1,840 photos, 220 voice recordings, 12 apps' data") and per-folder actions `[Look inside]`, `[Move]`, `[Delete]`. The old `/sdcard/WhatsApp` shows a lock row: "Databases and Backups inside are your old chats. KeepClear won't delete them." / "Databases ו-Backups שבתוכה הם הצ'אטים הישנים שלך. KeepClear לא ימחק אותם."
 
