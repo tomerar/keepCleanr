@@ -10,6 +10,7 @@ All notable changes to KeepClear are documented here. Format: [Keep a Changelog]
 - Adopt the owner's 2026-11-08 gallery scope: zero additional payment, on-device-only similar/duplicate grouping, deterministic-first selective local AI, incremental reuse and reasoned keeper advice. Add requirements/architecture/accepted ADR policies, edge/threat/test/benchmark/phase annexes, source evidence and a complete builder handoff; link them from the main specs and record G1a as the next unimplemented milestone. No application feature, ML dependency, runtime approval or measured device result is included in this documentation change.
 
 ### Fixed
+- "Continue" tapped right after Pause no longer leaves the backup paused again: the run that was ending could stop the new one (maintenance S9).
 - The daily check no longer gets in the way of a scan you started, and two checks never run at the same time (maintenance S9).
 - A weekly summary leaves the notification shade when it is no longer true: after you open the new downloads, turn summaries off or take access back (maintenance S9).
 - Similar photos: "Compare again" tapped at the very moment a comparison ends is no longer lost (maintenance S8d).

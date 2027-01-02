@@ -13,6 +13,7 @@ import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import androidx.annotation.MainThread
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
@@ -285,8 +286,8 @@ class MoveService : Service() {
             checkpointScope = app.moveController.scope,
             runJob = { id, reason -> run(id, reason) },
             checkpoint = { id, reason -> app.moveController.checkpoint(id, reason) },
-            // After a job: stop unless a free / check / restore still runs (its end stops the service then).
-            stopService = { if (runner.timedOut || app.moveController.task.value == null) stopNow() },
+            // The time limit stops at once (it arrives on the main thread); the end of a job looks there first.
+            stopService = { if (runner.timedOut) stopNow() else stopIfIdle() },
             onStarted = { id ->
                 app.moveController.setRunning(id)
                 app.moveController.stopper = { reason -> runner.pause(reason) }
@@ -327,13 +328,14 @@ class MoveService : Service() {
     }
 
     private fun watchTask() {
-        if (taskWatch?.isActive == true) return
+        // Already watching: this start's task may be over by now, and then the watcher has nothing new to see.
+        if (taskWatch?.isActive == true) return stopIfIdle()
         val nm = getSystemService(NotificationManager::class.java)
         val throttle = NotificationThrottle()
         taskWatch = scope.launch {
             app.moveController.task.collect { progress ->
                 if (progress == null) {
-                    if (!runner.busy) stopNow()
+                    stopIfIdle()
                     return@collect
                 }
                 // A copy that runs at the same time keeps its own progress in the notification.
@@ -344,7 +346,16 @@ class MoveService : Service() {
         }
     }
 
-    @Synchronized
+    /**
+     * Stops the service unless something runs in it. Decided on the main thread, where Android delivers the starts:
+     * a job or task ends on a thread of its own, and a Continue delivered between its last step and the stop would
+     * have been the newest start, so `stopSelf` would have ended the backup that had just begun (S9, E2).
+     */
+    private fun stopIfIdle() {
+        mainExecutor.execute { if (!runner.busy && app.moveController.task.value == null) stopNow() }
+    }
+
+    @MainThread
     private fun stopNow() {
         stopForeground(STOP_FOREGROUND_REMOVE) // the result notification replaces the progress one
         stopSelf(latestStartId)
