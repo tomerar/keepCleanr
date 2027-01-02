@@ -106,6 +106,8 @@ Test kinds: **U** = JVM unit/property with `FakeStorageGateway`, **I** = instrum
 | E-PERM-4 | Usage access denied | Apps tab shows cache trim (no permission) but not per-app sizes. | I |
 | E-PERM-5 | SAF grant for WhatsApp lost after WhatsApp reinstall/update | Detect invalid URI → ask to re-grant with guide. | I |
 | E-PERM-6 | Shizuku stops (reboot) (v1) | Tier drops to Basic/Full; Shizuku-only items greyed with "Start Shizuku". | I |
+| E-PERM-7 | A permission was refused twice, so Android answers "no" by itself and shows nothing | The refusal is explained in a sheet with the way to Android's settings ("KeepClear still can't see your photos", "Notifications are off"); what works without it goes on. A first refusal is respected without a sheet. Allowed music doesn't count: photos refused for good lead there too. An interrupted question says nothing (ONB-11). | U, D |
+| E-PERM-8 | The phone has no screen for one app's All files access | Android's general list opens, or KeepClear's own page; if none of them exists a notice says so. Never a crash. | U |
 | E-LIFE-1 | Process death on any screen | State restored from Room/SavedState; no plan executes twice (plan id idempotency). | U, I |
 | E-LIFE-2 | Configuration change (rotation, language switch to Hebrew mid-flow) | No lost selection; layout flips; plan unchanged. | UI test |
 | E-LIFE-3 | OEM battery killer stops FGS (OnePlus) | Job resumable; if killed twice, show a one-time tip about battery optimisation. | D |

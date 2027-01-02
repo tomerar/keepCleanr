@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -47,6 +45,7 @@ import io.github.tomerar.keepclear.core.designsystem.component.InfoSheet
 import io.github.tomerar.keepclear.core.designsystem.component.KcButton
 import io.github.tomerar.keepclear.core.designsystem.component.KcButtonStyle
 import io.github.tomerar.keepclear.core.designsystem.component.KcCard
+import io.github.tomerar.keepclear.core.designsystem.component.KcChoiceChip
 import io.github.tomerar.keepclear.core.designsystem.component.KcListRow
 import io.github.tomerar.keepclear.core.designsystem.component.RowBadge
 import io.github.tomerar.keepclear.core.i18n.R
@@ -590,10 +589,10 @@ private fun <T> Chips(
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (option in options) {
-                FilterChip(
+                KcChoiceChip(
+                    label(option),
                     selected = isOn(option),
                     onClick = { onTap(option) },
-                    label = { Text(label(option)) },
                     modifier = Modifier.testTag("chip_${if (option is Pair<*, *>) option.first else option}"),
                 )
             }

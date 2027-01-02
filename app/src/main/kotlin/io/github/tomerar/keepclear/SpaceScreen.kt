@@ -342,7 +342,17 @@ private fun DaysSheet(shown: List<SpaceSample>, onDismiss: () -> Unit) {
         onDismiss = onDismiss,
         modifier = Modifier.testTag("spaceDaysSheet"),
     ) {
-        for (sample in shown.asReversed()) {
+        val days = shown.asReversed()
+        days.forEachIndexed { i, sample ->
+            // S11c: a gap is said, not left for the reader to work out from the dates.
+            val missing = if (i == 0) 0 else (days[i - 1].day - sample.day - 1).toInt()
+            if (missing > 0) {
+                Text(
+                    countSentence(R.plurals.space_days_missing, missing),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Row(
                 Modifier.fillMaxWidth().semantics(mergeDescendants = true) { },
                 horizontalArrangement = Arrangement.SpaceBetween,

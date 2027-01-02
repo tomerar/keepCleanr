@@ -118,7 +118,8 @@ class H2aHomeTest {
         var restored = 0
         var done = 0
         show { IntroScreen(onDone = { done++ }, onRestore = { restored++ }) }
-        compose.onNodeWithTag("introRestore").performScrollTo().assertIsDisplayed()
+        // S11c: the buttons stay at the bottom of the screen, whatever the length of the text.
+        compose.onNodeWithTag("introRestore").assertIsDisplayed()
             .assert(hasText("New phone? Restore from a backup"))
         compose.onNodeWithTag("introRestore").performClick()
         assertEquals(1, restored)

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -17,11 +16,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +39,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
+import io.github.tomerar.keepclear.core.designsystem.component.BalancedChipRow
 import io.github.tomerar.keepclear.core.designsystem.component.ConfirmSheet
 import io.github.tomerar.keepclear.core.designsystem.component.InfoSheet
 import io.github.tomerar.keepclear.core.designsystem.component.IntroIllustration
@@ -47,6 +47,8 @@ import io.github.tomerar.keepclear.core.designsystem.component.IntroPicture
 import io.github.tomerar.keepclear.core.designsystem.component.KcButton
 import io.github.tomerar.keepclear.core.designsystem.component.KcButtonStyle
 import io.github.tomerar.keepclear.core.designsystem.component.KcCard
+import io.github.tomerar.keepclear.core.designsystem.component.KcChoiceChip
+import io.github.tomerar.keepclear.core.designsystem.component.KcSwitchCard
 import io.github.tomerar.keepclear.core.i18n.R
 
 /** PR H3: a Settings row that opens another screen: the whole card is the target, with a chevron. */
@@ -187,13 +189,13 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             SectionHeading(stringResource(R.string.settings_language))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("languages")) {
+            BalancedChipRow(Modifier.testTag("languages")) {
                 listOf(null to stringResource(R.string.settings_language_system), "iw" to "עברית", "en" to "English")
                     .forEach { (tag, label) ->
-                        androidx.compose.material3.FilterChip(
+                        KcChoiceChip(
+                            label,
                             selected = actions.currentLanguage == tag,
                             onClick = { actions.onLanguage(tag) },
-                            label = { Text(label) },
                             modifier = Modifier.testTag("lang_${tag ?: "system"}"),
                         )
                     }
@@ -206,6 +208,8 @@ fun SettingsScreen(
                     style = KcButtonStyle.Text,
                 )
             }
+            // S11c: the settings in groups, so each is found by what it is about.
+            SectionHeading(stringResource(R.string.settings_section_help), Modifier.padding(top = 8.dp))
             // Owner brief H3 item 1: Help, one tap from Settings (and from the top bar's "?").
             LinkCard(
                 stringResource(R.string.help_title),
@@ -254,6 +258,54 @@ fun SettingsScreen(
                     }
                 }
             }
+            // Owner brief H3 items 4 and 2.
+            LinkCard(
+                stringResource(R.string.history_title),
+                stringResource(R.string.settings_history_body),
+                "openHistory",
+                nav.onHistory,
+            )
+            LinkCard(
+                stringResource(R.string.report_title),
+                stringResource(R.string.settings_report_body),
+                "openReport",
+                actions.onReport,
+            )
+            SectionHeading(stringResource(R.string.settings_section_reminders), Modifier.padding(top = 8.dp))
+            KcSwitchCard(
+                stringResource(R.string.reminder_setting),
+                reminderBody(),
+                checked = actions.reminderOn,
+                // F2: turning it on without the notification permission explains first; it stays off unless Android
+                // allows notifications (a reminder nobody can see is no reminder).
+                onCheckedChange = { on ->
+                    if (on && actions.needsNotificationPermission) explainReminder = true else actions.onReminder(on)
+                },
+                tag = "reminderSwitch",
+                bodyModifier = Modifier.testTag("reminderBody"),
+            )
+            KcSwitchCard(
+                stringResource(R.string.check_reminder_setting),
+                stringResource(R.string.check_reminder_setting_body),
+                checked = actions.checkReminderOn,
+                // Asked in context: Android's notification question comes only when this is turned on.
+                onCheckedChange = { on ->
+                    if (on && actions.needsNotificationPermission) {
+                        actions.onAskNotifications { granted -> if (granted) actions.onCheckReminder(true) }
+                    } else {
+                        actions.onCheckReminder(on)
+                    }
+                },
+                tag = "checkReminderSwitch",
+                modifier = Modifier.testTag("checkReminder"),
+            )
+            MaintenanceCards(
+                actions.maintenance,
+                onAsk = actions.onAskNotifications.takeIf { actions.needsNotificationPermission },
+            )
+            actions.onOpenChannel?.let { open -> NotificationRows(open) }
+            actions.troubleshooting?.let { TroubleshootingSection(it) }
+            SectionHeading(stringResource(R.string.settings_section_cleaning), Modifier.padding(top = 8.dp))
             if (actions.choices.kept.isNotEmpty() || actions.choices.junk.isNotEmpty()) {
                 // PR H5: "Your rules": each rule, what it matched in the latest scan, and „לבטל את הבחירה”, which
                 // changes only the rule (never a file).
@@ -281,128 +333,31 @@ fun SettingsScreen(
                     }
                 }
             }
-            val reminderLabel = stringResource(R.string.reminder_setting)
-            KcCard {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(reminderLabel, style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            reminderBody(),
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.testTag("reminderBody"),
-                        )
-                    }
-                    Switch(
-                        checked = actions.reminderOn,
-                        // F2: turning it on without the notification permission explains first; it stays off
-                        // unless Android allows notifications (a reminder nobody can see is no reminder).
-                        onCheckedChange = { on ->
-                            if (on && actions.needsNotificationPermission) {
-                                explainReminder = true
-                            } else {
-                                actions.onReminder(on)
-                            }
-                        },
-                        // M18 / A11Y-1: TalkBack names the switch, not just "Switch, off".
-                        modifier = Modifier.testTag("reminderSwitch").semantics { contentDescription = reminderLabel },
-                    )
-                }
-            }
-            val checkLabel = stringResource(R.string.check_reminder_setting)
-            KcCard(Modifier.testTag("checkReminder")) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(checkLabel, style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            stringResource(R.string.check_reminder_setting_body),
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
-                    Switch(
-                        checked = actions.checkReminderOn,
-                        // Asked in context: Android's notification question comes only when this is turned on.
-                        onCheckedChange = { on ->
-                            if (on && actions.needsNotificationPermission) {
-                                actions.onAskNotifications { granted -> if (granted) actions.onCheckReminder(true) }
-                            } else {
-                                actions.onCheckReminder(on)
-                            }
-                        },
-                        modifier = Modifier.testTag("checkReminderSwitch").semantics {
-                            contentDescription = checkLabel
-                        },
-                    )
-                }
-            }
-            MaintenanceCards(
-                actions.maintenance,
-                onAsk = actions.onAskNotifications.takeIf { actions.needsNotificationPermission },
+            KcSwitchCard(
+                stringResource(R.string.settings_keep_originals),
+                stringResource(R.string.settings_keep_originals_body),
+                checked = actions.keepOriginalsInTrash,
+                onCheckedChange = actions.onKeepOriginalsInTrash,
+                tag = "keepOriginalsSwitch",
+                modifier = Modifier.testTag("keepOriginals"),
             )
-            val keepLabel = stringResource(R.string.settings_keep_originals)
-            KcCard(Modifier.testTag("keepOriginals")) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(keepLabel, style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            stringResource(R.string.settings_keep_originals_body),
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
-                    Switch(
-                        checked = actions.keepOriginalsInTrash,
-                        onCheckedChange = actions.onKeepOriginalsInTrash,
-                        // M18 / A11Y-1: TalkBack names the switch, not just "Switch, off".
-                        modifier = Modifier.testTag("keepOriginalsSwitch").semantics { contentDescription = keepLabel },
-                    )
-                }
-            }
-            val swapLabel = stringResource(R.string.settings_swipe_swap)
-            KcCard(Modifier.testTag("swipeSwap")) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(swapLabel, style = MaterialTheme.typography.titleSmall)
-                        // Says what the switch does now, in the words of the swipe screen's hint.
-                        Text(
-                            stringResource(
-                                if (SwipeSession.deleteOnLeft(actions.swipeSwapped)) {
-                                    R.string.swipe_dir_left_deletes
-                                } else {
-                                    R.string.swipe_dir_right_deletes
-                                },
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.testTag("swipeSwapNow"),
-                        )
-                    }
-                    Switch(
-                        checked = actions.swipeSwapped,
-                        onCheckedChange = actions.onSwipeSwapped,
-                        // M18 / A11Y-1: TalkBack names the switch, not just "Switch, off".
-                        modifier = Modifier.testTag("swipeSwapSwitch").semantics { contentDescription = swapLabel },
-                    )
-                }
-            }
-            actions.onOpenChannel?.let { open -> NotificationRows(open) }
-            actions.troubleshooting?.let { TroubleshootingSection(it) }
-            KcButton(
-                stringResource(R.string.settings_replay_intro),
-                actions.onReplayIntro,
-                Modifier.testTag("replayIntro"),
-                style = KcButtonStyle.Text,
+            KcSwitchCard(
+                stringResource(R.string.settings_swipe_swap),
+                // Says what the switch does now, in the words of the swipe screen's hint.
+                stringResource(
+                    if (SwipeSession.deleteOnLeft(actions.swipeSwapped)) {
+                        R.string.swipe_dir_left_deletes
+                    } else {
+                        R.string.swipe_dir_right_deletes
+                    },
+                ),
+                checked = actions.swipeSwapped,
+                onCheckedChange = actions.onSwipeSwapped,
+                tag = "swipeSwapSwitch",
+                modifier = Modifier.testTag("swipeSwap"),
+                bodyModifier = Modifier.testTag("swipeSwapNow"),
             )
-            // Owner brief H3 items 4 and 2.
-            LinkCard(
-                stringResource(R.string.history_title),
-                stringResource(R.string.settings_history_body),
-                "openHistory",
-                nav.onHistory,
-            )
-            LinkCard(
-                stringResource(R.string.report_title),
-                stringResource(R.string.settings_report_body),
-                "openReport",
-                actions.onReport,
-            )
+            SectionHeading(stringResource(R.string.settings_section_app), Modifier.padding(top = 8.dp))
             KcCard(Modifier.testTag("about")) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(stringResource(R.string.settings_about), style = MaterialTheme.typography.titleSmall)
@@ -428,22 +383,20 @@ fun SettingsScreen(
                     )
                 }
             }
+            KcButton(
+                stringResource(R.string.settings_replay_intro),
+                actions.onReplayIntro,
+                Modifier.testTag("replayIntro"),
+                style = KcButtonStyle.Text,
+            )
             SectionHeading(stringResource(R.string.settings_advanced))
-            val testModeLabel = stringResource(R.string.test_mode_title)
-            KcCard {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(testModeLabel, style = MaterialTheme.typography.titleSmall)
-                        Text(stringResource(R.string.test_mode_body), style = MaterialTheme.typography.bodySmall)
-                    }
-                    Switch(
-                        checked = testModeOn,
-                        onCheckedChange = { on -> if (on) onTestModeOn() else step = 1 },
-                        // M18 / A11Y-1: TalkBack names the switch, not just "Switch, off".
-                        modifier = Modifier.testTag("testModeSwitch").semantics { contentDescription = testModeLabel },
-                    )
-                }
-            }
+            KcSwitchCard(
+                stringResource(R.string.test_mode_title),
+                stringResource(R.string.test_mode_body),
+                checked = testModeOn,
+                onCheckedChange = { on -> if (on) onTestModeOn() else step = 1 },
+                tag = "testModeSwitch",
+            )
             // F1b: the backup places (Advanced only; the default path never shows them). M15/M17b: the only
             // addresses KeepClear may connect to are shown here, with a way to forget them (PRIVACY.md "Network").
             KcCard(Modifier.testTag("backupPlacesSettings")) {
@@ -682,44 +635,51 @@ fun IntroScreen(onDone: () -> Unit, onRestore: () -> Unit = onDone) {
     )
     var page by rememberSaveable { mutableIntStateOf(0) }
     Scaffold { padding ->
-        Column(
-            modifier = Modifier.padding(padding).fillMaxSize().navigationBarsPadding()
-                .verticalScroll(rememberScrollState()).padding(24.dp).testTag("intro"),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            IntroIllustration(
-                pages[page].third,
-                Modifier.align(Alignment.CenterHorizontally).testTag("introArt_${pages[page].third.name}"),
-            )
-            PageDots(page, pages.size)
-            Text(
-                stringResource(pages[page].first),
-                style = MaterialTheme.typography.headlineMedium,
-                modifier = Modifier.semantics { heading() },
-            )
-            Text(stringResource(pages[page].second), style = MaterialTheme.typography.bodyLarge)
-            androidx.compose.foundation.layout.Spacer(Modifier.heightIn(min = 8.dp))
-            KcButton(
-                stringResource(R.string.intro_restore),
-                onRestore,
-                Modifier.testTag("introRestore"),
-                style = KcButtonStyle.Text,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (page < pages.lastIndex) {
+        Column(Modifier.padding(padding).fillMaxSize().navigationBarsPadding().testTag("intro")) {
+            // S11c: each page starts at its top, and the buttons below stay in one place, within the thumb's reach.
+            val scroll = key(page) { rememberScrollState() }
+            Column(
+                modifier = Modifier.weight(1f).verticalScroll(scroll).padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                IntroIllustration(
+                    pages[page].third,
+                    Modifier.align(Alignment.CenterHorizontally).testTag("introArt_${pages[page].third.name}"),
+                )
+                PageDots(page, pages.size)
+                Text(
+                    stringResource(pages[page].first),
+                    style = MaterialTheme.typography.headlineMedium,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Text(stringResource(pages[page].second), style = MaterialTheme.typography.bodyLarge)
+            }
+            Column(Modifier.padding(horizontal = 24.dp, vertical = 12.dp)) {
+                KcButton(
+                    stringResource(R.string.intro_restore),
+                    onRestore,
+                    Modifier.testTag("introRestore"),
+                    style = KcButtonStyle.Text,
+                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (page < pages.lastIndex) {
+                        KcButton(
+                            stringResource(R.string.intro_skip),
+                            onDone,
+                            Modifier.testTag("introSkip"),
+                            style = KcButtonStyle.Text,
+                        )
+                    }
+                    androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
                     KcButton(
-                        stringResource(R.string.intro_skip),
-                        onDone,
-                        Modifier.testTag("introSkip"),
-                        style = KcButtonStyle.Text,
+                        stringResource(if (page < pages.lastIndex) R.string.intro_next else R.string.intro_start),
+                        onClick = { if (page < pages.lastIndex) page++ else onDone() },
+                        modifier = Modifier.testTag("introNext"),
                     )
                 }
-                androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-                KcButton(
-                    stringResource(if (page < pages.lastIndex) R.string.intro_next else R.string.intro_start),
-                    onClick = { if (page < pages.lastIndex) page++ else onDone() },
-                    modifier = Modifier.testTag("introNext"),
-                )
             }
         }
     }

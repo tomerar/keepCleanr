@@ -10,6 +10,8 @@ All notable changes to KeepClear are documented here. Format: [Keep a Changelog]
 - Adopt the owner's 2026-11-08 gallery scope: zero additional payment, on-device-only similar/duplicate grouping, deterministic-first selective local AI, incremental reuse and reasoned keeper advice. Add requirements/architecture/accepted ADR policies, edge/threat/test/benchmark/phase annexes, source evidence and a complete builder handoff; link them from the main specs and record G1a as the next unimplemented milestone. No application feature, ML dependency, runtime approval or measured device result is included in this documentation change.
 
 ### Fixed
+- "Allow access" and the switches for notifications no longer seem broken after Android stopped asking. KeepClear says what is missing and offers Android's settings (maintenance S11c).
+- A phone without Android's screen for All files access gets the nearest one that exists, instead of an error that closes the app (maintenance S11c).
 - A copy confirmed for the trash stays when a scan that ends at that moment no longer finds the other one. This goes for exact copies, a messenger's "Sent" files and unpacked archives (maintenance S10c).
 - A second name of the same file no longer counts as the copy that stays when a duplicate is removed (maintenance S10c).
 - On a narrow screen with the largest text, the Trash button could cut its size ("258M" for 258 MB). It now shows the word alone there; TalkBack still says the size.
@@ -24,6 +26,8 @@ All notable changes to KeepClear are documented here. Format: [Keep a Changelog]
 - Privacy: after you take a permission back, names, previews and selections found with it leave the screen as soon as you return to KeepClear. The same happens when you take single photos out of "Selected photos" (maintenance U7).
 
 ### Changed
+- Settings is in groups, and a whole row is its switch. What is chosen in a row of chips has a check mark. Apps are shorter rows that open what each app keeps. The intro's buttons stay in one place. Places are written in words everywhere a file is shown or confirmed (maintenance S11c).
+- Free space: days without a check are said in the list of days (maintenance S11c).
 - Downloads is one list now. It opens on what is new; older files and what you put off are one tap away. You can search by name, show only large files or one type, and sort by date or size. Only what you see can be selected: what a filter hides leaves the selection (maintenance S11b).
 - "Remind me later" shows the day before you choose it, and a decision about a download can be taken back later, on the file's own screen (maintenance S11b).
 - Home says one thing at a time: how much space is free and what is missing to your goal, when KeepClear last checked and what it can see, and one next step. Everything else is a short list below. When your goal is reached, nothing is pushed (maintenance S11a).

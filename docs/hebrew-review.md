@@ -11,7 +11,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 **new** and **changed** strings are new since the last review; `reviewed` ones are unchanged. After a review,
 `python3 scripts/hebrew-review.py --mark-reviewed` makes the current texts the new baseline.
 
-1156 Hebrew strings; 784 new since the last review (668 new, 116 changed).
+1166 Hebrew strings; 794 new since the last review (678 new, 116 changed).
 
 ## Contents
 
@@ -25,14 +25,14 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 - [Downloads](#downloads) (64, 64 new since last review)
 - [Move to backup and restore](#move-to-backup-and-restore) (243, 141 new since last review)
 - [Trash](#trash) (54, 27 new since last review)
-- [Apps](#apps) (43, 16 new since last review)
-- [Settings](#settings) (61, 39 new since last review)
+- [Apps](#apps) (44, 17 new since last review)
+- [Settings](#settings) (65, 43 new since last review)
 - [Help, history and About](#help-history-and-about) (75, 75 new since last review)
 - [Nextcloud set-up (Settings › Advanced)](#nextcloud-set-up-settings--advanced) (25, 11 new since last review)
 - [Notifications](#notifications) (7, 5 new since last review)
 - [Device check (test builds)](#device-check-test-builds) (9, 1 new since last review)
 - [Launcher shortcuts](#launcher-shortcuts) (6, 6 new since last review)
-- [Other](#other) (184, 184 new since last review)
+- [Other](#other) (189, 189 new since last review)
 - [Explanations (why / if deleted)](#explanations-why--if-deleted) (96, 16 new since last review)
 - [Not used in code](#not-used-in-code) (2, 2 new since last review)
 
@@ -58,7 +58,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `explainer_media_title` | See your photos and videos | לראות תמונות וסרטונים | Home | reviewed |
 | `explainer_media_why` | To find screenshots, big videos and what can be backed up. | כדי למצוא צילומי מסך, סרטונים גדולים ומה אפשר לגבות. | Home | reviewed |
 | `explainer_media_without` | Without it: you can only clear apps' temporary files. | בלי זה: אפשר רק לנקות קבצים זמניים של אפליקציות. | Home | reviewed |
-| `explainer_not_now` | Not now | לא עכשיו | Home, Settings, Help, history and About | reviewed |
+| `explainer_not_now` | Not now | לא עכשיו | Home, Settings, Help, history and About, Other | reviewed |
 | `explainer_whatsapp_never` | KeepClear doesn't touch WhatsApp's chats and backups. | KeepClear לא נוגע בצ'אטים ובגיבויים של וואטסאפ. | Home | **changed** (new since last review) |
 | `explainer_whatsapp_steps` | An Android screen opens. Tap "Use this folder". | ייפתח מסך של אנדרואיד. צריך להקיש על „שימוש בתיקייה הזו”. | Home | **changed** (new since last review) |
 | `explainer_whatsapp_title` | Show KeepClear WhatsApp's folder | גישה לתיקייה של וואטסאפ | Home | reviewed |
@@ -224,7 +224,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `choice_keep` | Don't suggest this again | לא להציע את זה שוב | Similar photos | **changed** (new since last review) |
 | `cloned_label` | Cloned app | אפליקציה משוכפלת |  | reviewed |
 | `grid_search_clear` | Clear the search | לנקות את החיפוש | Downloads, Move to backup and restore, Trash | **new** (new since last review) |
-| `grid_search_hint` | Search by name or date, e.g. July 2021 | חיפוש לפי שם או תאריך, למשל יולי 2021 | Move to backup and restore, Trash | **new** (new since last review) |
+| `grid_search_hint` | Name or date, like July 2021 | שם או תאריך, למשל יולי 2021 | Move to backup and restore, Trash | **new** (new since last review) |
 | `group_clear_filter` | Show all | להציג הכול | Downloads | **new** (new since last review) |
 | `group_largest_body` | From what is shown now. Nothing is deleted until you check the list and confirm. | מתוך מה שמוצג עכשיו. שום דבר לא נמחק עד שבודקים את הרשימה ומאשרים. |  | **new** (new since last review) |
 | `group_largest_button` | Select the largest | לבחור את הגדולים ביותר |  | **new** (new since last review) |
@@ -645,7 +645,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `restore_no_backup` | No KeepClear backup was found there. | לא נמצא שם גיבוי של KeepClear. |  | reviewed |
 | `restore_not_enough_room` | Nothing was restored: there isn't enough room on the phone. KeepClear always leaves %1$s free. | שום דבר לא שוחזר: אין מספיק מקום בטלפון. KeepClear תמיד משאיר %1$s פנויים. |  | **new** (new since last review) |
 | `restore_ok` | Close | לסגור | Trash, Nextcloud set-up (Settings › Advanced) | **changed** (new since last review) |
-| `restore_open_settings` | Open settings | לפתוח את ההגדרות |  | **new** (new since last review) |
+| `restore_open_settings` | Open settings | לפתוח את ההגדרות | Other | **new** (new since last review) |
 | `restore_partial` | [one] There is room for %2$s of 1 file. / [other] There is room for %2$s of %1$s files. | [one] יש מקום ל-%2$s מתוך קובץ אחד. / [two] יש מקום ל-%2$s מתוך %1$s קבצים. / [other] יש מקום ל-%2$s מתוך %1$s קבצים. |  | **new** (new since last review) |
 | `restore_partial_run` | Restore these now | לשחזר את אלה עכשיו |  | **new** (new since last review) |
 | `restore_pick_body` | Choose the drive or folder that holds the backup (the folder named KeepClear, or the drive itself). | יש לבחור את הכונן או את התיקייה שבהם נמצא הגיבוי (התיקייה בשם KeepClear, או הכונן עצמו). |  | reviewed |
@@ -769,6 +769,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `apps_part_data` | The app's data | הנתונים של האפליקציה | Other | **new** (new since last review) |
 | `apps_part_data_body` | This can be chats, downloads and settings, and KeepClear can't see inside. Be careful with "Clear storage" on Android's screen: it deletes all of it for good. | אלה יכולים להיות צ׳אטים, הורדות והגדרות, ו-KeepClear לא רואה מה יש שם. כדאי להיזהר עם „ניקוי נפח האחסון” במסך של אנדרואיד: זה מוחק את הכול לצמיתות. | Other | **new** (new since last review) |
 | `apps_split` | App %1$s · Data %2$s · Temporary files %3$s | אפליקציה %1$s · נתונים %2$s · קבצים זמניים %3$s |  | **new** (new since last review) |
+| `apps_split_no_cache` | App %1$s · Data %2$s | אפליקציה %1$s · נתונים %2$s |  | **new** (new since last review) |
 | `apps_storage_button` | Open Android's storage screen | לפתוח את מסך האחסון של אנדרואיד |  | **new** (new since last review) |
 | `apps_title` | Apps | אפליקציות |  | reviewed |
 | `apps_total` | Apps take %1$s. | אפליקציות תופסות %1$s. |  | reviewed |
@@ -828,6 +829,10 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `settings_report_body` | An email you see and can change before it is sent. No file names. | מייל שרואים ואפשר לשנות לפני שהוא נשלח. בלי שמות של קבצים. |  | **new** (new since last review) |
 | `settings_rules_body` | Rules change only what KeepClear suggests. Cancelling one never deletes or moves a file. | כללים משנים רק את מה ש-KeepClear מציע. ביטול של כלל לא מוחק ולא מזיז אף קובץ. |  | **new** (new since last review) |
 | `settings_rules_title` | Your rules | הכללים שלכם |  | **new** (new since last review) |
+| `settings_section_app` | About | על האפליקציה |  | **new** (new since last review) |
+| `settings_section_cleaning` | Cleaning and backup | ניקוי וגיבוי |  | **new** (new since last review) |
+| `settings_section_help` | Help and getting files back | עזרה ושחזור |  | **new** (new since last review) |
+| `settings_section_reminders` | Reminders and checks | תזכורות ובדיקות |  | **new** (new since last review) |
 | `settings_swipe_swap` | Swap the swipe directions | להחליף את כיווני ההחלקה |  | **new** (new since last review) |
 | `settings_title` | Settings | הגדרות | Top app bar and tabs | reviewed |
 | `settings_troubleshooting` | Troubleshooting | פתרון בעיות |  | **new** (new since last review) |
@@ -1142,6 +1147,10 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `manage_space_trash` | In the trash: %1$s | בסל המחזור: %1$s |  | **new** (new since last review) |
 | `manage_space_trash_empty` | The trash is empty. | סל המחזור ריק. |  | **new** (new since last review) |
 | `manage_space_trash_note` | Files in the trash are deleted for good after 30 days, or right away when you empty it. | קבצים בסל נמחקים לצמיתות אחרי 30 יום, או מיד כשמרוקנים אותו. |  | **new** (new since last review) |
+| `refused_notifications_body` | After a refusal, Android may not ask again. Allow notifications for KeepClear in Android's settings, then turn this on here. ⏎  ⏎ You can go on without it: everything else works the same. | אחרי סירוב, אנדרואיד לא תמיד שואל שוב. אפשר לאשר התראות ל-KeepClear בהגדרות של אנדרואיד, ואז להפעיל את זה כאן. ⏎  ⏎ אפשר להמשיך גם בלי זה: כל השאר עובד כרגיל. |  | **new** (new since last review) |
+| `refused_notifications_title` | Notifications are off | ההתראות כבויות |  | **new** (new since last review) |
+| `refused_photos_body` | After a refusal, Android may not ask again. On KeepClear's page in Android's settings, open "Permissions" and allow photos and videos. ⏎  ⏎ You can go on without it: KeepClear shows what it can, and deletes nothing it can't see. | אחרי סירוב, אנדרואיד לא תמיד שואל שוב. בדף של KeepClear בהגדרות של אנדרואיד אפשר לפתוח את „הרשאות” ולאשר תמונות וסרטונים. ⏎  ⏎ אפשר להמשיך גם בלי זה: KeepClear מציג את מה שהוא יכול, ולא מוחק שום דבר שהוא לא רואה. |  | **new** (new since last review) |
+| `refused_photos_title` | KeepClear still can't see your photos | ל-KeepClear עדיין אין גישה לתמונות |  | **new** (new since last review) |
 | `screen_missing` | This phone doesn't have that screen, or doesn't let KeepClear open it. | אין בטלפון הזה מסך כזה, או שהוא לא נותן ל-KeepClear לפתוח אותו. |  | **new** (new since last review) |
 | `space_clear` | Clear the measurements | למחוק את המדידות |  | **new** (new since last review) |
 | `space_clear_note` | The daily numbers are deleted for good. Your goal and your files stay as they are. | המספרים היומיים יימחקו לצמיתות. היעד והקבצים שלכם נשארים כמו שהם. |  | **new** (new since last review) |
@@ -1149,6 +1158,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `space_days_end` | Today | היום |  | **new** (new since last review) |
 | `space_days_first` | The first measurement is from today. A line shows after another day. | המדידה הראשונה היא מהיום. הקו יופיע אחרי יום נוסף. |  | **new** (new since last review) |
 | `space_days_goal` | The dashed line is your goal of %1$s. | הקו המקווקו הוא היעד שבחרתם: %1$s. |  | **new** (new since last review) |
+| `space_days_missing` | [one] %1$s day without a check / [other] %1$s days without a check | [one] יום אחד בלי בדיקה / [two] יומיים בלי בדיקה / [other] %1$s ימים בלי בדיקה |  | **new** (new since last review) |
 | `space_days_note` | Free space once a day, on days KeepClear checked. Other days stay empty. Everything on the phone changes it, not only KeepClear. | המקום הפנוי פעם ביום, בימים שבהם KeepClear בדק. ימים אחרים נשארים ריקים. הכול בטלפון משפיע עליו, לא רק KeepClear. |  | **new** (new since last review) |
 | `space_days_range` | Lowest %1$s · highest %2$s | הכי מעט %1$s · הכי הרבה %2$s |  | **new** (new since last review) |
 | `space_days_spoken` | Free space from %1$s to %2$s. Lowest %3$s, highest %4$s, last %5$s. | המקום הפנוי מ-%1$s עד %2$s. הכי מעט %3$s, הכי הרבה %4$s, ובסוף %5$s. |  | **new** (new since last review) |

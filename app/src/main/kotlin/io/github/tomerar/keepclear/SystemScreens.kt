@@ -40,6 +40,23 @@ object SystemScreens {
     fun appInfo(pkg: String) =
         listOf(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$pkg".toUri()))
 
+    /** S11c: All files access for [pkg]; the general list, then the app's page, where a phone has no such screen. */
+    fun allFiles(pkg: String) = listOf(
+        Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, "package:$pkg".toUri()),
+        Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION),
+    ) + appInfo(pkg)
+
+    /** S11c: where what Android refused can still be allowed. */
+    fun refused(pkg: String, what: RefusedAccess) = when (what) {
+        RefusedAccess.PHOTOS -> {
+            emptyList()
+        }
+
+        RefusedAccess.NOTIFICATIONS -> {
+            listOf(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, pkg))
+        }
+    } + appInfo(pkg)
+
     fun uninstall(pkg: String) = listOf(Intent(Intent.ACTION_DELETE, "package:$pkg".toUri()))
 
     fun usageAccess() = listOf(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))

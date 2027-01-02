@@ -65,6 +65,7 @@ import io.github.tomerar.keepclear.core.designsystem.KeepClearTheme
 import io.github.tomerar.keepclear.core.designsystem.component.InfoSheet
 import io.github.tomerar.keepclear.core.designsystem.component.KcButton
 import io.github.tomerar.keepclear.core.designsystem.component.KcButtonStyle
+import io.github.tomerar.keepclear.core.designsystem.component.KcChoiceChip
 import io.github.tomerar.keepclear.core.designsystem.component.KcListRow
 import io.github.tomerar.keepclear.core.designsystem.component.KcSearchField
 import io.github.tomerar.keepclear.core.designsystem.component.NoticeBar
@@ -328,26 +329,26 @@ private fun Tools(
                 DownloadsView.ALL to review.all.size,
                 DownloadsView.LATER to review.later.files,
             )) {
-                FilterChip(
+                KcChoiceChip(
+                    stringResource(viewName(view), countText(count)),
                     selected = filter.view == view,
                     onClick = { onFilter(DownloadsFilter(view = view, sort = filter.sort, query = filter.query)) },
-                    label = { Text(stringResource(viewName(view), countText(count))) },
                     modifier = Modifier.testTag("view_$view"),
                 )
             }
         }
         Chips {
-            FilterChip(
+            KcChoiceChip(
+                stringResource(R.string.downloads_large_only),
                 selected = filter.large,
                 onClick = { onFilter(filter.copy(large = !filter.large)) },
-                label = { Text(stringResource(R.string.downloads_large_only)) },
                 modifier = Modifier.testTag("largeOnly"),
             )
             for (type in types) {
-                FilterChip(
+                KcChoiceChip(
+                    stringResource(typeName(type)),
                     selected = filter.type == type,
                     onClick = { onFilter(filter.copy(type = if (filter.type == type) null else type)) },
-                    label = { Text(stringResource(typeName(type))) },
                     modifier = Modifier.testTag("type_$type"),
                 )
             }
@@ -592,7 +593,7 @@ private fun DownloadRow(
 @Composable
 internal fun FilePicture(item: ClassifiedItem, type: FileType) {
     val icon = when (type) {
-        FileType.INSTALLERS -> KcIcons.Apps
+        FileType.INSTALLERS -> KcIcons.Installer
         FileType.ARCHIVES -> KcIcons.Move
         FileType.DOCUMENTS -> KcIcons.Document
         FileType.PHOTOS -> KcIcons.Image

@@ -5,13 +5,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -32,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import io.github.tomerar.keepclear.core.common.Bidi
 import io.github.tomerar.keepclear.core.common.ByteSize
+import io.github.tomerar.keepclear.core.designsystem.KcIcons
+import io.github.tomerar.keepclear.core.designsystem.KeepClearTheme
 import io.github.tomerar.keepclear.core.designsystem.component.KcButton
 import io.github.tomerar.keepclear.core.designsystem.component.KcButtonStyle
 import io.github.tomerar.keepclear.core.designsystem.component.KcCard
@@ -305,60 +310,64 @@ private fun AppRowContent(
                 .testTag("uninstallTrial_${app.pkg}"),
         )
     }
-    // Owner brief H4 item 6: TalkBack reads an app's name, size and last use as one item (its button stays its own).
+    // S11c: the whole row opens what the app keeps and where each part is cleared, with the button to Android's page in
+    // there, so the text has the full width. Owner brief H4 item 6: TalkBack reads name, size and last use as one item.
     Row(
         Modifier.fillMaxWidth()
             .clickable(onClickLabel = stringResource(R.string.home_see_details), onClick = onGuide)
+            .heightIn(min = 56.dp)
             .testTag(if (uninstall) "unused_${app.pkg}" else "app_${app.pkg}")
             .semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // F2: the app's own icon (decorative: its name is next to it).
         AppIcon(app.pkg)
-        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+        Column(Modifier.weight(1f)) {
             Text(Bidi.isolate(app.label), style = MaterialTheme.typography.titleSmall)
-            Text(Bidi.isolate(ByteSize.format(app.totalBytes, locale)), style = MaterialTheme.typography.bodyMedium)
-            val sizes = AppSizes.of(app)
-            Text(
-                stringResource(
-                    R.string.apps_split,
-                    Bidi.isolate(ByteSize.format(sizes.app, locale)),
-                    Bidi.isolate(ByteSize.format(sizes.data, locale)),
-                    Bidi.isolate(ByteSize.format(sizes.cache, locale)),
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.testTag("split_${app.pkg}"),
-            )
-            Text(lastUsedText(app, now), style = MaterialTheme.typography.bodySmall)
-        }
-        if (uninstall) {
-            val archive = androidx.compose.runtime.remember(app.pkg) { actions.canArchive(app.pkg) }
-            Column(horizontalAlignment = Alignment.End) {
-                if (archive) {
-                    // Owner brief H4 item 8: archiving keeps the data; Android asks first.
-                    KcButton(
-                        stringResource(R.string.apps_archive),
-                        onClick = { if (actions.testModeOn) onBlocked() else actions.onArchive(app.pkg) },
-                        style = KcButtonStyle.Tonal,
-                        modifier = Modifier.testTag("archive_${app.pkg}"),
-                    )
-                }
-                KcButton(
-                    stringResource(R.string.apps_uninstall),
-                    onClick = {
-                        // SAFETY-9: removing an app deletes its data; trial mode never hands that to Android.
-                        if (actions.testModeOn) onBlocked() else actions.onUninstall(app.pkg)
-                    },
-                    style = if (archive) KcButtonStyle.Text else KcButtonStyle.Tonal,
-                    modifier = Modifier.testTag("uninstall_${app.pkg}"),
+            Text(Bidi.isolate(ByteSize.format(app.totalBytes, locale)), style = KeepClearTheme.type.number)
+            if (uninstall) {
+                // REV-6: what would go with the app, where removing it is offered.
+                val sizes = AppSizes.of(app)
+                Text(
+                    stringResource(
+                        // S11c: temporary files only when there are any, never "0B".
+                        if (sizes.cache > 0) R.string.apps_split else R.string.apps_split_no_cache,
+                        Bidi.isolate(ByteSize.format(sizes.app, locale)),
+                        Bidi.isolate(ByteSize.format(sizes.data, locale)),
+                        Bidi.isolate(ByteSize.format(sizes.cache, locale)),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.testTag("split_${app.pkg}"),
                 )
             }
-        } else {
+            Text(lastUsedText(app, now), style = MaterialTheme.typography.bodySmall)
+        }
+        Icon(KcIcons.Chevron, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    if (uninstall) {
+        val archive = androidx.compose.runtime.remember(app.pkg) { actions.canArchive(app.pkg) }
+        FlowRow(
+            Modifier.padding(start = 52.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (archive) {
+                // Owner brief H4 item 8: archiving keeps the data; Android asks first.
+                KcButton(
+                    stringResource(R.string.apps_archive),
+                    onClick = { if (actions.testModeOn) onBlocked() else actions.onArchive(app.pkg) },
+                    style = KcButtonStyle.Tonal,
+                    modifier = Modifier.testTag("archive_${app.pkg}"),
+                )
+            }
             KcButton(
-                stringResource(R.string.app_info),
-                onClick = { actions.onOpenAppInfo(app.pkg) },
-                style = KcButtonStyle.Text,
-                modifier = Modifier.testTag("info_${app.pkg}"),
+                stringResource(R.string.apps_uninstall),
+                onClick = {
+                    // SAFETY-9: removing an app deletes its data; trial mode never hands that to Android.
+                    if (actions.testModeOn) onBlocked() else actions.onUninstall(app.pkg)
+                },
+                style = if (archive) KcButtonStyle.Text else KcButtonStyle.Tonal,
+                modifier = Modifier.testTag("uninstall_${app.pkg}"),
             )
         }
     }

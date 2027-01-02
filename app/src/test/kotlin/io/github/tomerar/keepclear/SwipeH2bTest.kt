@@ -415,10 +415,10 @@ class SwipeH2bTest {
             }
         }
         compose.onNodeWithTag("settings").performScrollToNode(hasTestTag("swipeSwap"))
-        assertEquals("Swipe left to delete, right to keep.", text("swipeSwapNow"))
+        assertEquals("Swipe left to delete, right to keep.", text("swipeSwapNow", unmerged = true))
         compose.onNodeWithTag("swipeSwapSwitch").performClick()
         assertTrue(swapped)
-        assertEquals("Swipe right to delete, left to keep.", text("swipeSwapNow"))
+        assertEquals("Swipe right to delete, left to keep.", text("swipeSwapNow", unmerged = true))
     }
 
     // ------------------------------------------------------------------ buttons, undo, date

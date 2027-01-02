@@ -73,3 +73,33 @@ There was no such screen, so there is no "before" of it. The two places it start
 | Which one am I deleting? | – | Name, place and date of every copy, side by side |
 | Can I delete both by mistake? | – | No: the last box is off, with the reason next to it |
 | Why can't I choose this one? | – | "A memory, so it stays", "A favourite, so it stays" |
+
+## S11c · The other journeys
+
+What was found, what was changed and what was left: [UX_AUDIT.md](UX_AUDIT.md).
+
+| Screen | Before | After |
+|---|---|---|
+| Settings | [he](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/settings_iw_light_api36.png) | [he](../../app/src/test/screenshots/settings_iw_light_api36.png) |
+| Settings, reminders | [he](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/settings_maintenance_iw_light_api36.png) | [he](../../app/src/test/screenshots/settings_maintenance_iw_light_api36.png) |
+| Settings, advanced, dark | [en](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/settings_advanced_en_dark_api36.png) | [en](../../app/src/test/screenshots/settings_advanced_en_dark_api36.png) |
+| Applications | [he](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/apps_iw_light_api36.png) | [he](../../app/src/test/screenshots/apps_iw_light_api36.png) |
+| First launch | [he](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/intro_1_iw_light_api36.png) | [he](../../app/src/test/screenshots/intro_1_iw_light_api36.png) |
+| What to back up | [he](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/backup_iw_light_api36.png) | [he](../../app/src/test/screenshots/backup_iw_light_api36.png) |
+| Sorting and years | [he](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/group_tools_iw_light_api36.png) | [he](../../app/src/test/screenshots/group_tools_iw_light_api36.png) |
+| Trash | [he](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/trash_iw_light_api36.png) | [he](../../app/src/test/screenshots/trash_iw_light_api36.png) |
+| Restore | [en](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/restore_en_dark_api36.png) | [en](../../app/src/test/screenshots/restore_en_dark_api36.png) |
+| A group of your own | [he](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/group_form_iw_light_api36.png) | [he](../../app/src/test/screenshots/group_form_iw_light_api36.png) |
+
+Pictures that didn't exist before: [one file](../../app/src/test/screenshots/preview_iw_light_api36.png) ([dark, English](../../app/src/test/screenshots/preview_en_dark_api36.png)), [photos refused for good](../../app/src/test/screenshots/refused_photos_iw_light_api36.png), and at 320 dp with the largest text [the intro](../../app/src/test/screenshots/intro_2_iw_light_font200_api36.png), [Settings](../../app/src/test/screenshots/settings_iw_light_font200_api36.png), [Applications](../../app/src/test/screenshots/apps_iw_light_font200_api36.png), [Restore](../../app/src/test/screenshots/restore_iw_light_font200_api36.png), [what KeepClear did](../../app/src/test/screenshots/history_iw_light_font200_api36.png) and [one file](../../app/src/test/screenshots/preview_iw_light_font200_api36.png).
+
+| Question | Before | After |
+|---|---|---|
+| Which of these is chosen? | A slightly darker fill | A check mark and an ink outline |
+| Where is the setting I want? | Scroll through one list | Six headings |
+| Is this on? | A small switch at the end of the text | The row is the switch |
+| What can I do with this app? | Three things in one narrow row | Tap the row: what it keeps, where it is cleared, and Android's page |
+| Where is this file? | `/storage/emulated/0/Pictures/Screenshots` | Pictures › Screenshots |
+| I said no to Android. And now? | Nothing happened | What is missing, and the way to Android's settings |
+
+**What was given up.** Android's page of an app is one tap further away. The sizes of an app's parts show in its own sheet, no longer in every row.

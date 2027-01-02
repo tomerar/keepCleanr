@@ -104,6 +104,11 @@ object BalancedLines {
             val chunks = all.chunked(perLine)
             if (chunks.last().size >= 2 && chunks.all(::fits)) return chunks
         }
+        // S11c: the short line first ("1 · 2" for three chips) before every chip gets a line of its own.
+        for (perLine in n - 1 downTo 2) {
+            val chunks = listOf(all.take(n % perLine)) + all.drop(n % perLine).chunked(perLine)
+            if (n % perLine > 0 && chunks.all(::fits)) return chunks
+        }
         return all.map { listOf(it) }
     }
 }

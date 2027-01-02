@@ -48,6 +48,19 @@ Replaces the order of Home in §2, F1b, F2, H2a, S5 and S6; what each part leads
 
 ---
 
+### S11c (2027-01-02): the other journeys (maintenance; UI-7, UI-9, ONB-11, A11Y-1)
+
+Findings and what was left as it is: [UX audit](../maintenance/UX_AUDIT.md).
+
+- **Intro:** the text scrolls; „לשחזר מגיבוי”, `[לדלג]` and `[להמשיך]` stay at the bottom, in the same place on every page.
+- **Refused by Android for good:** a sheet „ל-KeepClear עדיין אין גישה לתמונות” or „ההתראות כבויות”, with `[לפתוח את ההגדרות]` and `[לא עכשיו]`.
+- **Chips:** the chosen one has a check mark and an ink outline. Three chips that don't fit on one line become one and two.
+- **Settings:** in this order: שפה; עזרה ושחזור (help, getting files back, before removing the app, what KeepClear did, reporting); תזכורות ובדיקות (the four switches, kinds of notifications, troubleshooting); ניקוי וגיבוי (your rules, keeping originals, swipe direction); על האפליקציה; מתקדם. A whole row is the switch.
+- **Apps:** a row is the icon, the name, the size and the last use, and opens what the app keeps. Android's page of the app is a button in there. Apps that weren't opened for about six months also say what would go with them, and keep their own `[להסיר]` and `[לארכב]`.
+- **Places in words** also in the page of one file, in the delete confirmation and in "always offer to clean". The page of one file starts with its name.
+- **Free space, the days:** a gap between two measurements says how many days had no check.
+- **Search in Trash and Restore:** „שם או תאריך, למשל יולי 2021”, in one line.
+
 ### Review PR C (2026-11-01): what changed on screen
 
 - **Home:** one primary action (SAFE card's filled "לנקות X GB"); REVIEW renamed "לבחור מה להשאיר"; before a scan cards say "סופרים…" or "צריך גישה" (never "בקרוב"); scan status is one line; "לנקות קבצים זמניים של אפליקציות" is always on Home, even with no permission (ONB-3); the all-files card sits below the categories.
@@ -559,7 +572,7 @@ Not enough room … There is room for 2 of 3 files.  [Restore these now]
 - If Android freed little or nothing: "Android keeps some app data while the phone is this full, so it freed only 0 MB. You can clear the biggest apps one at a time instead." `[Clear one app at a time]` (SAFE-10).
 - **Clear one app at a time** (SAFE-10, v1): list sorted by cache size, `[Open app info]` per row; after returning: "Chrome: 812 MB freed." KeepClear never taps anything for the user.
 - App content cards (SAFE-9, v1): "Spotify keeps 4.2 GB of downloaded songs. Remove them inside Spotify: Settings › Storage › Remove all downloads." `[Open Spotify]` `[Open app info]`. Same for Telegram media, Netflix/YouTube downloads, etc. KeepClear never deletes inside another app's folder.
-- List (with Usage access): app, size (app / data / cache), "last opened: about 7 months ago". Tap › `[Open app info]` (system, where "Clear cache"/"Uninstall" live).
+- List (with Usage access): app, size, "last opened: about 7 months ago". Tap › what the app keeps (app / data / temporary files) with `[Open app info]` (system, where "Clear cache"/"Uninstall" live) in there (S8c, S11c).
 - v1: "Not opened in about 6 months · 11 apps · 2.8 GB" bucket with `[Uninstall]` per app (system dialog).
 
 ---
