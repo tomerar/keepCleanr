@@ -96,6 +96,7 @@ class MaintenanceS5ScreensTest {
         onUndo = { calls += "undo ${it.before.size}" },
         onNoticeDone = { calls += "done" },
         onScanAgain = { calls += "scan" },
+        onOpenSystemDownloads = { calls += "system" },
     )
 
     private fun show() = compose.setContent {
@@ -178,10 +179,15 @@ class MaintenanceS5ScreensTest {
                 .copy(screens = listOf(Screen.Home, Screen.Downloads))
             compose.waitForIdle()
             compose.onNodeWithTag("downloadsMediaOnly").assertIsDisplayed()
+            // S9: and where the rest can be seen.
+            calls.clear()
+            compose.onNodeWithTag("downloadsOpenSystem").performClick()
+            assertEquals(listOf("system"), calls)
         }
         state = state.copy(allFiles = true)
         compose.waitForIdle()
         compose.onAllNodesWithTag("downloadsMediaOnly").assertCountEquals(0)
+        compose.onAllNodesWithTag("downloadsOpenSystem").assertCountEquals(0)
     }
 
     @Test

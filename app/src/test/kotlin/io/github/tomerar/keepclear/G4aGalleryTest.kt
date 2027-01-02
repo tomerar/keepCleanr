@@ -10,6 +10,7 @@ import io.github.tomerar.keepclear.engine.gallery.KeeperReason
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
@@ -41,6 +42,10 @@ class G4aGalleryTest {
 
     /** One thing at a time, like the main thread the app's controller runs on. */
     private val work = CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1))
+
+    /** What the user does, on that same thread: nothing of the controller's own runs in the middle of it. */
+    private fun act(block: () -> Unit) = runBlocking(work.coroutineContext.minusKey(Job)) { block() }
+
     private var created = 0
     private val controller = GalleryController(
         coordinator = lazyCoordinator(),
@@ -102,7 +107,7 @@ class G4aGalleryTest {
         val items = library()
         val summary = GalleryFakes.summary(items)
         val before = summary.total(Category.REVIEW)
-        controller.start(summary, scanComplete = true)
+        act { controller.start(summary, scanComplete = true) }
         val done = until { it.phase == GalleryPhase.DONE }
         assertEquals(GalleryScope.FULL_IMAGES, done.scope)
         assertEquals(7, done.total)
@@ -124,7 +129,7 @@ class G4aGalleryTest {
     @Test
     fun `selected photos or a skipped photo never read as all photos`() {
         fakes.scope.scope = GalleryScope.SELECTED
-        controller.start(GalleryFakes.summary(library()), scanComplete = true)
+        act { controller.start(GalleryFakes.summary(library()), scanComplete = true) }
         val selected = until { it.phase == GalleryPhase.DONE }
         assertEquals(GalleryScope.SELECTED, selected.scope)
         assertFalse(selected.complete)
@@ -132,23 +137,23 @@ class G4aGalleryTest {
         fakes.scope.scope = GalleryScope.FULL_IMAGES
         val items = library()
         fakes.unsupported += items.last().item.path
-        controller.start(GalleryFakes.summary(items), scanComplete = true)
+        act { controller.start(GalleryFakes.summary(items), scanComplete = true) }
         val skipped = until { it.phase == GalleryPhase.DONE && it.scope == GalleryScope.FULL_IMAGES }
         assertEquals(1, skipped.skipped)
         assertEquals(6, skipped.compared)
         assertFalse("an unsupported photo is not compared, so this is not every photo", skipped.complete)
 
         fakes.unsupported.clear()
-        controller.start(GalleryFakes.summary(library()), scanComplete = false)
+        act { controller.start(GalleryFakes.summary(library()), scanComplete = false) }
         assertFalse("an incomplete scan", until { it.phase == GalleryPhase.DONE && it.skipped == 0 }.complete)
     }
 
     @Test
     fun `no access reads nothing and shows no groups`() {
         fakes.scope.scope = GalleryScope.NONE
-        controller.checkScope()
+        act { controller.checkScope() }
         assertEquals(GalleryPhase.NO_ACCESS, until { it.scope == GalleryScope.NONE }.phase)
-        controller.start(GalleryFakes.summary(library()), scanComplete = true)
+        act { controller.start(GalleryFakes.summary(library()), scanComplete = true) }
         val ui = until { it.phase == GalleryPhase.NO_ACCESS && created == 1 }
         assertTrue(ui.groups.isEmpty())
         assertEquals(0, fakes.decoded.get())
@@ -156,10 +161,10 @@ class G4aGalleryTest {
 
     @Test
     fun `nothing is created before the user starts, and no scan means nothing to compare`() {
-        controller.checkScope()
+        act { controller.checkScope() }
         until { it.scope == GalleryScope.FULL_IMAGES }
         assertEquals("checking the scope creates no coordinator", 0, created)
-        controller.start(null, scanComplete = false)
+        act { controller.start(null, scanComplete = false) }
         assertEquals(GalleryPhase.NO_SCAN, until { it.phase == GalleryPhase.NO_SCAN }.phase)
         assertEquals(0, created)
     }
@@ -169,16 +174,16 @@ class G4aGalleryTest {
         val gate = CompletableDeferred<Unit>()
         val items = library()
         blockRead(4, gate)
-        controller.start(GalleryFakes.summary(items), scanComplete = true)
+        act { controller.start(GalleryFakes.summary(items), scanComplete = true) }
         until { it.running && it.done == 3 }
-        controller.stop()
+        act { controller.stop() }
         val stopped = until { it.phase == GalleryPhase.STOPPED }
         assertFalse(stopped.complete)
         assertEquals(3, stopped.compared)
         assertEquals(4, stopped.details.notReached)
         assertTrue(stopped.resumable)
         fakes.beforeRead = {}
-        controller.continueRun()
+        act { controller.continueRun() }
         val done = until { it.phase == GalleryPhase.DONE }
         assertEquals(7, done.compared)
         assertEquals(2, done.groups.size)
@@ -187,22 +192,22 @@ class G4aGalleryTest {
     @Test
     fun `keep this time hides a group for this session only, and the next comparison offers it again`() {
         val items = library()
-        controller.start(GalleryFakes.summary(items), scanComplete = true)
+        act { controller.start(GalleryFakes.summary(items), scanComplete = true) }
         val done = until { it.phase == GalleryPhase.DONE }
         val id = done.groups.first().id
-        controller.keepThisTime(id)
+        act { controller.keepThisTime(id) }
         val after = until { it.groups.size == 1 }
         assertTrue(after.groups.none { it.id == id })
-        controller.start(GalleryFakes.summary(items), scanComplete = true)
+        act { controller.start(GalleryFakes.summary(items), scanComplete = true) }
         assertTrue(until { it.phase == GalleryPhase.DONE && it.groups.size == 2 }.groups.any { it.id == id })
     }
 
     @Test
     fun `don't suggest this again takes the photo out of its group at once`() {
         val items = library()
-        controller.start(GalleryFakes.summary(items), scanComplete = true)
+        act { controller.start(GalleryFakes.summary(items), scanComplete = true) }
         until { it.phase == GalleryPhase.DONE }
-        controller.dontOffer(items[0].item.path)
+        act { controller.dontOffer(items[0].item.path) }
         // A pair with one photo left is no group.
         val after = until { it.groups.size == 1 }
         assertTrue(after.groups.single().members.none { it.item == items[0] })
@@ -211,58 +216,60 @@ class G4aGalleryTest {
     @Test
     fun `back on the gallery, photos the latest scan dropped or the user kept leave their groups (C235)`() {
         val items = library()
-        controller.start(GalleryFakes.summary(items), scanComplete = true)
+        act { controller.start(GalleryFakes.summary(items), scanComplete = true) }
         assertEquals(2, until { it.phase == GalleryPhase.DONE }.groups.size)
         // Nothing changed: the same groups.
-        controller.refresh(GalleryFakes.summary(items))
+        act { controller.refresh(GalleryFakes.summary(items)) }
         assertEquals(2, controller.state.value.groups.size)
         // The tied pair's photo 3 was cleaned since: the latest scan has no such item, so that pair is no group.
-        controller.refresh(GalleryFakes.summary(items.filterNot { it == items[2] }))
+        act { controller.refresh(GalleryFakes.summary(items.filterNot { it == items[2] })) }
         val cleaned = until { it.groups.size == 1 }
         assertTrue(cleaned.groups.single().members.none { it.item == items[2] })
         // Photo 1 was kept from the photo preview ("Don't suggest this again"): its pair goes too.
         live = GalleryExclusions(ProtectedPaths(), setOf("/storage/emulated/0/Pictures/Saved/IMG_1.jpg"))
-        controller.refresh(GalleryFakes.summary(items))
+        act { controller.refresh(GalleryFakes.summary(items)) }
         assertTrue(until { it.groups.isEmpty() }.groups.isEmpty())
     }
 
     @Test
     fun `back on the gallery, a changed lane shows, an edited photo or a new favourite leaves`() {
         val items = library()
-        controller.start(GalleryFakes.summary(items), scanComplete = true)
+        act { controller.start(GalleryFakes.summary(items), scanComplete = true) }
         until { it.phase == GalleryPhase.DONE }
         val moved = items[1].copy(category = Category.MOVE)
-        controller.refresh(GalleryFakes.summary(items.map { if (it == items[1]) moved else it }))
+        act { controller.refresh(GalleryFakes.summary(items.map { if (it == items[1]) moved else it })) }
         val shown = until { s -> s.groups.any { g -> g.members.any { it.item == moved } } }
         assertTrue(shown.groups.single { g -> g.members.any { it.item == moved } }.hasMemories)
         // Photo 3 edited in place (same row and path, a new time): its old measurements no longer describe it.
         val edited = items[2].copy(item = items[2].item.copy(mtimeMillis = items[2].item.mtimeMillis + 1))
-        controller.refresh(
-            GalleryFakes.summary(
-                items.map {
-                    if (it == items[1]) {
-                        moved
-                    } else if (it == items[2]) {
-                        edited
-                    } else {
-                        it
-                    }
-                },
-            ),
-        )
+        act {
+            controller.refresh(
+                GalleryFakes.summary(
+                    items.map {
+                        if (it == items[1]) {
+                            moved
+                        } else if (it == items[2]) {
+                            edited
+                        } else {
+                            it
+                        }
+                    },
+                ),
+            )
+        }
         val after = until { it.groups.size == 1 }
         assertTrue(after.groups.single().members.none { it.item.item.path == edited.item.path })
         // Photo 1 made a favourite in another gallery app (unchanged path, size and time): a run would not compare
         // it any more, so its pair goes too.
         val favourite = items[0].copy(item = items[0].item.copy(isFavorite = true))
-        controller.refresh(GalleryFakes.summary(listOf(favourite, moved) + items.drop(2)))
+        act { controller.refresh(GalleryFakes.summary(listOf(favourite, moved) + items.drop(2))) }
         assertTrue(until { it.groups.isEmpty() }.groups.isEmpty())
     }
 
     @Test
     fun `memories are flagged for backup and keep their lane`() {
         val items = library(memories = true)
-        controller.start(GalleryFakes.summary(items), scanComplete = true)
+        act { controller.start(GalleryFakes.summary(items), scanComplete = true) }
         val done = until { it.phase == GalleryPhase.DONE }
         val mixed = done.groups.single { it.hasMemories }
         assertEquals(Category.MOVE, mixed.members.single { it.item == items[0] }.item.category)
@@ -272,22 +279,22 @@ class G4aGalleryTest {
 
     @Test
     fun `an access change after the run hides the groups (AC-G1, E-G02)`() {
-        controller.start(GalleryFakes.summary(library()), scanComplete = true)
+        act { controller.start(GalleryFakes.summary(library()), scanComplete = true) }
         until { it.phase == GalleryPhase.DONE && it.groups.isNotEmpty() }
         fakes.scope.scope = GalleryScope.SELECTED
-        controller.checkScope()
+        act { controller.checkScope() }
         val changed = until { it.phase == GalleryPhase.ACCESS_CHANGED }
         assertTrue(changed.groups.isEmpty())
         assertEquals(GalleryScope.SELECTED, changed.scope)
         // C238: a refresh with a new scan, or "Keep this time", never brings back the old access's groups.
         val items = library()
-        controller.refresh(GalleryFakes.summary(items.filterNot { it == items[6] }))
-        controller.keepThisTime("none")
+        act { controller.refresh(GalleryFakes.summary(items.filterNot { it == items[6] })) }
+        act { controller.keepThisTime("none") }
         Thread.sleep(200)
         assertEquals(GalleryPhase.ACCESS_CHANGED, controller.state.value.phase)
         assertTrue(controller.state.value.groups.isEmpty())
         // A new run starts afresh.
-        controller.start(GalleryFakes.summary(items), scanComplete = true)
+        act { controller.start(GalleryFakes.summary(items), scanComplete = true) }
         assertEquals(GalleryPhase.DONE, until { it.phase == GalleryPhase.DONE }.phase)
     }
 
@@ -295,15 +302,15 @@ class G4aGalleryTest {
     fun `start and Continue wait while a file action runs (C237)`() {
         busy = true
         val items = library()
-        controller.start(GalleryFakes.summary(items), scanComplete = true)
+        act { controller.start(GalleryFakes.summary(items), scanComplete = true) }
         assertEquals(GalleryPhase.PAUSED_FOR_FILE_ACTION, controller.state.value.phase)
         assertEquals(0, created)
-        controller.continueRun()
+        act { controller.continueRun() }
         Thread.sleep(100)
         assertEquals(GalleryPhase.PAUSED_FOR_FILE_ACTION, controller.state.value.phase)
         assertEquals(0, created)
         busy = false
-        controller.continueRun()
+        act { controller.continueRun() }
         assertEquals(2, until { it.phase == GalleryPhase.DONE }.groups.size)
     }
 
@@ -334,17 +341,17 @@ class G4aGalleryTest {
     fun `a stopped comparison doesn't continue while a file action runs (C237)`() {
         val gate = CompletableDeferred<Unit>()
         blockRead(3, gate)
-        controller.start(GalleryFakes.summary(library()), scanComplete = true)
+        act { controller.start(GalleryFakes.summary(library()), scanComplete = true) }
         until { it.running && it.done >= 2 }
-        controller.stop()
+        act { controller.stop() }
         until { it.phase == GalleryPhase.STOPPED }
         gate.complete(Unit)
         busy = true
-        controller.continueRun()
+        act { controller.continueRun() }
         Thread.sleep(100)
         assertEquals(GalleryPhase.PAUSED_FOR_FILE_ACTION, controller.state.value.phase)
         busy = false
-        controller.continueRun()
+        act { controller.continueRun() }
         assertEquals(GalleryPhase.DONE, until { it.phase == GalleryPhase.DONE }.phase)
     }
 

@@ -197,6 +197,12 @@ private fun Status(ui: DownloadsUi, state: HomeUiState, actions: DownloadsAction
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.testTag("downloadsMediaOnly"),
             )
+            KcButton(
+                stringResource(R.string.downloads_open_system),
+                actions.onOpenSystemDownloads,
+                Modifier.testTag("downloadsOpenSystem"),
+                style = KcButtonStyle.Tonal,
+            )
         }
     }
 }

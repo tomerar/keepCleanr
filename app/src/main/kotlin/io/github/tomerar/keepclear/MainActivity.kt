@@ -438,6 +438,7 @@ class MainActivity : ComponentActivity() {
                             onUndo = vm::undoDownloads,
                             onNoticeDone = vm::dismissDownloadsNotice,
                             onScanAgain = vm::scan,
+                            onOpenSystemDownloads = { open(vm, SystemScreens.downloads()) },
                         ),
                         appsActions = AppsActions(
                             onAllowUsageAccess = { open(vm, SystemScreens.usageAccess()) },
