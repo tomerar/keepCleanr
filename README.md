@@ -27,6 +27,8 @@ KeepClear scans the phone and sorts what it finds into three lanes:
 | **Choose what to delete** | Big videos, screenshots, AI images, duplicates, old downloads, WhatsApp and Telegram media | Each item says why it was found. Nothing is selected for you; nothing is deleted unless you choose it |
 | **Back up** | Your photos and videos | Copied to your USB drive, a folder you pick, or a shared folder on your computer or home server. Every copy is read back and checked, checked again after you unplug and re-plug the drive, and space is freed only when you tap **Free up** and confirm |
 
+Between cleanings: **what's new in Downloads**, a **free space goal** with the last 30 days, **groups of your own** over the files it found, and, only if you turn it on, a daily look at what's new while the phone charges. None of these deletes anything.
+
 Also: an **Apps** tab (biggest and unused apps, uninstall through Android's own window), going through a group **one by one with a swipe**, **restore** from a KeepClear backup, offline **Help**, a **history** of what KeepClear did, English and Hebrew, light and dark.
 
 ## Try it
@@ -37,7 +39,7 @@ The test APK installs as "KeepClear test" and **starts in test mode**: cleaning,
 
 ## How your files stay safe
 
-- **Nothing is deleted without your confirmation.** The only thing that runs in the background is the trash emptying itself: files you already confirmed are deleted for good once their 30 days are up.
+- **Nothing is deleted without your confirmation.** The only thing deleted in the background is what is already in the trash: files you already confirmed are deleted for good once their 30 days are up.
 - **Most of what you clean waits 30 days** in KeepClear's trash and comes back with one tap. Deleted right away, and said so before you confirm: files that rebuild themselves (thumbnails, temporary files), files already in another app's bin, and originals freed after a checked backup.
 - **Originals are freed only after a verified backup**: each copy is read back and compared by checksum, checked a second time after re-plugging, re-checked on the drive and on the phone right before freeing. A file that fails any check stays on the phone. Favourites and the last 30 days stay on the phone by default.
 - **One choke point.** Every deletion in the code goes through a single checked path, and WhatsApp's databases and backups, KeepClear's trash and the backup drive itself are always protected. Architecture tests enforce this; destructive code ships with property tests that simulate the app being killed at every step.

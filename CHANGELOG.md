@@ -25,6 +25,7 @@ All notable changes to KeepClear are documented here. Format: [Keep a Changelog]
 - Thumbnails, temp files, WhatsApp statuses older than 24 hours and OS junk now stay in "Clean now" even when they are recent (owner decision B1; rules v3). Favourites and everything else recent still go to Review.
 
 ### Added
+- Help: a topic about keeping space free: what's new in Downloads, the goal, your groups and the daily check (maintenance S8e).
 - Free space goal: "What could help" also leads to the comparison of similar photos, when there are photos to compare (maintenance S8d).
 - Apps: tap an app to see what takes its space and where each part can be cleared. At the end of the list there is a way to Android's own storage screen (maintenance S8c).
 - Your groups: see files from all over the phone by rules you choose (kind, place, age, size, a word in the name), with a preview before you save. You can take files out of a group and be reminded about one later. A group only shows files: nothing is moved, deleted or selected (maintenance S8b).
