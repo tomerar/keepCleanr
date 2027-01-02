@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.tomerar.keepclear
 
+import io.github.tomerar.keepclear.core.gallery.GalleryExclusions
+import io.github.tomerar.keepclear.core.gallery.galleryCompares
+import io.github.tomerar.keepclear.core.safety.ProtectedPaths
+import io.github.tomerar.keepclear.core.storage.KPath
+import io.github.tomerar.keepclear.engine.classify.ClassificationSummary
 import io.github.tomerar.keepclear.engine.classify.SpaceGoal
 import io.github.tomerar.keepclear.engine.classify.SpaceHistory
 import io.github.tomerar.keepclear.engine.classify.SpaceHistoryFormat
@@ -69,3 +74,14 @@ class SpaceStore(private val backend: ActivityHistory.Backend) {
 /** What is missing to the goal as Home shows it; null without a goal or a measurement. */
 internal val HomeUiState.goalGap: Long?
     get() = space?.goal?.let { SpaceGoal.gap(it, freeBytes, totalBytes) }
+
+/**
+ * Maintenance S8d: the latest scan has at least two photos a comparison could open, so a link to it leads somewhere.
+ * Photos found by walking folders have no guarded reader yet.
+ */
+internal fun ClassificationSummary.hasPhotosToCompare(): Boolean {
+    val exclusions = GalleryExclusions(ProtectedPaths())
+    return groups.asSequence().flatMap { it.items }
+        .filter { it.item.ref is KPath.Media && galleryCompares(it, exclusions) }
+        .take(2).count() == 2
+}

@@ -234,6 +234,9 @@ private fun Help(state: HomeUiState, gap: Long, actions: SpaceActions, onOpen: (
                 modifier = Modifier.testTag("helpBackup"),
             )
         }
+        // S8d: no size here. What looks alike isn't junk, and only the user knows what would go.
+        val compare = remember(summary) { summary.hasPhotosToCompare() }
+        if (compare) GalleryEntryCard { onOpen(Screen.Gallery) }
     }
 }
 

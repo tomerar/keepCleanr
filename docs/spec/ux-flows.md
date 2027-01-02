@@ -196,6 +196,10 @@ Decisions C187–C193 in [progress.md](../progress.md). Nothing here is on the d
 - **At the end of the list**: "Open Android's storage screen" / „לפתוח את מסך האחסון של אנדרואיד”.
 - A screen the phone doesn't have is said in a short notice. A button never does nothing.
 
+### S8d (2027-01-01): similar photos from the free-space screen (maintenance; REV-14)
+
+- **Free space goal › What could help**: last, below what the list adds up to, the same "Find similar photos" / „למצוא תמונות דומות” card as in "Choose what to delete". It has no size, and it shows only when the comparison has photos it can open.
+
 ## 1. First launch & onboarding (ONB-1…3)
 
 ### 1.1 Intro (3 pages, skippable)

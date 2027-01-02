@@ -72,8 +72,10 @@ class MaintenancePhone(folder: File) {
         mtime: Long = OLD,
         mime: String? = null,
         favorite: Boolean = false,
+        /** Files with the same size and [content] hold the same bytes. */
+        content: Long = path.hashCode().toLong(),
     ): Long {
-        files.addFile(path, size, mtime)
+        files.addFile(path, size, mtime, content)
         media.put(nextId, path, size, mtime, mime = mime, favorite = favorite)
         return nextId++
     }
