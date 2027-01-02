@@ -89,7 +89,8 @@ class GalleryReviewOnDeviceTest {
      */
     private suspend fun edit(uri: Uri, bytes: ByteArray) {
         val seen = gateway.stat(row(uri))!!
-        while (System.currentTimeMillis() / 1_000 <= seen.mtimeMillis / 1_000) delay(20)
+        // The time Android writes on a file may be a few milliseconds behind the clock.
+        while (System.currentTimeMillis() < (seen.mtimeMillis / 1_000 + 1) * 1_000 + 100) delay(20)
         resolver.openOutputStream(uri, "wt")!!.use { it.write(bytes) }
         val end = SystemClock.elapsedRealtime() + 10_000
         while (gateway.stat(row(uri))!!.identity == seen.identity) {
