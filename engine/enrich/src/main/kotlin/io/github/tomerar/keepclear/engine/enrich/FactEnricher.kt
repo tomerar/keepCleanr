@@ -21,7 +21,8 @@ import java.util.zip.CheckedInputStream
 
 /**
  * Optional cache for what files were found to hold, keyed by path and invalidated by size/mtime/identity (design.md
- * §4). It only saves reading: whatever is deleted because of it is read again by the executor first (D6).
+ * §4). It only saves reading a whole file again. Every scan still looks at the beginning and the end of a duplicate, and
+ * the executor reads all of it, and all of the copy that stays, before it goes (D6).
  */
 interface HashCache {
     suspend fun get(item: ScanItem): String?
@@ -32,23 +33,16 @@ interface HashCache {
     suspend fun extracted(file: Stat): Checksums? = null
 
     suspend fun putExtracted(file: Stat, sums: Checksums) = Unit
-
-    /** S9: what an archive says it holds. */
-    suspend fun listing(zip: ScanItem): ArchiveListing? = null
-
-    suspend fun putListing(zip: ScanItem, listing: ArchiveListing) = Unit
 }
 
 /** One reading of a file. */
 data class Checksums(val crc32: Long, val sha256: String)
 
-/** The files of a zip by their path in the sibling folder; empty when nothing can be proved about it (SEC-2). */
-data class ArchiveListing(val files: List<File>) {
-    data class File(val path: String, val size: Long, val crc32: Long)
-}
-
-/** Why an item is redundant (H2): its duplicate group and the files that must stay for that to hold. */
-data class Evidence(val group: String, val witnesses: List<Witness>)
+/**
+ * Why an item is redundant (H2): its duplicate group and the files that must stay for that to hold. [sha256] is what a
+ * duplicate itself held when it was compared (S9); it goes only if it still does.
+ */
+data class Evidence(val group: String, val witnesses: List<Witness>, val sha256: String? = null)
 
 data class Enrichment(val facts: Map<String, Set<Fact>>, val evidence: Map<String, Evidence>)
 
@@ -124,12 +118,10 @@ class FactEnricher(
         val found = HashMap<String, Evidence>()
         for (candidate in candidates) {
             val originals = originalsBySize[candidate.size] ?: continue
+            // Also when its full hash is remembered: a file written over in place can keep its size and its date.
+            val candidatePre = prehash(candidate) ?: continue
             for (original in originals) {
-                // Two files whose full hashes are known need no look at their first and last bytes.
-                if (hashCache?.get(candidate) == null || hashCache.get(original) == null) {
-                    val candidatePre = prehash(candidate) ?: break
-                    if (prehash(original) != candidatePre) continue
-                }
+                if (prehash(original) != candidatePre) continue
                 val a = fullHash(candidate) ?: break
                 val b = fullHash(original) ?: continue
                 if (a == b) {
@@ -138,6 +130,7 @@ class FactEnricher(
                             "dup:$a",
                             // D6: the executor re-checks size, date and content of the copy that stays.
                             listOf(Witness(original.ref, original.path, original.size, original.mtimeMillis, b)),
+                            a,
                         )
                     break
                 }
@@ -183,8 +176,7 @@ class FactEnricher(
         // First the folder: without one there is nothing to compare, and the archive isn't opened at all.
         val folder = KPath.Local(zip.path.dropLast(4)) // ".zip"
         if (gateway.stat(folder)?.isDirectory != true) return null
-        val files = (hashCache?.listing(zip) ?: readListing(zip) ?: return null).files
-        if (files.isEmpty()) return null
+        val files = listing(zip).ifEmpty { return null }
         val matched = mutableListOf<Witness>()
         for (file in files) {
             val target = KPath.Local("${folder.absolute}/${file.path}")
@@ -203,19 +195,20 @@ class FactEnricher(
         }
     }
 
-    /** Null = it couldn't be read, which may be different next time; an archive that proves nothing is empty. */
-    private suspend fun readListing(zip: ScanItem): ArchiveListing? {
+    private class ArchivedFile(val path: String, val size: Long, val crc32: Long)
+
+    /** The files of a zip by their path in the sibling folder; empty when nothing can be proved about it (SEC-2). */
+    private suspend fun listing(zip: ScanItem): List<ArchivedFile> {
         val entries = try {
             ZipCentralDirectory.read(gateway, zip.ref, zip.size)
         } catch (e: StorageException) {
-            return null
+            null
         }.orEmpty().filterNot { it.isDirectory }
-        val files = entries.mapNotNull { entry ->
-            ZipCentralDirectory.safeRelativePath(entry.name)?.let { ArchiveListing.File(it, entry.size, entry.crc32) }
+        return entries.map { entry ->
+            // One unsafe name is enough to trust none of them.
+            val path = ZipCentralDirectory.safeRelativePath(entry.name) ?: return emptyList()
+            ArchivedFile(path, entry.size, entry.crc32)
         }
-        // One unsafe name is enough to trust none of them.
-        return ArchiveListing(if (files.size == entries.size) files else emptyList())
-            .also { hashCache?.putListing(zip, it) }
     }
 
     private suspend fun readSums(file: Stat): Checksums? = try {
