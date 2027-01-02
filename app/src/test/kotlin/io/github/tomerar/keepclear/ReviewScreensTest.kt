@@ -112,10 +112,11 @@ class ReviewScreensTest {
         showApp(summary())
         compose.onNodeWithTag("total_REVIEW").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("total_MOVE").assertExists()
-        // F1b: SAFE is the main button in the free-space card (here without a measured phone size).
-        compose.onNodeWithTag("safeCard").assertExists()
+        // S11a: SAFE has a row like the other two (here empty), and the next step is the largest of the others.
+        compose.onNodeWithTag("total_SAFE").assertExists()
+        compose.onNode(hasTestTag("step_choose") or hasTestTag("step_backUp")).assertExists()
         // 450 MB of chat databases may appear in "where your space is", never in an action total.
-        for (tag in listOf("safeCard", "total_REVIEW", "total_MOVE")) {
+        for (tag in listOf("step_choose", "step_backUp", "total_SAFE", "total_REVIEW", "total_MOVE")) {
             compose.onAllNodes(hasText("450", substring = true) and hasAnyAncestor(hasTestTag(tag)))
                 .assertCountEquals(0)
         }

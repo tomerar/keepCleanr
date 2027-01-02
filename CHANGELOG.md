@@ -10,6 +10,7 @@ All notable changes to KeepClear are documented here. Format: [Keep a Changelog]
 - Adopt the owner's 2026-11-08 gallery scope: zero additional payment, on-device-only similar/duplicate grouping, deterministic-first selective local AI, incremental reuse and reasoned keeper advice. Add requirements/architecture/accepted ADR policies, edge/threat/test/benchmark/phase annexes, source evidence and a complete builder handoff; link them from the main specs and record G1a as the next unimplemented milestone. No application feature, ML dependency, runtime approval or measured device result is included in this documentation change.
 
 ### Fixed
+- On a narrow screen with the largest text, the Trash button could cut its size ("258M" for 258 MB). It now shows the word alone there; TalkBack still says the size.
 - "Continue" tapped right after Pause no longer leaves the backup paused again: the run that was ending could stop the new one (maintenance S9).
 - The daily check no longer gets in the way of a scan you started, and two checks never run at the same time (maintenance S9).
 - A weekly summary leaves the notification shade when it is no longer true: after you open the new downloads, turn summaries off or take access back (maintenance S9).
@@ -21,6 +22,8 @@ All notable changes to KeepClear are documented here. Format: [Keep a Changelog]
 - Privacy: after you take a permission back, names, previews and selections found with it leave the screen as soon as you return to KeepClear. The same happens when you take single photos out of "Selected photos" (maintenance U7).
 
 ### Changed
+- Home says one thing at a time: how much space is free and what is missing to your goal, when KeepClear last checked and what it can see, and one next step. Everything else is a short list below. When your goal is reached, nothing is pushed (maintenance S11a).
+- After you stop a scan, Home says that files may be missing until another scan ends (maintenance S11a).
 - Scans are quicker and need less memory, and files that were unpacked from an archive are not read again in the next scan (maintenance S9).
 - Before a duplicate goes to the trash, KeepClear reads all of it again, not only the copy that stays (maintenance S9).
 - Before an archive whose files were all unpacked goes to the trash, every unpacked file is read again and compared by content, not only by size and date (maintenance S9).

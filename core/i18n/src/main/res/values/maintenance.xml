@@ -224,4 +224,41 @@
     <string name="apps_part_app">The app itself</string>
     <string name="apps_part_app_body">This space comes back only when the app is removed.</string>
     <string name="screen_missing">This phone doesn\'t have that screen, or doesn\'t let KeepClear open it.</string>
+
+    <!-- S11a: Home: the storage summary, the scan and the one next step. -->
+    <string name="home_free_of">free of %1$s</string>
+    <string name="home_goal_none">Set a goal, or see the last 30 days</string>
+    <string name="home_card_after_scan">Shows after a scan</string>
+    <string name="when_today">today, %1$s</string>
+    <string name="when_yesterday">yesterday, %1$s</string>
+    <string name="scan_checked">Checked: %1$s</string>
+    <string name="scope_all">Seeing all folders, except other apps\' private ones.</string>
+    <string name="scope_media_folder">Seeing photos, videos, audio and WhatsApp\'s folder.</string>
+    <string name="scope_folder">Seeing WhatsApp\'s folder only.</string>
+    <string name="step_backup_title">The backup stopped before it finished</string>
+    <string name="step_backup_body">What was already copied stays. You can see why it stopped and continue from the same place.</string>
+    <string name="step_backup_button">Go to the backup</string>
+    <string name="step_scan_title">A scan shows what takes space</string>
+    <string name="step_scan_body">It only reads. Nothing is changed or deleted.</string>
+    <string name="step_scan_button">Scan now</string>
+    <string name="step_scanning_title">KeepClear is looking at what\'s on the phone</string>
+    <string name="step_scanning_body">When the scan ends, what you can do next shows here.</string>
+    <string name="step_stopped_title">The scan was stopped. Some files may be missing</string>
+    <string name="step_stopped_body">What shows below is from an earlier scan.</string>
+    <plurals name="step_downloads_new">
+        <item quantity="one">%1$s new download</item>
+        <item quantity="other">%1$s new downloads</item>
+    </plurals>
+    <plurals name="step_downloads_review">
+        <item quantity="one">%1$s download to review</item>
+        <item quantity="other">%1$s downloads to review</item>
+    </plurals>
+    <string name="step_downloads_body">%1$s in total. Nothing is selected.</string>
+    <string name="step_downloads_button">Review the downloads</string>
+    <string name="step_safe_body">%1$s. Nothing is deleted before you confirm.</string>
+    <string name="step_checked_clean">Nothing to clean in what was checked</string>
+    <string name="step_goal_title">Nothing urgent</string>
+    <string name="step_goal_body">There is enough space for your goal. What shows below can wait.</string>
+    <string name="step_quiet_body">There is nothing to clean, choose or back up right now.</string>
+    <string name="space_where_title">What takes space</string>
 </resources>

@@ -232,4 +232,43 @@
     <string name="apps_part_app">האפליקציה עצמה</string>
     <string name="apps_part_app_body">המקום הזה מתפנה רק כשמסירים את האפליקציה.</string>
     <string name="screen_missing">אין בטלפון הזה מסך כזה, או שהוא לא נותן ל-KeepClear לפתוח אותו.</string>
+
+    <!-- S11a: Home: the storage summary, the scan and the one next step. -->
+    <string name="home_free_of">פנויים מתוך %1$s</string>
+    <string name="home_goal_none">לבחור יעד או לראות את 30 הימים האחרונים</string>
+    <string name="home_card_after_scan">יופיע אחרי סריקה</string>
+    <string name="when_today">היום, %1$s</string>
+    <string name="when_yesterday">אתמול, %1$s</string>
+    <string name="scan_checked">נבדק: %1$s</string>
+    <string name="scope_all">רואים את כל התיקיות, חוץ מתיקיות פרטיות של אפליקציות אחרות.</string>
+    <string name="scope_media_folder">רואים תמונות, סרטונים, שמע ואת התיקייה של וואטסאפ.</string>
+    <string name="scope_folder">רואים רק את התיקייה של וואטסאפ.</string>
+    <string name="step_backup_title">הגיבוי נעצר לפני שהסתיים</string>
+    <string name="step_backup_body">מה שכבר הועתק נשאר. אפשר לראות למה הוא נעצר ולהמשיך מאותה נקודה.</string>
+    <string name="step_backup_button">לעבור לגיבוי</string>
+    <string name="step_scan_title">סריקה תראה מה תופס מקום</string>
+    <string name="step_scan_body">הסריקה רק קוראת. שום דבר לא משתנה ולא נמחק.</string>
+    <string name="step_scan_button">לסרוק עכשיו</string>
+    <string name="step_scanning_title">‏KeepClear בודק מה יש בטלפון</string>
+    <string name="step_scanning_body">כשהסריקה תסתיים, יופיע כאן מה אפשר לעשות.</string>
+    <string name="step_stopped_title">הסריקה הופסקה. ייתכן שחסרים קבצים</string>
+    <string name="step_stopped_body">מה שמופיע למטה הוא מסריקה קודמת.</string>
+    <plurals name="step_downloads_new">
+        <item quantity="one">הורדה חדשה אחת</item>
+        <item quantity="two">שתי הורדות חדשות</item>
+        <item quantity="other">%1$s הורדות חדשות</item>
+    </plurals>
+    <plurals name="step_downloads_review">
+        <item quantity="one">הורדה אחת לבדיקה</item>
+        <item quantity="two">שתי הורדות לבדיקה</item>
+        <item quantity="other">%1$s הורדות לבדיקה</item>
+    </plurals>
+    <string name="step_downloads_body">%1$s ביחד. שום קובץ לא נבחר.</string>
+    <string name="step_downloads_button">לעבור על ההורדות</string>
+    <string name="step_safe_body">%1$s. שום דבר לא נמחק לפני שתאשרו.</string>
+    <string name="step_checked_clean">אין מה לנקות במה שנבדק</string>
+    <string name="step_goal_title">אין שום דבר דחוף</string>
+    <string name="step_goal_body">יש מספיק מקום ליעד שבחרתם. מה שמופיע למטה יכול לחכות.</string>
+    <string name="step_quiet_body">אין כרגע מה לנקות, לבחור או לגבות.</string>
+    <string name="space_where_title">מה תופס מקום</string>
 </resources>

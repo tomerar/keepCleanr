@@ -52,28 +52,9 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-/** Home's one line about the goal, and the way to the screen. Nothing before the first measurement was read. */
+/** What is missing to the goal, in one line: on Home's storage summary and on the goal's own screen. */
 @Composable
-internal fun SpaceCard(state: HomeUiState, onOpen: () -> Unit) {
-    if (state.space == null) return
-    KcCard(onClick = onOpen, modifier = Modifier.testTag("openSpace")) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.space_title), style = MaterialTheme.typography.titleMedium)
-                Text(
-                    goalLine(state),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.testTag("spaceLine"),
-                )
-            }
-            Icon(KcIcons.Chevron, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
-
-@Composable
-private fun goalLine(state: HomeUiState): String {
+internal fun goalLine(state: HomeUiState): String {
     val goal = state.space?.goal ?: return stringResource(R.string.space_home_none)
     val gap = state.goalGap
     return when {
@@ -99,6 +80,7 @@ internal fun SpaceScreen(state: HomeUiState, actions: SpaceActions, onOpen: (Scr
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item { Goal(state, space, onAsk = { askGoal = true }, onRemove = { actions.onGoal(null) }) }
+            if (state.totalBytes > 0) item { Where(state) }
             val gap = state.goalGap
             if (gap != null && gap > 0) item { Help(state, gap, actions, onOpen) }
             item { Days(space, onClear = { askClear = true }) }
@@ -167,6 +149,19 @@ private fun Goal(state: HomeUiState, space: SpaceUi, onAsk: () -> Unit, onRemove
                 )
             }
         }
+    }
+}
+
+/** S11a: what takes the phone's space, by the names of the lanes; on Home the strip and the lanes' rows show it. */
+@Composable
+private fun Where(state: HomeUiState) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            stringResource(R.string.space_where_title),
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.semantics { heading() },
+        )
+        SpaceBreakdown(state)
     }
 }
 

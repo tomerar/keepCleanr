@@ -155,4 +155,26 @@ class DownloadsReviewTest {
         rest.existing shouldBe null
         rest.entries.keys shouldBe setOf(items[1].path)
     }
+
+    @Test
+    fun `only files nobody decided about and that arrived later are called new`() {
+        val fresh = file("a.apk")
+        val changed = file("b.pdf")
+        val due = file("c.zip")
+        review(listOf(fresh)).allNew shouldBe true
+        review(listOf(fresh, changed), listOf(seen(fresh), seen(changed, Arrival.CHANGED))).allNew shouldBe false
+        // A reminder that came due was seen before: it waits, but it isn't new.
+        val reminded = review(listOf(fresh, due), decisions = listOf(decided(due, Kind.LATER, dueAt = now - 1)))
+        reminded.due shouldBe setOf(due.path)
+        reminded.pending.files shouldBe 2
+        reminded.allNew shouldBe false
+        reminded.without(setOf(due.path)).let {
+            it.due.shouldBeEmpty()
+            it.allNew shouldBe true
+        }
+        // A reminder whose day hasn't come is put aside, and nothing waiting isn't "new" either.
+        val later = review(listOf(due), decisions = listOf(decided(due, Kind.LATER, dueAt = now + day)))
+        later.due.shouldBeEmpty()
+        later.allNew shouldBe false
+    }
 }

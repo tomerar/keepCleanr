@@ -19,6 +19,33 @@ Implements: [requirements.md](requirements.md). Evidence: [07-competitor-ux](../
 
 Notation: `[Button]`, `(chip)`, `›` = navigates to. Copy shown en / he. Hebrew lines that start with a digit get an RLM (U+200F) in resources.
 
+### S11a (2027-01-02): Home says one thing at a time (maintenance; SCAN-1, SCAN-2, UI-8)
+
+Replaces the order of Home in §2, F1b, F2, H2a, S5 and S6; what each part leads to is unchanged. The concept is [home-downloads-he.svg](../maintenance/home-downloads-he.svg).
+
+1. **What just happened or can't wait:** a crash or trash notice, the result of the last action, and the nearly-full banner.
+2. **The phone's space:** the free space, „פנויים מתוך 128.0GB”, the strip, and one line that opens the goal: „חסרים 22.1GB ליעד של 50.0GB.”, or without a goal „לבחור יעד או לראות את 30 הימים האחרונים”. The strip's names and sizes moved to that screen, under „מה תופס מקום”.
+3. **What was checked:** „נבדק: היום, 14:05 · 17,864 קבצים” with `[לסרוק שוב]`, and always what KeepClear can see: all folders except other apps' private ones / photos, videos and audio only / those and WhatsApp's folder / WhatsApp's folder only / the chosen photos only, with `[לשנות]`. During a scan the same place shows the count, a thin progress line and `[לבטל]`; nothing below moves. A scan that missed something says „הסריקה האחרונה לא ראתה הכול, ולכן ייתכן שחסרים קבצים.” and when the last full one was.
+4. **One next step** with the only filled button, in this order:
+
+   | When | Title | Button |
+   |---|---|---|
+   | The latest backup stopped, not by the user | הגיבוי נעצר לפני שהסתיים | לעבור לגיבוי |
+   | Nothing may be looked at | לראות מה תופס מקום | לאשר גישה |
+   | No scan yet | סריקה תראה מה תופס מקום | לסרוק עכשיו |
+   | The first scan runs | KeepClear בודק מה יש בטלפון | none |
+   | The user stopped the scan | הסריקה הופסקה. ייתכן שחסרים קבצים | לסרוק שוב |
+   | The goal is reached | אין שום דבר דחוף | none |
+   | Downloads wait for a decision | 6 הורדות חדשות, or „לבדיקה” when one of them was seen before | לעבור על ההורדות |
+   | Junk was found | אפשר לפנות בבטחה 7.9GB | לפנות 7.9GB, and „לראות פרטים” |
+   | Nothing to clean | הכול נקי ✓, or „אין מה לנקות במה שנבדק” after a scan that missed something | לגבות תמונות / לבחור מה למחוק |
+   | Nothing at all | the same title | none |
+
+   Downloads under 50 MB wait behind something larger that can be cleaned. Nothing is selected, and waiting files are called a total, never freed space.
+5. **The step for more files** (H2a item 2), when it applies.
+6. **The three lanes**, one compact row each in the strip's order: „לנקות עכשיו”, „לבחור מה למחוק”, „לגבות”. Their pictures stay in the lists and in the next step.
+7. **What's new in Downloads** and **your groups**, one row each, then the cloned-apps notice.
+
 ---
 
 ### Review PR C (2026-11-01): what changed on screen
@@ -243,6 +270,8 @@ Returning from system settings re-checks state on `onResume` and shows a ✓ toa
 ---
 
 ## 2. Home (SCAN-1, SCAN-2)
+
+The first sketch. What Home shows today, and in which order: [S11a](#s11a-2027-01-02-home-says-one-thing-at-a-time-maintenance-scan-1-scan-2-ui-8).
 
 ```
 ┌──────────────────────────────────────────────┐

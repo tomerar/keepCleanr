@@ -73,6 +73,8 @@ internal object DownloadsPhone {
     val stale = DownloadsUi(DownloadsReview(), upToDate = false)
 
     fun state(ui: DownloadsUi?, allFiles: Boolean? = true) = HomeUiState(
+        totalBytes = OwnerPhone.home.totalBytes,
+        freeBytes = OwnerPhone.home.freeBytes,
         mediaAccess = MediaAccess.FULL,
         allFiles = allFiles,
         scan = ScanState.Done(items.size, items.sumOf { it.size }, complete = ui?.upToDate != false),

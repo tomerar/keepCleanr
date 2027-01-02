@@ -238,7 +238,7 @@ class MaintenanceS8bScreenTest {
     @Test
     fun `Home says how many files wait for another look, and nothing before a scan`() {
         var opens = 0
-        compose.setContent { KeepClearTheme { FileGroupsCard(ui) { opens++ } } }
+        compose.setContent { KeepClearTheme { FileGroupsRow(ui) { opens++ } } }
         compose.onNodeWithTag(
             "groupsLine",
             useUnmergedTree = true,

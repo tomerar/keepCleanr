@@ -48,7 +48,9 @@ import io.github.tomerar.keepclear.core.designsystem.component.InfoSheet
 import io.github.tomerar.keepclear.core.designsystem.component.KcButton
 import io.github.tomerar.keepclear.core.designsystem.component.KcButtonStyle
 import io.github.tomerar.keepclear.core.designsystem.component.KcCard
+import io.github.tomerar.keepclear.core.designsystem.component.KcListCard
 import io.github.tomerar.keepclear.core.designsystem.component.LaneCard
+import io.github.tomerar.keepclear.core.designsystem.component.LaneRow
 import io.github.tomerar.keepclear.core.designsystem.component.StorageLegend
 import io.github.tomerar.keepclear.core.designsystem.component.StorageStrip
 import io.github.tomerar.keepclear.core.designsystem.component.StorageUsage
@@ -94,11 +96,11 @@ class HomeActions(
 )
 
 /**
- * The "Free up space" tab (F1b, design-system.md §12): the free space with the storage strip and the one main
- * button (SAFE, straight to its confirmation; "See details" opens Clean now), the REVIEW card, the MOVE card (to the
- * Backup tab), apps' temporary files, ONE collapsed "See more files" card with the permission steps, and the
- * dismissible notices at the bottom. Explainers open as sheets from what was tapped (ONB-2). The top app bar
- * (wordmark, Trash chip, Settings) and the tabs are [MainTabs].
+ * The "Free up space" tab (S11a, design-system.md §12), in this order: what just happened and what can't wait; the
+ * free space with the strip and the goal ([StorageSummary]); what was looked at and when ([ScanStatus]); the one next
+ * step ([NextStep]) with the only filled button; the three lanes, a row each; Downloads and the user's groups; and
+ * the dismissible notices. Explainers open as sheets from what was tapped (ONB-2). The top app bar (wordmark, Trash
+ * chip, Settings) and the tabs are [MainTabs].
  */
 @Composable
 fun HomeScreen(
@@ -110,6 +112,8 @@ fun HomeScreen(
     topNotice: (@Composable () -> Unit)? = null,
     /** Maintenance S8b: the user's own groups. */
     fileGroups: FileGroupsUi = FileGroupsUi(),
+    /** S11a: the latest backup stopped and waits for the user ([stoppedUnasked]). */
+    backupStopped: Boolean = false,
 ) {
     var forceFlip by rememberSaveable { mutableStateOf(false) }
     var explainer by rememberSaveable { mutableStateOf<Explainer?>(null) }
@@ -167,92 +171,9 @@ fun HomeScreen(
                         bodyTag = "homeTrimLabel",
                     )
                 }
-                val pending = if (state.mediaAccess == MediaAccess.NONE) {
-                    R.string.home_card_needs_access
-                } else {
-                    R.string.home_card_counting
-                }
-                // The main button cleans what the hero counts: SAFE on the phone's own storage (D5, C74).
-                val safeItems = remember(summary) {
-                    summary?.groups(Category.SAFE)?.flatMap { it.items }
-                        ?.filter { PhoneStorage.contains(it.item.path) }.orEmpty()
-                }
-                var confirmClean by rememberSaveable { mutableStateOf(false) }
-                val safeAction: @Composable () -> Unit = {
-                    SafeAction(summary, safeItems, pending, enabled = !state.busy, actions) { confirmClean = true }
-                }
-                if (state.totalBytes > 0) {
-                    HeroNumber(
-                        bytes = state.freeBytes,
-                        label = stringResource(R.string.home_free_label),
-                        sentence = summary?.let {
-                            val safe = it.phoneTotal(Category.SAFE).bytes
-                            // Owner brief H2 item 6: never "can free 0B"; a calm "All clean ✓" instead.
-                            if (safe > 0) {
-                                stringResource(R.string.home_hero_safe, Bidi.isolate(size(safe)))
-                            } else {
-                                stringResource(R.string.home_all_clean)
-                            }
-                        },
-                        strip = {
-                            val usage = StorageUsage(
-                                total = state.totalBytes,
-                                free = state.freeBytes,
-                                safe = summary?.phoneTotal(Category.SAFE)?.bytes ?: 0,
-                                review = summary?.phoneTotal(Category.REVIEW)?.bytes ?: 0,
-                                move = summary?.phoneTotal(Category.MOVE)?.bytes ?: 0,
-                            )
-                            StorageStrip(
-                                usage = usage,
-                                description = stripDescription(state, summary, ::size),
-                                modifier = Modifier.testTag("storage"),
-                            )
-                            // Design QA item 2: the legend names the strip's segments in the strip's order, with
-                            // a colour dot, the lane's name and its size (TalkBack hears the strip's description).
-                            StorageLegend(
-                                usage = usage,
-                                labels = stripLabels(summary),
-                                sizeText = { Bidi.isolate(size(it)) },
-                                modifier = Modifier.padding(top = 8.dp).testTag("areas").clearAndSetSemantics { },
-                            )
-                        },
-                        action = safeAction,
-                        modifier = Modifier.testTag("hero"),
-                    )
-                } else {
-                    KcCard(Modifier.testTag("safeCard")) { safeAction() }
-                }
-                if (confirmClean && safeItems.isNotEmpty()) {
-                    CleanConfirmDialog(safeItems, onClean = actions.onClean, onDismiss = { confirmClean = false })
-                }
-
-                if (state.mediaAccess == MediaAccess.NONE) {
-                    ActionCard(
-                        title = stringResource(R.string.access_card_title),
-                        body = stringResource(R.string.access_card_body),
-                        button = stringResource(R.string.access_allow),
-                        tag = "allowAccess",
-                        onClick = { explainer = Explainer.MEDIA },
-                        // Review of PR #56 (play, ADR 0005): the same one card also lets someone who doesn't want
-                        // to give the gallery choose WhatsApp's folder alone; no scan starts without one of the two.
-                        secondary = if (state.allFiles == null && state.grantedFolders.isEmpty()) {
-                            stringResource(R.string.access_folder_only) to { explainer = Explainer.WHATSAPP }
-                        } else {
-                            null
-                        },
-                        secondaryTag = "accessFolderOnly",
-                    )
-                } else {
-                    if (state.mediaAccess == MediaAccess.PARTIAL) {
-                        Banner(stringResource(R.string.partial_banner), stringResource(R.string.partial_change)) {
-                            explainer = Explainer.MEDIA
-                        }
-                    }
-                    ScanLine(state, actions, ::size)
-                    // Owner brief H2 item 2: after the first scan, the next step for WhatsApp's files, in context.
-                    MoreFilesOffer(state, onExplain = { explainer = it })
-                }
-                LastChecked(state)
+                val step = remember(state, backupStopped) { NextStep.of(state, backupStopped) }
+                StorageSummary(state, actions.onOpenSpace)
+                ScanStatus(state, step, actions, onExplain = { explainer = it })
                 // M12b, ONB-6: the folder picked wasn't WhatsApp's (feedback on what was just tapped).
                 if (state.wrongFolder) {
                     Banner(
@@ -263,14 +184,44 @@ fun HomeScreen(
                         actions.onPickWhatsApp()
                     }
                 }
-
-                LaneTotal(Category.REVIEW, summary, pending, R.string.home_total_review_body) {
-                    actions.onOpenCategory(Category.REVIEW)
+                // The main button cleans SAFE on the phone's own storage (D5, C74), after its confirmation.
+                var confirmClean by rememberSaveable { mutableStateOf(false) }
+                NextStepCard(
+                    step,
+                    state,
+                    actions,
+                    onClean = { confirmClean = true },
+                    onExplain = { explainer = it },
+                )
+                if (confirmClean) {
+                    val safeItems = remember(summary) {
+                        summary?.groups(Category.SAFE)?.flatMap { it.items }
+                            ?.filter { PhoneStorage.contains(it.item.path) }.orEmpty()
+                    }
+                    if (safeItems.isNotEmpty()) {
+                        CleanConfirmDialog(
+                            safeItems,
+                            onClean = actions.onClean,
+                            onDismiss = { confirmClean = false },
+                        )
+                    }
                 }
-                LaneTotal(Category.MOVE, summary, pending, R.string.home_total_move_body, actions.onOpenBackup)
-                DownloadsCard(state, actions.onOpenDownloads)
-                SpaceCard(state, actions.onOpenSpace)
-                FileGroupsCard(fileGroups, actions.onOpenGroups)
+                if (state.canScan) {
+                    // Only WhatsApp's folder was chosen: photos and videos are still a choice, not a need.
+                    if (state.mediaAccess == MediaAccess.NONE) MediaOffer { explainer = Explainer.MEDIA }
+                    // Owner brief H2 item 2: after the first scan, the next step for WhatsApp's files, in context.
+                    MoreFilesOffer(state, onExplain = { explainer = it })
+                }
+                Lanes(state, actions)
+                KcListCard(
+                    rows = buildList {
+                        state.downloads?.let { add { DownloadsRow(it, actions.onOpenDownloads) } }
+                        if (fileGroups.loaded && fileGroups.scanned) {
+                            add { FileGroupsRow(fileGroups, actions.onOpenGroups) }
+                        }
+                    },
+                    modifier = Modifier.testTag("more"),
+                )
                 // Owner brief H2 item 4: one clean button on Home; apps' temporary files and "one app at a time" are
                 // under "See details" (Clean now) and on the Apps tab.
                 // Notices at the bottom; closing one hides it for this visit (C75).
@@ -317,106 +268,84 @@ fun HomeScreen(
     }
 }
 
-/** SAFE: the one main button (straight to the confirmation) and "See details", or why there is none yet. */
+/**
+ * SCAN-2, S11a: the three lanes, one compact row each, in the strip's order. A row opens its list (MOVE: the Backup
+ * tab); before a scan it says why it is empty ("Counting…", "Shows after you allow access"). Never counts PROTECTED.
+ */
 @Composable
-private fun SafeAction(
-    summary: ClassificationSummary?,
-    items: List<ClassifiedItem>,
-    pending: Int,
-    enabled: Boolean,
-    actions: HomeActions,
-    onClean: () -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+private fun Lanes(state: HomeUiState, actions: HomeActions) {
+    KcListCard(
+        rows = listOf(Category.SAFE, Category.REVIEW, Category.MOVE).map { category ->
+            {
+                LaneTotal(category, state) {
+                    if (category == Category.MOVE) actions.onOpenBackup() else actions.onOpenCategory(category)
+                }
+            }
+        },
+        modifier = Modifier.testTag("lanes"),
+    )
+}
+
+@Composable
+private fun LaneTotal(category: Category, state: HomeUiState, onOpen: () -> Unit) {
+    val lane = when (category) {
+        Category.SAFE -> KcLane.SAFE
+        Category.MOVE -> KcLane.MOVE
+        else -> KcLane.REVIEW
+    }
+    val title = categoryTitle(category)
+    val summary = state.summary
+    val total = summary?.phoneTotal(category)
+    // "open_SAFE" is the main button; this row opens the list.
+    val open = if (category == Category.SAFE) "list_SAFE" else "open_$category"
+    Box(Modifier.testTag(if (summary == null) "pending_$category" else "total_$category")) {
         when {
-            summary == null -> {
-                Text(
-                    stringResource(pending),
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.testTag("pending_SAFE"),
-                )
+            total == null -> {
+                val why = when {
+                    !state.canScan -> R.string.home_card_needs_access
+                    state.scan == ScanState.Idle -> R.string.home_card_after_scan
+                    else -> R.string.home_card_counting
+                }
+                LaneRow(lane, title, supporting = if (state.starting) null else stringResource(why))
             }
 
-            items.isNotEmpty() -> {
-                val total = remember(items) { items.fold(Total()) { t, i -> t + i } }
-                KcButton(
-                    stringResource(
-                        R.string.home_clean_button,
-                        Bidi.isolate(ByteSize.format(total.bytes, LocalConfiguration.current.locales[0])),
+            total.files == 0 -> {
+                // Owner brief H2 items 6 and 11: an empty lane says so in words, never "0 files · 0B". Review of
+                // PR #56: items only on an SD card (D5 counts the phone alone) keep the lane open, with a line that
+                // says where.
+                val elsewhere = summary.groups(category).isNotEmpty()
+                LaneRow(
+                    lane,
+                    title,
+                    Modifier.testTag(if (elsewhere) open else "empty_$category"),
+                    supporting = stringResource(
+                        if (elsewhere) R.string.home_lane_elsewhere else R.string.home_lane_empty,
                     ),
-                    onClick = onClean,
-                    enabled = enabled,
-                    icon = KcIcons.Safe,
-                    modifier = Modifier.fillMaxWidth().testTag("open_SAFE"),
+                    onClick = if (elsewhere) onOpen else null,
                 )
             }
 
             else -> {
-                AllClean(summary, actions)
+                LaneRow(
+                    lane,
+                    title,
+                    Modifier.testTag(open),
+                    numbers = totalText(total),
+                    // Owner brief H2 item 7: this lane deletes, so it says that nothing goes by itself.
+                    supporting = if (category == Category.REVIEW) {
+                        stringResource(R.string.home_total_review_body)
+                    } else {
+                        null
+                    },
+                    onClick = onOpen,
+                )
             }
         }
-        if (summary != null && summary.total(Category.SAFE).files > 0) {
-            KcButton(
-                stringResource(R.string.home_see_details),
-                onClick = { actions.onOpenCategory(Category.SAFE) },
-                style = KcButtonStyle.Text,
-                modifier = Modifier.fillMaxWidth().testTag("seeDetails"),
-            )
-        }
     }
 }
 
 /**
- * SCAN-2: a lane's total on the phone (D5), opening its list ([onOpen]); before a scan it says why it's empty
- * ("Counting…", "Needs access"), never "soon". Never counts PROTECTED.
- */
-@Composable
-private fun LaneTotal(
-    category: Category,
-    summary: ClassificationSummary?,
-    pending: Int,
-    body: Int,
-    onOpen: () -> Unit,
-) {
-    val lane = if (category == Category.MOVE) KcLane.MOVE else KcLane.REVIEW
-    val locale = LocalConfiguration.current.locales[0]
-    Box(Modifier.testTag(if (summary == null) "pending_$category" else "total_$category")) {
-        if (summary == null) {
-            LaneCard(lane = lane, title = categoryTitle(category), supporting = stringResource(pending))
-        } else if (summary.phoneTotal(category).files == 0) {
-            // Owner brief H2 items 6 and 11: an empty lane says so in words, never "0 files · 0B". Review of PR #56:
-            // items only on an SD card (D5 counts the phone alone) keep the lane open, with a line that says where.
-            val elsewhere = summary.groups(category).isNotEmpty()
-            LaneCard(
-                lane = lane,
-                title = categoryTitle(category),
-                supporting = stringResource(if (elsewhere) R.string.home_lane_elsewhere else R.string.home_lane_empty),
-                onClick = if (elsewhere) onOpen else null,
-                modifier = Modifier.testTag(if (elsewhere) "open_$category" else "empty_$category"),
-            )
-        } else {
-            val total = summary.phoneTotal(category)
-            val count = NumberFormat.getIntegerInstance(locale).format(total.files)
-            // F3: a few pictures from the lane's largest groups, so memories are recognised by sight.
-            val sample = remember(summary, category) { laneThumbItems(summary, category) }
-            val thumbs = rememberThumbPainters(sample)
-            LaneCard(
-                lane = lane,
-                title = categoryTitle(category),
-                count = Bidi.isolate(pluralStringResource(R.plurals.file_count, total.files, count)),
-                size = Bidi.isolate(ByteSize.format(total.bytes, locale)),
-                supporting = stringResource(body),
-                onClick = onOpen,
-                modifier = Modifier.testTag("open_$category"),
-                thumbnails = thumbs,
-                thumbnailTotal = total.files,
-            )
-        }
-    }
-}
-
-/**
- * F3: the items a Home lane card shows as its ThumbStrip: the newest few of the lane's largest groups on the phone
+ * F3: the items Home's next step shows as its ThumbStrip: the newest few of the lane's largest groups on the phone
  * (D5), taken in turn from each group so the strip shows the lane's mix (screenshots, AI images, big videos…). Reads
  * only the first items of each group's newest bucket: no extra scan, no walk over thousands of files.
  */
@@ -493,49 +422,23 @@ private fun MoreFilesOffer(state: HomeUiState, onExplain: (Explainer) -> Unit) {
     }
 }
 
-/**
- * Owner brief H2 item 6: nothing left to clean on the phone. A calm line that points to the biggest win left: the
- * backup (the MOVE lane's size), else choosing what to delete (REVIEW); never "can free 0B".
- */
+/** Photos and videos, when only WhatsApp's folder was chosen so far. */
 @Composable
-private fun AllClean(summary: ClassificationSummary, actions: HomeActions) {
-    val locale = LocalConfiguration.current.locales[0]
-    val move = summary.phoneTotal(Category.MOVE).bytes
-    val review = summary.phoneTotal(Category.REVIEW).bytes
-    Column(Modifier.testTag("allClean"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        when {
-            move > 0 && move >= review -> {
-                Text(
-                    stringResource(R.string.home_big_win_backup, Bidi.isolate(ByteSize.format(move, locale))),
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.testTag("bigWin"),
-                )
-                KcButton(
-                    stringResource(R.string.home_big_win_backup_button),
-                    onClick = actions.onOpenBackup,
-                    icon = KcIcons.Move,
-                    style = KcButtonStyle.Tonal,
-                    modifier = Modifier.fillMaxWidth().testTag("bigWinButton"),
-                )
-            }
-
-            review > 0 -> {
-                Text(
-                    stringResource(R.string.home_big_win_review, Bidi.isolate(ByteSize.format(review, locale))),
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.testTag("bigWin"),
-                )
-                KcButton(
-                    stringResource(R.string.home_card_review_title),
-                    onClick = { actions.onOpenCategory(Category.REVIEW) },
-                    icon = KcIcons.Review,
-                    style = KcButtonStyle.Tonal,
-                    modifier = Modifier.fillMaxWidth().testTag("bigWinButton"),
-                )
-            }
-
-            // Nothing to back up or choose either: „הכול נקי ✓” in the hero says it all.
-            else -> {}
+private fun MediaOffer(onAllow: () -> Unit) {
+    KcCard(Modifier.testTag("mediaOffer")) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                stringResource(R.string.access_card_title),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(stringResource(R.string.access_card_body), style = MaterialTheme.typography.bodyMedium)
+            KcButton(
+                stringResource(R.string.access_allow),
+                onAllow,
+                Modifier.testTag("allowAccess"),
+                style = KcButtonStyle.Tonal,
+            )
         }
     }
 }
@@ -611,61 +514,6 @@ private fun ExplainerSheet(explainer: Explainer, onContinue: () -> Unit, onDismi
     }
 }
 
-/** Review PR C: the scan status is one line, not a card. */
-@Composable
-private fun ScanLine(state: HomeUiState, actions: HomeActions, size: (Long) -> String) {
-    val numbers = NumberFormat.getIntegerInstance(LocalConfiguration.current.locales[0])
-
-    @Composable
-    fun files(n: Int) = Bidi.isolate(pluralStringResource(R.plurals.file_count, n, numbers.format(n)))
-    Column(modifier = Modifier.fillMaxWidth().testTag("scanLine")) {
-        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            when (val scan = state.scan) {
-                is ScanState.Running -> {
-                    Text(
-                        stringResource(R.string.scan_status_running, files(scan.files)),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.weight(1f),
-                    )
-                    KcButton(stringResource(R.string.scan_cancel), actions.onCancelScan, style = KcButtonStyle.Text)
-                }
-
-                is ScanState.Done -> {
-                    Text(
-                        stringResource(R.string.scan_status_done, files(scan.files), Bidi.isolate(size(scan.bytes))),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.weight(1f),
-                    )
-                    KcButton(
-                        stringResource(R.string.scan_again),
-                        actions.onScanAgain,
-                        Modifier.testTag("scanAgain"),
-                        style = KcButtonStyle.Text,
-                    )
-                }
-
-                ScanState.Idle -> {
-                    Spacer(Modifier.weight(1f))
-                    KcButton(
-                        stringResource(R.string.scan_again),
-                        actions.onScanAgain,
-                        Modifier.testTag("scanAgain"),
-                        style = KcButtonStyle.Text,
-                    )
-                }
-            }
-        }
-        if (state.scan is ScanState.Running) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-        val done = state.scan as? ScanState.Done
-        if (done != null && !done.complete) {
-            Text(stringResource(R.string.scan_incomplete), style = MaterialTheme.typography.bodySmall)
-        }
-        if (done != null && state.allFiles != true) {
-            Text(stringResource(R.string.media_only_note), style = MaterialTheme.typography.bodySmall)
-        }
-    }
-}
-
 /** F2: a running action shows progress (an indeterminate bar and a plain line), not only disabled buttons. */
 @Composable
 internal fun BusyLine(modifier: Modifier = Modifier) {
@@ -701,34 +549,6 @@ private fun Labeled(label: Int, text: Int) {
 }
 
 @Composable
-private fun ActionCard(
-    title: String,
-    body: String,
-    button: String,
-    tag: String,
-    onClick: () -> Unit,
-    primary: Boolean = true,
-    secondary: Pair<String, () -> Unit>? = null,
-    secondaryTag: String = "${tag}Secondary",
-) {
-    KcCard {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-            Text(body, style = MaterialTheme.typography.bodyMedium)
-            KcButton(
-                button,
-                onClick,
-                Modifier.testTag(tag),
-                style = if (primary) KcButtonStyle.Primary else KcButtonStyle.Tonal,
-            )
-            secondary?.let { (label, action) ->
-                KcButton(label, action, Modifier.testTag(secondaryTag), style = KcButtonStyle.Text)
-            }
-        }
-    }
-}
-
-@Composable
 private fun Banner(text: String, action: String? = null, onAction: () -> Unit = {}) {
     KcCard(Modifier.testTag("banner"), containerColor = MaterialTheme.colorScheme.secondaryContainer) {
         Text(text, style = MaterialTheme.typography.bodyMedium)
@@ -736,37 +556,4 @@ private fun Banner(text: String, action: String? = null, onAction: () -> Unit = 
             KcButton(action, onAction, Modifier.testTag("bannerAction"), style = KcButtonStyle.Text)
         }
     }
-}
-
-/**
- * Design QA item 2, owner brief H2 item 4: the legend's names are nouns, „קבצים מיותרים · לבחירה · לגיבוי · אחר ·
- * פנוי”; the lanes only after a scan.
- */
-@Composable
-private fun stripLabels(summary: ClassificationSummary?): Map<StripSegment, String> = buildMap {
-    // Owner brief H2 item 6: an empty lane isn't listed (never "0B").
-    val lanes = listOf(
-        Triple(StripSegment.SAFE, Category.SAFE, stringResource(R.string.strip_legend_safe)),
-        Triple(StripSegment.REVIEW, Category.REVIEW, stringResource(R.string.strip_legend_review)),
-        Triple(StripSegment.MOVE, Category.MOVE, stringResource(R.string.strip_legend_move)),
-    )
-    for ((segment, category, label) in lanes) {
-        if (summary != null && summary.phoneTotal(category).bytes > 0) put(segment, label)
-    }
-    put(StripSegment.OTHER, stringResource(R.string.strip_legend_other))
-    put(StripSegment.FREE, stringResource(R.string.strip_legend_free))
-}
-
-/** The strip's spoken description: used and free, then what each lane could free (D5: phone storage only). */
-@Composable
-private fun stripDescription(state: HomeUiState, summary: ClassificationSummary?, size: (Long) -> String): String {
-    val base =
-        stringResource(R.string.home_storage_line, size(state.totalBytes - state.freeBytes), size(state.freeBytes))
-    if (summary == null) return base
-    val lanes = mutableListOf(base)
-    for (category in listOf(Category.SAFE, Category.REVIEW, Category.MOVE)) {
-        val bytes = summary.phoneTotal(category).bytes
-        if (bytes > 0) lanes += stringResource(R.string.area_value, categoryTitle(category), size(bytes))
-    }
-    return lanes.joinToString(" · ")
 }

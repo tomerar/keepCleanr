@@ -129,6 +129,10 @@ class MainActivity : ComponentActivity() {
                             io.github.tomerar.keepclear.engine.move.PauseReason.STOPPED_BY_PHONE
                     }.distinctUntilChanged()
                 }.collectAsStateWithLifecycle(false)
+                // S11a: Home's next step is that backup, when it stopped and nobody asked it to.
+                val backupStopped by remember {
+                    moveVm.state.map { it.stoppedUnasked }.distinctUntilChanged()
+                }.collectAsStateWithLifecycle(false)
                 val battery = remember { batteryActions() }
                 val notificationLauncher =
                     rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -622,6 +626,7 @@ class MainActivity : ComponentActivity() {
                                 state = state,
                                 showDebugTools = BuildConfig.DEBUG,
                                 fileGroups = fileGroups,
+                                backupStopped = backupStopped,
                                 // Owner brief H3 item 3: once per unexpected exit; sharing is the user's choice.
                                 topNotice = crash?.let { record ->
                                     {

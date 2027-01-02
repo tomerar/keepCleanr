@@ -24,6 +24,8 @@ Details of every milestone: [implementation status](IMPLEMENTATION_STATUS.md). M
 | 9 | Delivery people can trust | HELP-1, A11Y-* | MERGED | #91 | M-11: not run |
 | 10 | Less time and memory, nothing lost in an upgrade (S9) | SCAN-4, SCAN-5, MIG-1 | MERGED | #86, [#94](https://github.com/tomerar/keepCleanr/pull/94), [#95](https://github.com/tomerar/keepCleanr/pull/95), [#98](https://github.com/tomerar/keepCleanr/pull/98) | M-2: not run |
 
+S10–S14 continue from here ([backlog](PRODUCT_COMPLETION.md)); their state is in [implementation status](IMPLEMENTATION_STATUS.md#s10s14), not in this table, until they are on main.
+
 ## By need
 
 ### 1. Know what is on the phone, also after an interruption

@@ -27,7 +27,7 @@
     <string name="partial_banner">KeepClear רואה רק את התמונות שבחרתם. כדי לקבל מספרים מלאים, אפשר לתת גישה לכולן.</string>
     <string name="partial_change">לשנות</string>
     <string name="media_only_note">רואים רק תמונות, סרטונים ושמע.</string>
-    <string name="scan_incomplete">הסריקה נעצרה כי הגישה הוסרה. המספרים האלה חלקיים.</string>
+    <string name="scan_incomplete">הסריקה האחרונה לא ראתה הכול, ולכן ייתכן שחסרים קבצים.</string>
     <string name="scan_again">לסרוק שוב</string>
     <string name="scan_cancel">לבטל</string>
     <string name="low_space_light">הטלפון כמעט מלא. KeepClear משתמש בכמה שפחות מקום.</string>
@@ -42,8 +42,7 @@
         <item quantity="two">%s קבצים</item>
         <item quantity="other">%s קבצים</item>
     </plurals>
-    <string name="home_total_review_body">צילומי מסך, סרטונים גדולים, תיקיות מהטלפון הקודם. שום דבר לא נמחק בלי שתבחרו.</string>
-    <string name="home_total_move_body">תמונות וסרטונים לגבות, לבדוק ואז לפנות.</string>
+    <string name="home_total_review_body">שום דבר לא נמחק בלי שתבחרו.</string>
     <!-- PR H2c (owner brief H2 item 10): a count with its size is always "2,324 files · 2.9GB": %1$s the count, %2$s the size (CountSize.text). -->
     <string name="total_value">%1$s · %2$s</string>
     <string name="action_look">להציג</string>
@@ -299,7 +298,6 @@
     <string name="home_card_needs_access">יופיע אחרי האישור</string>
     <string name="home_clean_button">לפנות %1$s</string>
     <string name="scan_status_running">סופרים קבצים… %1$s עד עכשיו</string>
-    <string name="scan_status_done">נסרקו %1$s · %2$s</string>
     <string name="intro_1_title">שומרים את מה שחשוב</string>
     <string name="intro_1_body">‏KeepClear מוצא מה תופס מקום בטלפון ומסביר כל דבר במילים פשוטות. שום דבר לא נמחק בלי לשאול.</string>
     <string name="intro_2_title">את רוב הדברים אפשר לשחזר</string>
@@ -623,7 +621,6 @@
     <string name="tab_free">לפנות מקום</string>
     <string name="tab_backup">גיבוי</string>
     <string name="tab_apps">אפליקציות</string>
-    <string name="home_free_label">פנויים</string>
     <string name="home_hero_safe">אפשר לפנות בבטחה %1$s</string>
     <string name="home_see_details">לראות פרטים</string>
     <string name="home_notice_dismiss">לסגור</string>

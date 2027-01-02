@@ -16,6 +16,7 @@ internal object AccessChange {
     /** [state] without anything that came from a scan. Saved decisions stay stored; only what is shown goes. */
     fun hideResults(state: HomeUiState): HomeUiState = state.copy(
         scan = ScanState.Idle,
+        scanStopped = false,
         summary = null,
         copyGroups = emptyList(),
         selections = emptyMap(),

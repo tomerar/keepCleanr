@@ -4,6 +4,9 @@ package io.github.tomerar.keepclear
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -41,27 +44,41 @@ class F3ScreensTest {
         }
     }
 
-    private fun strip(lane: Category) =
+    private fun strip(step: String) =
         compose.onNode(
-            hasTestTag(THUMB_STRIP_TAG) and hasAnyAncestor(hasTestTag("total_$lane")),
+            hasTestTag(THUMB_STRIP_TAG) and hasAnyAncestor(hasTestTag("step_$step")),
             useUnmergedTree = true,
         )
 
     @Test
-    fun `Home's REVIEW and MOVE cards show pictures from their lane`() {
+    fun `Home's next step shows pictures from the lane it is about`() {
+        // S11a: the lanes are compact rows; their pictures are in the step that leads to them, and in the lists.
+        fun without(vararg lanes: Category) = OwnerPhone.home.copy(
+            summary = OwnerPhone.summary.without(
+                lanes.flatMap { l -> OwnerPhone.summary.groups(l).flatMap { it.items } }
+                    .mapTo(HashSet()) { it.item.path },
+            ),
+        )
+        var state by mutableStateOf(without(Category.SAFE))
         compose.setContent {
             KeepClearTheme {
                 CompositionLocalProvider(LocalThumbnailLoader provides loader) {
-                    HomeScreen(OwnerPhone.home, showDebugTools = false)
+                    HomeScreen(state, showDebugTools = false)
                 }
             }
         }
         compose.waitForIdle()
-        strip(Category.REVIEW).assertExists()
-        compose.onNodeWithTag("homeScreen").performScrollToNode(hasTestTag("total_MOVE"))
-        strip(Category.MOVE).assertExists()
+        strip("backUp").assertExists()
+        state = without(Category.SAFE, Category.MOVE)
+        compose.waitForIdle()
+        strip("choose").assertExists()
         // Only a few pictures per lane are read, never the whole lane (no extra scan).
         assertTrue("loaded ${loaded.size}", loaded.size <= 16)
+        // Junk has no pictures to show.
+        state = OwnerPhone.home
+        compose.waitForIdle()
+        compose.onNodeWithTag("step_clean").assertExists()
+        compose.onNode(hasTestTag(THUMB_STRIP_TAG), useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test
@@ -170,6 +187,27 @@ class F3ScreensTest {
             )
             assertTrue(io.github.tomerar.keepclear.core.common.Bidi.strip(chip.config[TrashChipLabel]).contains(size))
         }
+    }
+
+    // S11a: the screenshots showed "258M" on the narrowest screen: a size without its unit is a wrong number.
+    @Test
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    fun `where even the smallest size doesn't fit the chip keeps its word, never a cut size`() {
+        org.robolectric.RuntimeEnvironment.setQualifiers("+iw")
+        org.robolectric.RuntimeEnvironment.setFontScale(2f)
+        compose.setContent {
+            KeepClearTheme {
+                androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.width(290.dp)) {
+                    MainTopBar(OwnerPhone.trash, TabsUi())
+                }
+            }
+        }
+        compose.waitForIdle()
+        val chip = compose.onNodeWithTag("trashChip").fetchSemanticsNode()
+        assertEquals(true, chip.config[TrashChipFits])
+        assertEquals("סל", chip.config[TrashChipLabel])
+        val spoken = chip.config[androidx.compose.ui.semantics.SemanticsProperties.ContentDescription].single()
+        assertTrue(spoken, "258" in spoken)
     }
 
     @Test
