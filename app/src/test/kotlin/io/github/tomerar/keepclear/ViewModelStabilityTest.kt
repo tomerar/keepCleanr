@@ -24,6 +24,7 @@ import io.github.tomerar.keepclear.engine.move.PauseReason
 import io.github.tomerar.keepclear.engine.scan.ScanItem
 import io.github.tomerar.keepclear.engine.trash.TrashEntry
 import io.github.tomerar.keepclear.engine.trash.TrashState
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -73,8 +74,8 @@ class ViewModelStabilityTest {
 
     private suspend fun stat(p: String) = app.localGateway.stat(KPath.Local(p))!!
 
-    /** Moves [paths] to KeepClear's trash through the executor, as an earlier clean would have. */
-    private fun trashNow(vararg paths: String, withSha: Boolean = false) = runBlocking {
+    /** Moves [paths] to KeepClear's trash through the executor, as an earlier clean would have: off the main thread. */
+    private fun trashNow(vararg paths: String, withSha: Boolean = false) = runBlocking(Dispatchers.IO) {
         val ops = paths.map { p ->
             val s = stat(p)
             PlannedOp(
