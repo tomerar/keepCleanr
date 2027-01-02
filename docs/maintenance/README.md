@@ -3,7 +3,9 @@
 
 2027-01-01 · Owner-directed S0–S8 implementation plan · Android only · Documentation only
 
-**Start here.** The first deliverable is evidence about refresh correctness. The first user-facing milestone is a Downloads review that survives rescans and explains what is actually visible. The long-term outcome is more days at a user-chosen free-space goal without sacrificing personal files. Read [the Opus handoff](OPUS.md) for the complete S0–S8 assignment.
+**Current assignment, 2027-01-02** — [Deliver to main](MAIN_DELIVERY.md) · [Research and merge tracker](RESEARCH_TRACKER.md) · [S9 verification](S9-HARDENING.md). These instructions supersede the earlier handoff on merge authority.
+
+**Original plan.** The first deliverable is evidence about refresh correctness. The first user-facing milestone is a Downloads review that survives rescans and explains what is actually visible. The long-term outcome is more days at a user-chosen free-space goal without sacrificing personal files. Read [the Opus handoff](OPUS.md) for the complete S0–S8 assignment.
 
 ## Reading order
 

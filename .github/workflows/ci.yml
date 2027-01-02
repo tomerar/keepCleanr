@@ -27,6 +27,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          # S9: Robolectric fetches its Android jars (about 460 MB) from Maven Central into ~/.m2 while the tests run,
+          # outside Gradle's cache. Without this, runs that start together are refused (HTTP 429).
+          cache: maven
+          cache-dependency-path: gradle/libs.versions.toml
       - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
         with:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
