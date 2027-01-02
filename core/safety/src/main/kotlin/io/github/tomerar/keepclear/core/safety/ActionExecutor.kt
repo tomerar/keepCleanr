@@ -188,6 +188,7 @@ class ActionExecutor(
             results += result
             onResult(result)
         }
+        withdrawRefused(results, refusedGroups)
         val needConsent = results.filterIsInstance<OpResult.NeedsConsent>().map { it.op }
         if (needConsent.isEmpty()) return ExecutionReport.Ran(results)
         return try {
@@ -197,6 +198,21 @@ class ActionExecutor(
         } catch (e: Exception) {
             val error = e as? StorageException ?: unexpected(needConsent.first(), e)
             ExecutionReport.Ran(results.map { if (it is OpResult.NeedsConsent) OpResult.Failed(it.op, error) else it })
+        }
+    }
+
+    /**
+     * C227 (S9): a photo that waits for Android's dialog was checked when its turn came, and nothing happened to it yet.
+     * Right before the dialog every group is looked at once more, and a photo whose group was refused meanwhile isn't
+     * asked about.
+     */
+    private suspend fun withdrawRefused(results: MutableList<OpResult>, refusedGroups: MutableSet<String>) {
+        val waiting = results.filterIsInstance<OpResult.NeedsConsent>().filter { it.op.visualGroups.isNotEmpty() }
+        waiting.forEach { retentionHolds(it.op, refusedGroups) }
+        val refused = waiting.filter { w -> w.op.visualGroups.any { it.groupId in refusedGroups } }.toSet()
+        if (refused.isEmpty()) return
+        results.replaceAll { r ->
+            if (r in refused) OpResult.Skipped(r.op, SkipReason.RETAINED_MEMBER_GONE).also(onResult) else r
         }
     }
 

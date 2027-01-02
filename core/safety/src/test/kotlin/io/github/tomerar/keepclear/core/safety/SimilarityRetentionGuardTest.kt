@@ -439,4 +439,50 @@ class SimilarityRetentionGuardTest {
         val r = ran(executor().run(plan(fake.op(a), fake.op(b))))
         r.done.size shouldBe 2
     }
+
+    // ------------------------------------------------------------------ photos that wait for Android's dialog
+
+    /** Everything needs Android's dialog, as in the Play build; [beforeCheck] runs when a photo's turn comes. */
+    private inner class Asking(private val beforeCheck: (PlannedOp) -> Unit = {}) : ActionHandler {
+        val asked = mutableListOf<List<String>>()
+
+        override suspend fun veto(op: PlannedOp, gateway: StorageGateway): SkipReason? = null.also { beforeCheck(op) }
+
+        override fun needsConsent(op: PlannedOp) = true
+
+        override suspend fun requestConsent(ops: List<PlannedOp>) =
+            emptyList<ConsentRequest>().also { asked += ops.map { it.displayPath } }
+
+        override suspend fun perform(op: PlannedOp, gateway: StorageGateway) = error("nothing goes without the dialog")
+    }
+
+    private fun asking(h: ActionHandler) =
+        ActionExecutor(fake, SafetyGuard(ProtectedPaths()), ProtectedPaths(), h, SESSION, keptNow = { it in kept })
+
+    @Test
+    fun `a photo waiting for Android's dialog leaves it when its group is refused after it (S9)`(): Unit =
+        runBlocking {
+            val g = group("g1", d)
+            // The kept photo goes after photo a was checked and before photo b is.
+            val h = Asking { op -> if (op.displayPath == b) runBlocking { fake.delete(KPath.Local(d)) } }
+            refused(asking(h).run(plan(photo(a, g), photo(b, g), fake.op(c))), a, b)
+            h.asked shouldContainExactly listOf(listOf(c))
+        }
+
+    @Test
+    fun `the kept photo is looked at once more right before Android is asked (S9)`(): Unit = runBlocking {
+        val g = group("g1", d)
+        // It goes after the last photo of its group was checked: only a photo of no group comes after.
+        val h = Asking { op -> if (op.displayPath == c) runBlocking { fake.delete(KPath.Local(d)) } }
+        refused(asking(h).run(plan(photo(a, g), photo(b, g), fake.op(c))), a, b)
+        h.asked shouldContainExactly listOf(listOf(c))
+        // A group that holds is asked about as before, and one that is refused alone asks nothing.
+        val other = group("g2", c)
+        val holds = Asking()
+        ran(asking(holds).run(plan(photo(a, other)))).skipped.shouldBeEmpty()
+        holds.asked shouldContainExactly listOf(listOf(a))
+        val none = Asking { op -> if (op.displayPath == b) runBlocking { fake.delete(KPath.Local(c)) } }
+        refused(asking(none).run(plan(photo(a, other), photo(b, other))), a, b)
+        none.asked.shouldBeEmpty()
+    }
 }
