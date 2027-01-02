@@ -1,0 +1,1713 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Every sample of docs/maintenance/PERFORMANCE_REPORT.md, in the order it was taken. Made-up files only.
+version,files,access,step,wall_ms,cpu_ms,allocated_mb
+before,100000,all files,"whole: reading only, nothing saved",1195,2860,305
+before,100000,all files,"whole: reading only, nothing saved",1082,1960,301
+before,100000,all files,"whole: reading only, nothing saved",1071,1700,293
+before,100000,all files,"whole: reading only, nothing saved",886,1120,290
+before,100000,all files,"whole: reading only, nothing saved",958,1370,287
+before,100000,all files,"whole: reading only, nothing saved",1106,2740,304
+before,100000,all files,"whole: reading only, nothing saved",950,1540,297
+before,100000,all files,"whole: reading only, nothing saved",956,1570,291
+before,100000,all files,"whole: reading only, nothing saved",992,1430,289
+before,100000,all files,"whole: reading only, nothing saved",849,1240,286
+before,100000,all files,"whole: reading only, nothing saved",1191,3040,299
+before,100000,all files,"whole: reading only, nothing saved",1010,1840,292
+before,100000,all files,"whole: reading only, nothing saved",865,1360,286
+before,100000,all files,"whole: reading only, nothing saved",834,1210,284
+before,100000,all files,"whole: reading only, nothing saved",840,1210,281
+before,100000,all files,"whole: reading only, nothing saved",1101,2930,298
+before,100000,all files,"whole: reading only, nothing saved",899,1480,292
+before,100000,all files,"whole: reading only, nothing saved",882,1410,286
+before,100000,all files,"whole: reading only, nothing saved",861,1300,283
+before,100000,all files,"whole: reading only, nothing saved",873,1260,280
+before,100000,all files,"whole: reading only, nothing saved",880,1680,295
+before,100000,all files,"whole: reading only, nothing saved",868,1890,292
+before,100000,all files,"whole: reading only, nothing saved",759,1100,286
+before,100000,all files,"whole: reading only, nothing saved",816,1270,293
+before,100000,all files,"whole: reading only, nothing saved",855,1890,292
+before,100000,all files,"whole: reading only, nothing saved",757,1130,284
+before,100000,all files,"whole: first refresh",2982,4370,579
+before,100000,all files,"whole: first refresh",3177,4190,572
+before,100000,all files,"whole: first refresh",2632,3150,563
+before,100000,all files,"whole: first refresh",2595,3410,558
+before,100000,all files,"whole: first refresh",2563,3010,552
+before,100000,all files,"whole: first refresh",3116,5000,580
+before,100000,all files,"whole: first refresh",2905,3920,571
+before,100000,all files,"whole: first refresh",2855,3400,562
+before,100000,all files,"whole: first refresh",2899,3480,556
+before,100000,all files,"whole: first refresh",2610,3070,551
+before,100000,all files,"whole: first refresh",3467,6080,573
+before,100000,all files,"whole: first refresh",2773,3620,566
+before,100000,all files,"whole: first refresh",2638,3280,557
+before,100000,all files,"whole: first refresh",2675,3280,552
+before,100000,all files,"whole: first refresh",2396,2800,546
+before,100000,all files,"whole: first refresh",2767,4170,572
+before,100000,all files,"whole: first refresh",2635,3770,565
+before,100000,all files,"whole: first refresh",2450,3000,557
+before,100000,all files,"whole: first refresh",2545,3100,551
+before,100000,all files,"whole: first refresh",2553,2970,545
+before,100000,all files,"whole: first refresh",2530,3210,571
+before,100000,all files,"whole: first refresh",2333,3370,565
+before,100000,all files,"whole: first refresh",2254,2690,556
+before,100000,all files,"whole: first refresh",2243,3220,569
+before,100000,all files,"whole: first refresh",2235,3090,563
+before,100000,all files,"whole: first refresh",2151,2570,554
+before,100000,all files,"whole: unchanged refresh",2011,3400,573
+before,100000,all files,"whole: unchanged refresh",1979,2880,566
+before,100000,all files,"whole: unchanged refresh",1765,2330,555
+before,100000,all files,"whole: unchanged refresh",1762,2240,550
+before,100000,all files,"whole: unchanged refresh",1638,2100,545
+before,100000,all files,"whole: unchanged refresh",2177,3760,572
+before,100000,all files,"whole: unchanged refresh",1727,2500,564
+before,100000,all files,"whole: unchanged refresh",1794,2380,554
+before,100000,all files,"whole: unchanged refresh",1780,2300,548
+before,100000,all files,"whole: unchanged refresh",1727,2260,542
+before,100000,all files,"whole: unchanged refresh",2199,3740,567
+before,100000,all files,"whole: unchanged refresh",1784,2520,559
+before,100000,all files,"whole: unchanged refresh",1743,2310,549
+before,100000,all files,"whole: unchanged refresh",1578,2140,544
+before,100000,all files,"whole: unchanged refresh",1714,2320,538
+before,100000,all files,"whole: unchanged refresh",1929,3450,567
+before,100000,all files,"whole: unchanged refresh",1806,2620,558
+before,100000,all files,"whole: unchanged refresh",1697,2270,548
+before,100000,all files,"whole: unchanged refresh",1702,2240,543
+before,100000,all files,"whole: unchanged refresh",1609,2190,537
+before,100000,all files,"whole: unchanged refresh",1804,2690,565
+before,100000,all files,"whole: unchanged refresh",1629,2880,559
+before,100000,all files,"whole: unchanged refresh",1461,2000,548
+before,100000,all files,"whole: unchanged refresh",1562,2890,563
+before,100000,all files,"whole: unchanged refresh",1554,2770,557
+before,100000,all files,"whole: unchanged refresh",1372,1870,546
+before,100000,all files,"whole: 100 files changed",2415,4690,575
+before,100000,all files,"whole: 100 files changed",2159,2770,567
+before,100000,all files,"whole: 100 files changed",1985,2610,557
+before,100000,all files,"whole: 100 files changed",1979,2490,551
+before,100000,all files,"whole: 100 files changed",1866,2300,545
+before,100000,all files,"whole: 100 files changed",2230,4480,573
+before,100000,all files,"whole: 100 files changed",1986,2590,566
+before,100000,all files,"whole: 100 files changed",1904,2460,555
+before,100000,all files,"whole: 100 files changed",1957,2140,550
+before,100000,all files,"whole: 100 files changed",1916,2170,545
+before,100000,all files,"whole: 100 files changed",2160,4090,568
+before,100000,all files,"whole: 100 files changed",2049,2590,561
+before,100000,all files,"whole: 100 files changed",1958,2360,550
+before,100000,all files,"whole: 100 files changed",1817,2150,545
+before,100000,all files,"whole: 100 files changed",1748,2240,540
+before,100000,all files,"whole: 100 files changed",2102,4270,569
+before,100000,all files,"whole: 100 files changed",2098,2700,560
+before,100000,all files,"whole: 100 files changed",1872,2290,550
+before,100000,all files,"whole: 100 files changed",1883,2270,544
+before,100000,all files,"whole: 100 files changed",1739,2260,538
+before,100000,all files,"whole: 100 files changed",2024,4080,569
+before,100000,all files,"whole: 100 files changed",1733,2460,560
+before,100000,all files,"whole: 100 files changed",1613,1900,550
+before,100000,all files,"whole: 100 files changed",1643,2870,565
+before,100000,all files,"whole: 100 files changed",1544,2090,558
+before,100000,all files,"whole: 100 files changed",1567,1820,548
+before,100000,all files,"whole: 1% edited",2372,3930,572
+before,100000,all files,"whole: 1% edited",2465,3100,570
+before,100000,all files,"whole: 1% edited",2179,2460,560
+before,100000,all files,"whole: 1% edited",2145,2700,554
+before,100000,all files,"whole: 1% edited",1873,2340,548
+before,100000,all files,"whole: 1% edited",2097,3470,571
+before,100000,all files,"whole: 1% edited",2115,2790,568
+before,100000,all files,"whole: 1% edited",2052,2450,558
+before,100000,all files,"whole: 1% edited",1909,2490,553
+before,100000,all files,"whole: 1% edited",2169,2740,547
+before,100000,all files,"whole: 1% edited",2244,3590,566
+before,100000,all files,"whole: 1% edited",2314,2950,564
+before,100000,all files,"whole: 1% edited",1898,2460,553
+before,100000,all files,"whole: 1% edited",1915,2480,548
+before,100000,all files,"whole: 1% edited",1811,2080,542
+before,100000,all files,"whole: 1% edited",2055,3430,565
+before,100000,all files,"whole: 1% edited",2179,2800,563
+before,100000,all files,"whole: 1% edited",1899,2410,552
+before,100000,all files,"whole: 1% edited",2035,2670,547
+before,100000,all files,"whole: 1% edited",1917,2080,541
+before,100000,all files,"whole: 1% edited",2109,3370,566
+before,100000,all files,"whole: 1% edited",1830,2370,563
+before,100000,all files,"whole: 1% edited",1698,2190,552
+before,100000,all files,"whole: 1% edited",1724,2750,563
+before,100000,all files,"whole: 1% edited",1706,2270,561
+before,100000,all files,"whole: 1% edited",1624,2120,550
+before,100000,all files,"whole: 1% renamed",2425,3340,577
+before,100000,all files,"whole: 1% renamed",2295,3180,571
+before,100000,all files,"whole: 1% renamed",2287,2990,561
+before,100000,all files,"whole: 1% renamed",2012,2500,555
+before,100000,all files,"whole: 1% renamed",2004,2460,550
+before,100000,all files,"whole: 1% renamed",2379,3500,576
+before,100000,all files,"whole: 1% renamed",2166,2950,570
+before,100000,all files,"whole: 1% renamed",2203,2900,559
+before,100000,all files,"whole: 1% renamed",2023,2640,554
+before,100000,all files,"whole: 1% renamed",2191,2790,549
+before,100000,all files,"whole: 1% renamed",2551,3560,571
+before,100000,all files,"whole: 1% renamed",2136,2870,565
+before,100000,all files,"whole: 1% renamed",2013,2630,555
+before,100000,all files,"whole: 1% renamed",1995,2600,549
+before,100000,all files,"whole: 1% renamed",1955,2560,544
+before,100000,all files,"whole: 1% renamed",2180,3090,570
+before,100000,all files,"whole: 1% renamed",2228,3010,564
+before,100000,all files,"whole: 1% renamed",1946,2620,554
+before,100000,all files,"whole: 1% renamed",2055,2640,548
+before,100000,all files,"whole: 1% renamed",1980,2510,543
+before,100000,all files,"whole: 1% renamed",2122,3010,570
+before,100000,all files,"whole: 1% renamed",1954,2610,564
+before,100000,all files,"whole: 1% renamed",1681,2210,554
+before,100000,all files,"whole: 1% renamed",1910,2690,568
+before,100000,all files,"whole: 1% renamed",1836,2430,562
+before,100000,all files,"whole: 1% renamed",1621,2130,552
+before,100000,all files,"whole: 1% deleted",2369,3390,568
+before,100000,all files,"whole: 1% deleted",2188,3060,559
+before,100000,all files,"whole: 1% deleted",2076,2660,552
+before,100000,all files,"whole: 1% deleted",2147,2770,548
+before,100000,all files,"whole: 1% deleted",1843,2210,541
+before,100000,all files,"whole: 1% deleted",2044,2900,567
+before,100000,all files,"whole: 1% deleted",2291,3060,558
+before,100000,all files,"whole: 1% deleted",2124,2730,551
+before,100000,all files,"whole: 1% deleted",1955,2250,546
+before,100000,all files,"whole: 1% deleted",1940,2170,540
+before,100000,all files,"whole: 1% deleted",2274,3110,562
+before,100000,all files,"whole: 1% deleted",2036,2720,553
+before,100000,all files,"whole: 1% deleted",1975,2330,546
+before,100000,all files,"whole: 1% deleted",1853,1980,541
+before,100000,all files,"whole: 1% deleted",1785,2300,535
+before,100000,all files,"whole: 1% deleted",1941,2700,561
+before,100000,all files,"whole: 1% deleted",2088,2960,552
+before,100000,all files,"whole: 1% deleted",1817,2180,545
+before,100000,all files,"whole: 1% deleted",1906,2250,540
+before,100000,all files,"whole: 1% deleted",1844,2010,535
+before,100000,all files,"whole: 1% deleted",1876,2530,561
+before,100000,all files,"whole: 1% deleted",1809,2540,552
+before,100000,all files,"whole: 1% deleted",1632,1860,546
+before,100000,all files,"whole: 1% deleted",1732,2380,559
+before,100000,all files,"whole: 1% deleted",1744,2470,550
+before,100000,all files,"whole: 1% deleted",1568,1790,543
+before,100000,all files,"stopped after the first files",8,0,0
+before,100000,all files,"stopped after the first files",1,0,0
+before,100000,all files,"stopped after the first files",2,0,0
+before,100000,all files,"stopped after the first files",1,0,0
+before,100000,all files,"stopped after the first files",1,0,0
+before,100000,all files,"stopped after the first files",11,0,0
+before,100000,all files,"stopped after the first files",2,0,0
+before,100000,all files,"stopped after the first files",1,0,0
+before,100000,all files,"stopped after the first files",1,0,0
+before,100000,all files,"stopped after the first files",1,0,0
+before,100000,all files,"stopped after the first files",11,0,0
+before,100000,all files,"stopped after the first files",1,0,0
+before,100000,all files,"stopped after the first files",1,0,0
+before,100000,all files,"stopped after the first files",1,0,0
+before,100000,all files,"stopped after the first files",1,0,0
+before,100000,all files,"stopped after the first files",12,0,0
+before,100000,all files,"stopped after the first files",1,0,0
+before,100000,all files,"stopped after the first files",1,0,0
+before,100000,all files,"stopped after the first files",1,0,0
+before,100000,all files,"stopped after the first files",1,0,0
+before,100000,all files,"stopped after the first files",6,0,0
+before,100000,all files,"stopped after the first files",1,0,0
+before,100000,all files,"stopped after the first files",1,0,0
+before,100000,all files,"stopped after the first files",6,0,0
+before,100000,all files,"stopped after the first files",1,0,0
+before,100000,all files,"stopped after the first files",1,0,0
+before,100000,all files,"media: volumes and marks",0,0,0
+before,100000,all files,"media: volumes and marks",0,0,0
+before,100000,all files,"media: volumes and marks",0,0,0
+before,100000,all files,"media: volumes and marks",0,10,0
+before,100000,all files,"media: volumes and marks",0,0,0
+before,100000,all files,"media: volumes and marks",0,0,0
+before,100000,all files,"media: full rows, in pages",217,400,31
+before,100000,all files,"media: full rows, in pages",214,360,31
+before,100000,all files,"media: full rows, in pages",182,260,31
+before,100000,all files,"media: full rows, in pages",188,370,31
+before,100000,all files,"media: full rows, in pages",184,320,31
+before,100000,all files,"media: full rows, in pages",167,250,31
+before,100000,all files,"media: full rows, one query (before S4)",243,280,30
+before,100000,all files,"media: full rows, one query (before S4)",267,260,30
+before,100000,all files,"media: full rows, one query (before S4)",218,250,30
+before,100000,all files,"media: full rows, one query (before S4)",224,260,30
+before,100000,all files,"media: full rows, one query (before S4)",216,220,30
+before,100000,all files,"media: full rows, one query (before S4)",212,250,30
+before,100000,all files,"media: ids and generations",54,100,4
+before,100000,all files,"media: ids and generations",40,40,4
+before,100000,all files,"media: ids and generations",35,40,4
+before,100000,all files,"media: ids and generations",45,80,4
+before,100000,all files,"media: ids and generations",35,40,4
+before,100000,all files,"media: ids and generations",34,30,4
+before,100000,all files,"media: changes, none",15,30,0
+before,100000,all files,"media: changes, none",12,20,0
+before,100000,all files,"media: changes, none",12,10,0
+before,100000,all files,"media: changes, none",14,20,0
+before,100000,all files,"media: changes, none",11,20,0
+before,100000,all files,"media: changes, none",12,10,0
+before,100000,all files,"folders: walk",541,1260,163
+before,100000,all files,"folders: walk",469,730,163
+before,100000,all files,"folders: walk",452,750,163
+before,100000,all files,"folders: walk",483,1040,165
+before,100000,all files,"folders: walk",465,1030,164
+before,100000,all files,"folders: walk",437,660,163
+before,100000,all files,"database: read known media rows",222,320,43
+before,100000,all files,"database: read known media rows",194,220,43
+before,100000,all files,"database: read known media rows",191,220,43
+before,100000,all files,"database: read known media rows",205,320,43
+before,100000,all files,"database: read known media rows",183,220,43
+before,100000,all files,"database: read known media rows",176,210,43
+before,100000,all files,"database: read known walked rows by key",611,950,257
+before,100000,all files,"database: read known walked rows by key",583,750,256
+before,100000,all files,"database: read known walked rows by key",558,790,256
+before,100000,all files,"database: read known walked rows by key",550,810,257
+before,100000,all files,"database: read known walked rows by key",525,640,256
+before,100000,all files,"database: read known walked rows by key",481,620,256
+before,100000,all files,"database: read the review ledger",2,0,0
+before,100000,all files,"database: read the review ledger",1,0,0
+before,100000,all files,"database: read the review ledger",0,0,0
+before,100000,all files,"database: read the review ledger",1,0,0
+before,100000,all files,"database: read the review ledger",1,0,0
+before,100000,all files,"database: read the review ledger",0,0,0
+before,100000,all files,"database: prepare a first media reading",429,720,30
+before,100000,all files,"database: prepare a first media reading",385,640,30
+before,100000,all files,"database: prepare a first media reading",320,410,30
+before,100000,all files,"database: prepare a first media reading",361,590,30
+before,100000,all files,"database: prepare a first media reading",343,480,30
+before,100000,all files,"database: prepare a first media reading",306,360,30
+before,100000,all files,"database: publish it",278,330,0
+before,100000,all files,"database: publish it",279,280,0
+before,100000,all files,"database: publish it",269,300,0
+before,100000,all files,"database: publish it",260,280,0
+before,100000,all files,"database: publish it",258,270,0
+before,100000,all files,"database: publish it",258,260,0
+before,100000,all files,"rules: classify everything",607,1480,757
+before,100000,all files,"rules: classify everything",525,710,726
+before,100000,all files,"rules: classify everything",444,610,726
+before,100000,all files,"rules: classify everything",567,1440,751
+before,100000,all files,"rules: classify everything",374,500,711
+before,100000,all files,"rules: classify everything",374,500,711
+before,100000,all files,"whole: first scan before S4",1648,3370,279
+before,100000,all files,"whole: first scan before S4",1424,1800,274
+before,100000,all files,"whole: first scan before S4",1329,1660,272
+before,100000,all files,"whole: first scan before S4",1478,3090,280
+before,100000,all files,"whole: first scan before S4",1326,1660,274
+before,100000,all files,"whole: first scan before S4",1306,1640,272
+before,100000,all files,"whole: unchanged scan before S4",9012,10140,3117
+before,100000,all files,"whole: unchanged scan before S4",8753,10500,3084
+before,100000,all files,"whole: unchanged scan before S4",8787,9910,3053
+before,100000,all files,"whole: unchanged scan before S4",8805,10200,3106
+before,100000,all files,"whole: unchanged scan before S4",8562,10430,3072
+before,100000,all files,"whole: unchanged scan before S4",8254,9150,3041
+before,250000,all files,"media: volumes and marks",0,10,0
+before,250000,all files,"media: volumes and marks",0,0,0
+before,250000,all files,"media: volumes and marks",0,0,0
+before,250000,all files,"media: volumes and marks",0,0,0
+before,250000,all files,"media: volumes and marks",0,0,0
+before,250000,all files,"media: volumes and marks",0,0,0
+before,250000,all files,"media: full rows, in pages",491,690,79
+before,250000,all files,"media: full rows, in pages",456,640,79
+before,250000,all files,"media: full rows, in pages",467,540,79
+before,250000,all files,"media: full rows, in pages",437,580,79
+before,250000,all files,"media: full rows, in pages",396,560,79
+before,250000,all files,"media: full rows, in pages",385,430,79
+before,250000,all files,"media: full rows, one query (before S4)",979,1140,77
+before,250000,all files,"media: full rows, one query (before S4)",961,1120,77
+before,250000,all files,"media: full rows, one query (before S4)",944,1070,77
+before,250000,all files,"media: full rows, one query (before S4)",930,1090,77
+before,250000,all files,"media: full rows, one query (before S4)",999,1170,77
+before,250000,all files,"media: full rows, one query (before S4)",1132,1260,77
+before,250000,all files,"media: ids and generations",104,220,11
+before,250000,all files,"media: ids and generations",83,80,11
+before,250000,all files,"media: ids and generations",87,100,11
+before,250000,all files,"media: ids and generations",92,180,11
+before,250000,all files,"media: ids and generations",76,90,11
+before,250000,all files,"media: ids and generations",79,100,11
+before,250000,all files,"media: changes, none",30,30,0
+before,250000,all files,"media: changes, none",27,30,0
+before,250000,all files,"media: changes, none",27,30,0
+before,250000,all files,"media: changes, none",29,30,0
+before,250000,all files,"media: changes, none",27,30,0
+before,250000,all files,"media: changes, none",27,30,0
+before,250000,all files,"folders: walk",1396,2720,421
+before,250000,all files,"folders: walk",1288,2580,421
+before,250000,all files,"folders: walk",1311,2000,421
+before,250000,all files,"folders: walk",1240,2190,409
+before,250000,all files,"folders: walk",1258,2260,409
+before,250000,all files,"folders: walk",1264,1920,409
+before,250000,all files,"database: read known media rows",504,810,108
+before,250000,all files,"database: read known media rows",463,620,108
+before,250000,all files,"database: read known media rows",452,580,108
+before,250000,all files,"database: read known media rows",468,750,108
+before,250000,all files,"database: read known media rows",423,570,108
+before,250000,all files,"database: read known media rows",430,550,108
+before,250000,all files,"database: read known walked rows by key",1424,2190,640
+before,250000,all files,"database: read known walked rows by key",1283,1670,640
+before,250000,all files,"database: read known walked rows by key",1196,1490,640
+before,250000,all files,"database: read known walked rows by key",1166,1790,640
+before,250000,all files,"database: read known walked rows by key",1085,1380,640
+before,250000,all files,"database: read known walked rows by key",1089,1250,640
+before,250000,all files,"database: read the review ledger",1,0,0
+before,250000,all files,"database: read the review ledger",0,0,0
+before,250000,all files,"database: read the review ledger",0,0,0
+before,250000,all files,"database: read the review ledger",0,0,0
+before,250000,all files,"database: read the review ledger",0,0,0
+before,250000,all files,"database: read the review ledger",0,10,0
+before,250000,all files,"database: prepare a first media reading",869,1460,76
+before,250000,all files,"database: prepare a first media reading",879,1430,76
+before,250000,all files,"database: prepare a first media reading",857,1340,76
+before,250000,all files,"database: prepare a first media reading",795,1330,76
+before,250000,all files,"database: prepare a first media reading",769,1080,76
+before,250000,all files,"database: prepare a first media reading",767,1180,76
+before,250000,all files,"database: publish it",699,710,0
+before,250000,all files,"database: publish it",700,700,0
+before,250000,all files,"database: publish it",695,700,0
+before,250000,all files,"database: publish it",680,680,0
+before,250000,all files,"database: publish it",669,670,0
+before,250000,all files,"database: publish it",671,670,0
+before,250000,all files,"rules: classify everything",1475,2790,1905
+before,250000,all files,"rules: classify everything",1004,1480,1865
+before,250000,all files,"rules: classify everything",1175,1410,1865
+before,250000,all files,"rules: classify everything",1270,2220,1899
+before,250000,all files,"rules: classify everything",939,1350,1865
+before,250000,all files,"rules: classify everything",965,1380,1865
+before,250000,all files,"whole: reading only, nothing saved",2375,3760,750
+before,250000,all files,"whole: reading only, nothing saved",2416,3890,748
+before,250000,all files,"whole: reading only, nothing saved",2255,3400,741
+before,250000,all files,"whole: reading only, nothing saved",2037,3300,743
+before,250000,all files,"whole: reading only, nothing saved",2071,3370,736
+before,250000,all files,"whole: reading only, nothing saved",2040,3070,729
+before,250000,all files,"whole: first refresh",6780,9280,1441
+before,250000,all files,"whole: first refresh",6726,8630,1432
+before,250000,all files,"whole: first refresh",6371,8020,1418
+before,250000,all files,"whole: first refresh",6087,7920,1434
+before,250000,all files,"whole: first refresh",5931,8210,1420
+before,250000,all files,"whole: first refresh",6055,8020,1406
+before,250000,all files,"whole: unchanged refresh",4607,7290,1420
+before,250000,all files,"whole: unchanged refresh",4407,6280,1405
+before,250000,all files,"whole: unchanged refresh",4185,5620,1391
+before,250000,all files,"whole: unchanged refresh",4096,6290,1409
+before,250000,all files,"whole: unchanged refresh",3761,5390,1393
+before,250000,all files,"whole: unchanged refresh",3800,5430,1380
+before,250000,all files,"whole: 100 files changed",4889,7800,1424
+before,250000,all files,"whole: 100 files changed",4791,6310,1407
+before,250000,all files,"whole: 100 files changed",4765,6250,1393
+before,250000,all files,"whole: 100 files changed",4252,6400,1410
+before,250000,all files,"whole: 100 files changed",4152,5400,1396
+before,250000,all files,"whole: 100 files changed",4151,5910,1382
+before,250000,all files,"whole: 1% edited",4887,6600,1423
+before,250000,all files,"whole: 1% edited",4961,6400,1416
+before,250000,all files,"whole: 1% edited",4940,6370,1402
+before,250000,all files,"whole: 1% edited",4344,5790,1410
+before,250000,all files,"whole: 1% edited",4477,6080,1404
+before,250000,all files,"whole: 1% edited",4443,5680,1390
+before,250000,all files,"whole: 1% renamed",5186,6890,1434
+before,250000,all files,"whole: 1% renamed",5090,6690,1419
+before,250000,all files,"whole: 1% renamed",5220,6720,1406
+before,250000,all files,"whole: 1% renamed",4629,6180,1422
+before,250000,all files,"whole: 1% renamed",4597,6380,1407
+before,250000,all files,"whole: 1% renamed",4567,6110,1394
+before,250000,all files,"whole: 1% deleted",4811,6960,1412
+before,250000,all files,"whole: 1% deleted",4942,6670,1398
+before,250000,all files,"whole: 1% deleted",4739,6150,1385
+before,250000,all files,"whole: 1% deleted",4330,5870,1400
+before,250000,all files,"whole: 1% deleted",4393,6010,1386
+before,250000,all files,"whole: 1% deleted",4333,5990,1373
+before,250000,all files,"whole: first scan before S4",4537,7100,710
+before,250000,all files,"whole: first scan before S4",4732,6040,702
+before,250000,all files,"whole: first scan before S4",4578,5830,696
+before,250000,all files,"whole: first scan before S4",4210,6510,698
+before,250000,all files,"whole: first scan before S4",4096,5300,691
+before,250000,all files,"whole: first scan before S4",4132,5210,685
+before,250000,all files,"whole: unchanged scan before S4",23755,27880,7805
+before,250000,all files,"whole: unchanged scan before S4",23321,27800,7726
+before,250000,all files,"whole: unchanged scan before S4",23063,26680,7648
+before,250000,all files,"whole: unchanged scan before S4",21718,25860,7793
+before,250000,all files,"whole: unchanged scan before S4",21506,26080,7715
+before,250000,all files,"whole: unchanged scan before S4",20880,24280,7636
+before,250000,all files,"stopped after the first files",7,0,0
+before,250000,all files,"stopped after the first files",1,0,0
+before,250000,all files,"stopped after the first files",1,0,0
+before,250000,all files,"stopped after the first files",7,0,0
+before,250000,all files,"stopped after the first files",1,0,0
+before,250000,all files,"stopped after the first files",1,0,0
+before,500000,all files,"media: volumes and marks",0,10,0
+before,500000,all files,"media: volumes and marks",0,0,0
+before,500000,all files,"media: volumes and marks",0,0,0
+before,500000,all files,"media: volumes and marks",0,0,0
+before,500000,all files,"media: volumes and marks",0,0,0
+before,500000,all files,"media: volumes and marks",0,0,0
+before,500000,all files,"media: full rows, in pages",820,1180,158
+before,500000,all files,"media: full rows, in pages",836,1120,158
+before,500000,all files,"media: full rows, in pages",860,1030,158
+before,500000,all files,"media: full rows, in pages",773,1140,158
+before,500000,all files,"media: full rows, in pages",719,960,158
+before,500000,all files,"media: full rows, in pages",752,920,158
+before,500000,all files,"media: full rows, one query (before S4)",3099,3370,152
+before,500000,all files,"media: full rows, one query (before S4)",3125,3370,152
+before,500000,all files,"media: full rows, one query (before S4)",3111,3340,152
+before,500000,all files,"media: full rows, one query (before S4)",3066,3310,152
+before,500000,all files,"media: full rows, one query (before S4)",2991,3190,152
+before,500000,all files,"media: full rows, one query (before S4)",3106,3300,152
+before,500000,all files,"media: ids and generations",172,300,23
+before,500000,all files,"media: ids and generations",162,170,23
+before,500000,all files,"media: ids and generations",156,210,23
+before,500000,all files,"media: ids and generations",159,280,23
+before,500000,all files,"media: ids and generations",148,150,23
+before,500000,all files,"media: ids and generations",147,190,23
+before,500000,all files,"media: changes, none",54,50,0
+before,500000,all files,"media: changes, none",52,60,0
+before,500000,all files,"media: changes, none",51,60,0
+before,500000,all files,"media: changes, none",54,50,0
+before,500000,all files,"media: changes, none",50,60,0
+before,500000,all files,"media: changes, none",51,40,0
+before,500000,all files,"folders: walk",2878,4990,822
+before,500000,all files,"folders: walk",2933,5080,821
+before,500000,all files,"folders: walk",2852,4200,821
+before,500000,all files,"folders: walk",2733,4300,827
+before,500000,all files,"folders: walk",2818,4670,827
+before,500000,all files,"folders: walk",2751,4080,826
+before,500000,all files,"database: read known media rows",951,1530,216
+before,500000,all files,"database: read known media rows",1021,1480,216
+before,500000,all files,"database: read known media rows",1004,1510,216
+before,500000,all files,"database: read known media rows",927,1490,216
+before,500000,all files,"database: read known media rows",899,1320,216
+before,500000,all files,"database: read known media rows",915,1340,216
+before,500000,all files,"database: read known walked rows by key",2305,2820,1281
+before,500000,all files,"database: read known walked rows by key",2474,2940,1280
+before,500000,all files,"database: read known walked rows by key",2330,2590,1280
+before,500000,all files,"database: read known walked rows by key",2145,2610,1281
+before,500000,all files,"database: read known walked rows by key",2148,2530,1280
+before,500000,all files,"database: read known walked rows by key",2177,2440,1280
+before,500000,all files,"database: read the review ledger",0,0,0
+before,500000,all files,"database: read the review ledger",0,0,0
+before,500000,all files,"database: read the review ledger",0,0,0
+before,500000,all files,"database: read the review ledger",0,0,0
+before,500000,all files,"database: read the review ledger",0,0,0
+before,500000,all files,"database: read the review ledger",0,0,0
+before,500000,all files,"database: prepare a first media reading",1566,2490,152
+before,500000,all files,"database: prepare a first media reading",1648,1850,152
+before,500000,all files,"database: prepare a first media reading",1509,1710,152
+before,500000,all files,"database: prepare a first media reading",1488,2040,151
+before,500000,all files,"database: prepare a first media reading",1453,1640,151
+before,500000,all files,"database: prepare a first media reading",1480,1720,151
+before,500000,all files,"database: publish it",1408,1410,0
+before,500000,all files,"database: publish it",1393,1470,0
+before,500000,all files,"database: publish it",1373,1380,0
+before,500000,all files,"database: publish it",1320,1330,0
+before,500000,all files,"database: publish it",1372,1370,0
+before,500000,all files,"database: publish it",1363,1370,0
+before,500000,all files,"rules: classify everything",2238,3820,3795
+before,500000,all files,"rules: classify everything",2322,3060,3762
+before,500000,all files,"rules: classify everything",2081,2800,3762
+before,500000,all files,"rules: classify everything",2058,3480,3942
+before,500000,all files,"rules: classify everything",1912,2600,3908
+before,500000,all files,"rules: classify everything",1853,2540,3908
+before,500000,all files,"whole: reading only, nothing saved",4920,7940,1485
+before,500000,all files,"whole: reading only, nothing saved",4857,7550,1470
+before,500000,all files,"whole: reading only, nothing saved",4875,7810,1457
+before,500000,all files,"whole: reading only, nothing saved",4492,7360,1490
+before,500000,all files,"whole: reading only, nothing saved",4409,7680,1475
+before,500000,all files,"whole: reading only, nothing saved",4353,7030,1462
+before,500000,all files,"whole: first refresh",13796,18000,2868
+before,500000,all files,"whole: first refresh",13317,17800,2841
+before,500000,all files,"whole: first refresh",13982,18380,2813
+before,500000,all files,"whole: first refresh",13265,18390,2874
+before,500000,all files,"whole: first refresh",12582,16320,2844
+before,500000,all files,"whole: first refresh",12423,16040,2817
+before,500000,all files,"whole: unchanged refresh",8680,13320,2819
+before,500000,all files,"whole: unchanged refresh",8376,11690,2791
+before,500000,all files,"whole: unchanged refresh",9205,12720,2760
+before,500000,all files,"whole: unchanged refresh",8388,12070,2824
+before,500000,all files,"whole: unchanged refresh",7982,10830,2794
+before,500000,all files,"whole: unchanged refresh",7897,11070,2767
+before,500000,all files,"whole: 100 files changed",9652,14560,2819
+before,500000,all files,"whole: 100 files changed",8905,12310,2792
+before,500000,all files,"whole: 100 files changed",10042,13850,2763
+before,500000,all files,"whole: 100 files changed",8679,13200,2826
+before,500000,all files,"whole: 100 files changed",8383,11650,2796
+before,500000,all files,"whole: 100 files changed",8429,11750,2769
+before,500000,all files,"whole: 1% edited",10490,14500,2821
+before,500000,all files,"whole: 1% edited",9603,12920,2812
+before,500000,all files,"whole: 1% edited",9962,13050,2783
+before,500000,all files,"whole: 1% edited",9009,12320,2829
+before,500000,all files,"whole: 1% edited",9199,12030,2815
+before,500000,all files,"whole: 1% edited",9130,12380,2788
+before,500000,all files,"whole: 1% renamed",10926,15580,2844
+before,500000,all files,"whole: 1% renamed",9871,13250,2817
+before,500000,all files,"whole: 1% renamed",10172,13780,2790
+before,500000,all files,"whole: 1% renamed",9812,13820,2851
+before,500000,all files,"whole: 1% renamed",9567,12410,2822
+before,500000,all files,"whole: 1% renamed",9223,12210,2796
+before,500000,all files,"whole: 1% deleted",9811,13640,2802
+before,500000,all files,"whole: 1% deleted",9439,13040,2777
+before,500000,all files,"whole: 1% deleted",9265,12560,2749
+before,500000,all files,"whole: 1% deleted",8960,12550,2807
+before,500000,all files,"whole: 1% deleted",8933,11650,2780
+before,500000,all files,"whole: 1% deleted",8691,11420,2753
+before,500000,all files,"whole: first scan before S4",10477,14130,1396
+before,500000,all files,"whole: first scan before S4",10229,12650,1383
+before,500000,all files,"whole: first scan before S4",10628,13190,1370
+before,500000,all files,"whole: first scan before S4",10146,13660,1401
+before,500000,all files,"whole: first scan before S4",10021,12740,1386
+before,500000,all files,"whole: first scan before S4",9755,11910,1373
+before,500000,all files,"whole: unchanged scan before S4",49523,57900,15584
+before,500000,all files,"whole: unchanged scan before S4",45326,52930,15432
+before,500000,all files,"whole: unchanged scan before S4",45047,55150,15274
+before,500000,all files,"whole: unchanged scan before S4",43033,51000,15592
+before,500000,all files,"whole: unchanged scan before S4",43849,53420,15435
+before,500000,all files,"whole: unchanged scan before S4",42636,52110,15278
+before,500000,all files,"stopped after the first files",6,0,0
+before,500000,all files,"stopped after the first files",1,0,0
+before,500000,all files,"stopped after the first files",1,0,0
+before,500000,all files,"stopped after the first files",6,0,0
+before,500000,all files,"stopped after the first files",2,0,0
+before,500000,all files,"stopped after the first files",1,0,0
+before,100000,media only,"whole: reading only, nothing saved",313,820,115
+before,100000,media only,"whole: reading only, nothing saved",244,470,114
+before,100000,media only,"whole: reading only, nothing saved",223,370,112
+before,100000,media only,"whole: reading only, nothing saved",211,270,111
+before,100000,media only,"whole: reading only, nothing saved",206,390,110
+before,100000,media only,"whole: reading only, nothing saved",304,730,115
+before,100000,media only,"whole: reading only, nothing saved",255,440,114
+before,100000,media only,"whole: reading only, nothing saved",221,340,112
+before,100000,media only,"whole: reading only, nothing saved",212,270,111
+before,100000,media only,"whole: reading only, nothing saved",210,280,110
+before,100000,media only,"whole: reading only, nothing saved",302,810,115
+before,100000,media only,"whole: reading only, nothing saved",257,480,114
+before,100000,media only,"whole: reading only, nothing saved",229,460,112
+before,100000,media only,"whole: reading only, nothing saved",219,290,111
+before,100000,media only,"whole: reading only, nothing saved",215,300,110
+before,100000,media only,"whole: reading only, nothing saved",286,720,115
+before,100000,media only,"whole: reading only, nothing saved",232,420,114
+before,100000,media only,"whole: reading only, nothing saved",219,320,112
+before,100000,media only,"whole: reading only, nothing saved",201,260,111
+before,100000,media only,"whole: reading only, nothing saved",189,280,110
+before,100000,media only,"whole: first refresh",970,1700,146
+before,100000,media only,"whole: first refresh",811,1370,144
+before,100000,media only,"whole: first refresh",709,970,142
+before,100000,media only,"whole: first refresh",674,760,141
+before,100000,media only,"whole: first refresh",665,890,139
+before,100000,media only,"whole: first refresh",886,1500,146
+before,100000,media only,"whole: first refresh",812,1370,144
+before,100000,media only,"whole: first refresh",743,1060,142
+before,100000,media only,"whole: first refresh",693,940,141
+before,100000,media only,"whole: first refresh",677,970,139
+before,100000,media only,"whole: first refresh",914,1620,146
+before,100000,media only,"whole: first refresh",807,1320,144
+before,100000,media only,"whole: first refresh",736,1080,142
+before,100000,media only,"whole: first refresh",686,780,141
+before,100000,media only,"whole: first refresh",678,860,139
+before,100000,media only,"whole: first refresh",914,1600,146
+before,100000,media only,"whole: first refresh",769,1320,145
+before,100000,media only,"whole: first refresh",693,1110,142
+before,100000,media only,"whole: first refresh",674,790,141
+before,100000,media only,"whole: first refresh",669,870,139
+before,100000,media only,"whole: unchanged refresh",420,920,124
+before,100000,media only,"whole: unchanged refresh",309,500,122
+before,100000,media only,"whole: unchanged refresh",283,390,118
+before,100000,media only,"whole: unchanged refresh",272,360,117
+before,100000,media only,"whole: unchanged refresh",270,360,116
+before,100000,media only,"whole: unchanged refresh",354,620,124
+before,100000,media only,"whole: unchanged refresh",316,540,122
+before,100000,media only,"whole: unchanged refresh",282,410,118
+before,100000,media only,"whole: unchanged refresh",266,330,117
+before,100000,media only,"whole: unchanged refresh",259,310,116
+before,100000,media only,"whole: unchanged refresh",401,850,124
+before,100000,media only,"whole: unchanged refresh",318,480,122
+before,100000,media only,"whole: unchanged refresh",293,390,118
+before,100000,media only,"whole: unchanged refresh",279,360,117
+before,100000,media only,"whole: unchanged refresh",271,390,116
+before,100000,media only,"whole: unchanged refresh",373,800,124
+before,100000,media only,"whole: unchanged refresh",300,480,122
+before,100000,media only,"whole: unchanged refresh",258,340,118
+before,100000,media only,"whole: unchanged refresh",259,340,117
+before,100000,media only,"whole: unchanged refresh",250,300,116
+before,100000,media only,"whole: 100 files changed",442,1080,123
+before,100000,media only,"whole: 100 files changed",335,580,122
+before,100000,media only,"whole: 100 files changed",292,320,118
+before,100000,media only,"whole: 100 files changed",294,340,117
+before,100000,media only,"whole: 100 files changed",290,320,116
+before,100000,media only,"whole: 100 files changed",383,840,123
+before,100000,media only,"whole: 100 files changed",344,490,122
+before,100000,media only,"whole: 100 files changed",304,330,118
+before,100000,media only,"whole: 100 files changed",291,330,117
+before,100000,media only,"whole: 100 files changed",298,360,116
+before,100000,media only,"whole: 100 files changed",420,940,123
+before,100000,media only,"whole: 100 files changed",341,500,122
+before,100000,media only,"whole: 100 files changed",309,360,118
+before,100000,media only,"whole: 100 files changed",295,340,117
+before,100000,media only,"whole: 100 files changed",289,320,116
+before,100000,media only,"whole: 100 files changed",364,770,123
+before,100000,media only,"whole: 100 files changed",307,440,122
+before,100000,media only,"whole: 100 files changed",285,300,118
+before,100000,media only,"whole: 100 files changed",276,320,117
+before,100000,media only,"whole: 100 files changed",272,280,116
+before,100000,media only,"whole: 1% edited",454,1170,124
+before,100000,media only,"whole: 1% edited",379,610,123
+before,100000,media only,"whole: 1% edited",326,440,119
+before,100000,media only,"whole: 1% edited",318,390,118
+before,100000,media only,"whole: 1% edited",325,420,117
+before,100000,media only,"whole: 1% edited",391,930,124
+before,100000,media only,"whole: 1% edited",362,570,123
+before,100000,media only,"whole: 1% edited",324,420,119
+before,100000,media only,"whole: 1% edited",318,390,118
+before,100000,media only,"whole: 1% edited",323,340,117
+before,100000,media only,"whole: 1% edited",435,1010,124
+before,100000,media only,"whole: 1% edited",377,720,123
+before,100000,media only,"whole: 1% edited",329,430,119
+before,100000,media only,"whole: 1% edited",332,410,118
+before,100000,media only,"whole: 1% edited",335,420,117
+before,100000,media only,"whole: 1% edited",409,1050,124
+before,100000,media only,"whole: 1% edited",342,550,123
+before,100000,media only,"whole: 1% edited",319,410,119
+before,100000,media only,"whole: 1% edited",310,410,118
+before,100000,media only,"whole: 1% edited",294,360,117
+before,100000,media only,"whole: 1% renamed",431,900,124
+before,100000,media only,"whole: 1% renamed",376,550,123
+before,100000,media only,"whole: 1% renamed",323,370,119
+before,100000,media only,"whole: 1% renamed",325,390,118
+before,100000,media only,"whole: 1% renamed",321,360,117
+before,100000,media only,"whole: 1% renamed",370,630,124
+before,100000,media only,"whole: 1% renamed",387,590,123
+before,100000,media only,"whole: 1% renamed",324,390,119
+before,100000,media only,"whole: 1% renamed",311,340,118
+before,100000,media only,"whole: 1% renamed",316,380,117
+before,100000,media only,"whole: 1% renamed",413,640,124
+before,100000,media only,"whole: 1% renamed",374,570,123
+before,100000,media only,"whole: 1% renamed",336,390,119
+before,100000,media only,"whole: 1% renamed",327,360,118
+before,100000,media only,"whole: 1% renamed",321,360,117
+before,100000,media only,"whole: 1% renamed",373,610,124
+before,100000,media only,"whole: 1% renamed",359,560,123
+before,100000,media only,"whole: 1% renamed",303,360,119
+before,100000,media only,"whole: 1% renamed",309,330,118
+before,100000,media only,"whole: 1% renamed",304,330,117
+before,100000,media only,"whole: 1% deleted",386,690,123
+before,100000,media only,"whole: 1% deleted",359,570,120
+before,100000,media only,"whole: 1% deleted",316,430,118
+before,100000,media only,"whole: 1% deleted",349,580,117
+before,100000,media only,"whole: 1% deleted",303,380,115
+before,100000,media only,"whole: 1% deleted",362,550,123
+before,100000,media only,"whole: 1% deleted",357,630,120
+before,100000,media only,"whole: 1% deleted",300,370,118
+before,100000,media only,"whole: 1% deleted",304,380,117
+before,100000,media only,"whole: 1% deleted",300,320,115
+before,100000,media only,"whole: 1% deleted",368,740,123
+before,100000,media only,"whole: 1% deleted",353,570,120
+before,100000,media only,"whole: 1% deleted",334,440,118
+before,100000,media only,"whole: 1% deleted",307,380,117
+before,100000,media only,"whole: 1% deleted",306,370,115
+before,100000,media only,"whole: 1% deleted",347,630,123
+before,100000,media only,"whole: 1% deleted",327,580,120
+before,100000,media only,"whole: 1% deleted",293,350,118
+before,100000,media only,"whole: 1% deleted",289,350,117
+before,100000,media only,"whole: 1% deleted",282,360,115
+before,100000,media only,"stopped after the first files",6,0,0
+before,100000,media only,"stopped after the first files",1,0,0
+before,100000,media only,"stopped after the first files",1,0,0
+before,100000,media only,"stopped after the first files",0,0,0
+before,100000,media only,"stopped after the first files",1,0,0
+before,100000,media only,"stopped after the first files",4,0,0
+before,100000,media only,"stopped after the first files",2,0,0
+before,100000,media only,"stopped after the first files",1,0,0
+before,100000,media only,"stopped after the first files",1,0,0
+before,100000,media only,"stopped after the first files",1,0,0
+before,100000,media only,"stopped after the first files",6,0,0
+before,100000,media only,"stopped after the first files",1,0,0
+before,100000,media only,"stopped after the first files",0,0,0
+before,100000,media only,"stopped after the first files",1,0,0
+before,100000,media only,"stopped after the first files",1,0,0
+before,100000,media only,"stopped after the first files",4,0,0
+before,100000,media only,"stopped after the first files",0,0,0
+before,100000,media only,"stopped after the first files",1,0,0
+before,100000,media only,"stopped after the first files",1,0,0
+before,100000,media only,"stopped after the first files",1,0,0
+before,500000,media only,"media: volumes and marks",0,0,0
+before,500000,media only,"media: volumes and marks",0,0,0
+before,500000,media only,"media: volumes and marks",0,0,0
+before,500000,media only,"media: volumes and marks",0,0,0
+before,500000,media only,"media: volumes and marks",0,0,0
+before,500000,media only,"media: volumes and marks",0,0,0
+before,500000,media only,"media: full rows, in pages",833,1140,159
+before,500000,media only,"media: full rows, in pages",773,980,158
+before,500000,media only,"media: full rows, in pages",740,900,158
+before,500000,media only,"media: full rows, in pages",832,1110,158
+before,500000,media only,"media: full rows, in pages",780,1030,158
+before,500000,media only,"media: full rows, in pages",790,960,158
+before,500000,media only,"media: full rows, one query (before S4)",3096,3360,152
+before,500000,media only,"media: full rows, one query (before S4)",3115,3310,152
+before,500000,media only,"media: full rows, one query (before S4)",3021,3240,152
+before,500000,media only,"media: full rows, one query (before S4)",3161,3410,152
+before,500000,media only,"media: full rows, one query (before S4)",3152,3390,152
+before,500000,media only,"media: full rows, one query (before S4)",3142,3380,152
+before,500000,media only,"media: ids and generations",162,290,23
+before,500000,media only,"media: ids and generations",144,160,23
+before,500000,media only,"media: ids and generations",151,180,23
+before,500000,media only,"media: ids and generations",173,310,23
+before,500000,media only,"media: ids and generations",149,160,23
+before,500000,media only,"media: ids and generations",154,190,23
+before,500000,media only,"media: changes, none",53,60,0
+before,500000,media only,"media: changes, none",51,60,0
+before,500000,media only,"media: changes, none",52,60,0
+before,500000,media only,"media: changes, none",53,60,0
+before,500000,media only,"media: changes, none",51,40,0
+before,500000,media only,"media: changes, none",52,50,0
+before,500000,media only,"database: read known media rows",910,1280,216
+before,500000,media only,"database: read known media rows",907,1350,216
+before,500000,media only,"database: read known media rows",898,1330,216
+before,500000,media only,"database: read known media rows",951,1390,216
+before,500000,media only,"database: read known media rows",918,1410,216
+before,500000,media only,"database: read known media rows",918,1340,216
+before,500000,media only,"database: read the review ledger",1,0,0
+before,500000,media only,"database: read the review ledger",0,0,0
+before,500000,media only,"database: read the review ledger",0,0,0
+before,500000,media only,"database: read the review ledger",1,0,0
+before,500000,media only,"database: read the review ledger",0,0,0
+before,500000,media only,"database: read the review ledger",0,0,0
+before,500000,media only,"database: prepare a first media reading",1581,2810,152
+before,500000,media only,"database: prepare a first media reading",1493,1990,152
+before,500000,media only,"database: prepare a first media reading",1437,1670,151
+before,500000,media only,"database: prepare a first media reading",1638,2940,152
+before,500000,media only,"database: prepare a first media reading",1505,2220,151
+before,500000,media only,"database: prepare a first media reading",1526,1830,151
+before,500000,media only,"database: publish it",1307,1310,0
+before,500000,media only,"database: publish it",1320,1320,0
+before,500000,media only,"database: publish it",1322,1320,0
+before,500000,media only,"database: publish it",1355,1360,0
+before,500000,media only,"database: publish it",1362,1370,0
+before,500000,media only,"database: publish it",1389,1400,0
+before,500000,media only,"rules: classify everything",2073,3330,3876
+before,500000,media only,"rules: classify everything",1862,2360,3836
+before,500000,media only,"rules: classify everything",1958,2450,3836
+before,500000,media only,"rules: classify everything",2128,3530,3889
+before,500000,media only,"rules: classify everything",1917,2630,3848
+before,500000,media only,"rules: classify everything",1881,2400,3848
+before,500000,media only,"whole: reading only, nothing saved",1183,2240,588
+before,500000,media only,"whole: reading only, nothing saved",1164,2200,582
+before,500000,media only,"whole: reading only, nothing saved",1134,1980,577
+before,500000,media only,"whole: reading only, nothing saved",1251,2250,588
+before,500000,media only,"whole: reading only, nothing saved",1265,2450,582
+before,500000,media only,"whole: reading only, nothing saved",1189,2100,577
+before,500000,media only,"whole: first refresh",3550,4410,740
+before,500000,media only,"whole: first refresh",3476,4750,733
+before,500000,media only,"whole: first refresh",3442,4650,726
+before,500000,media only,"whole: first refresh",3680,4790,740
+before,500000,media only,"whole: first refresh",3822,5540,733
+before,500000,media only,"whole: first refresh",3593,4860,726
+before,500000,media only,"whole: unchanged refresh",1624,2670,613
+before,500000,media only,"whole: unchanged refresh",1542,2480,607
+before,500000,media only,"whole: unchanged refresh",1521,2240,601
+before,500000,media only,"whole: unchanged refresh",1648,2570,613
+before,500000,media only,"whole: unchanged refresh",1695,2540,607
+before,500000,media only,"whole: unchanged refresh",1577,2320,601
+before,500000,media only,"whole: 100 files changed",1683,2780,613
+before,500000,media only,"whole: 100 files changed",1697,2350,607
+before,500000,media only,"whole: 100 files changed",1668,2390,601
+before,500000,media only,"whole: 100 files changed",1751,2870,613
+before,500000,media only,"whole: 100 files changed",1804,2610,607
+before,500000,media only,"whole: 100 files changed",1777,2540,601
+before,500000,media only,"whole: 1% edited",1978,3030,617
+before,500000,media only,"whole: 1% edited",2014,2900,611
+before,500000,media only,"whole: 1% edited",1983,2710,605
+before,500000,media only,"whole: 1% edited",2029,2950,617
+before,500000,media only,"whole: 1% edited",2205,3180,611
+before,500000,media only,"whole: 1% edited",2047,2760,605
+before,500000,media only,"whole: 1% renamed",2035,3180,617
+before,500000,media only,"whole: 1% renamed",2076,2830,611
+before,500000,media only,"whole: 1% renamed",2048,2910,605
+before,500000,media only,"whole: 1% renamed",2132,3390,617
+before,500000,media only,"whole: 1% renamed",2068,2790,611
+before,500000,media only,"whole: 1% renamed",2097,2990,605
+before,500000,media only,"whole: 1% deleted",1723,2740,610
+before,500000,media only,"whole: 1% deleted",1697,2520,605
+before,500000,media only,"whole: 1% deleted",1741,2570,599
+before,500000,media only,"whole: 1% deleted",1804,2810,610
+before,500000,media only,"whole: 1% deleted",1809,2650,605
+before,500000,media only,"whole: 1% deleted",1757,2440,599
+before,500000,media only,"whole: first scan before S4",5173,6870,656
+before,500000,media only,"whole: first scan before S4",5098,6000,649
+before,500000,media only,"whole: first scan before S4",4999,5520,643
+before,500000,media only,"whole: first scan before S4",5470,7530,656
+before,500000,media only,"whole: first scan before S4",5216,6100,649
+before,500000,media only,"whole: first scan before S4",5263,6170,643
+before,500000,media only,"whole: unchanged scan before S4",38970,44020,14848
+before,500000,media only,"whole: unchanged scan before S4",39050,44370,14698
+before,500000,media only,"whole: unchanged scan before S4",37810,43810,14548
+before,500000,media only,"whole: unchanged scan before S4",40866,47120,14848
+before,500000,media only,"whole: unchanged scan before S4",40232,45360,14698
+before,500000,media only,"whole: unchanged scan before S4",39624,44690,14548
+before,500000,media only,"stopped after the first files",5,0,0
+before,500000,media only,"stopped after the first files",1,0,0
+before,500000,media only,"stopped after the first files",1,0,0
+before,500000,media only,"stopped after the first files",6,0,0
+before,500000,media only,"stopped after the first files",1,0,0
+before,500000,media only,"stopped after the first files",1,0,0
+before,20000,all files,"archives and copies: the first time",424,1440,874
+before,20000,all files,"archives and copies: the first time",512,1650,873
+before,20000,all files,"archives and copies: the first time",498,1630,875
+before,20000,all files,"archives and copies: the first time",529,1650,878
+before,20000,all files,"archives and copies: the first time",534,1660,874
+before,20000,all files,"archives and copies: again",186,610,428
+before,20000,all files,"archives and copies: again",183,490,424
+before,20000,all files,"archives and copies: again",220,560,423
+before,20000,all files,"archives and copies: again",144,430,423
+before,20000,all files,"archives and copies: again",142,360,423
+before,20000,all files,"archives and copies: again",142,420,423
+before,20000,all files,"archives and copies: again",147,430,423
+before,20000,all files,"archives and copies: again",141,190,420
+before,20000,all files,"archives and copies: again",136,140,420
+before,20000,all files,"archives and copies: again",141,150,420
+before,20000,all files,"archives and copies: again",183,560,427
+before,20000,all files,"archives and copies: again",222,670,427
+before,20000,all files,"archives and copies: again",186,560,429
+before,20000,all files,"archives and copies: again",189,570,427
+after,100000,all files,"whole: reading only, nothing saved",1027,2520,187
+after,100000,all files,"whole: reading only, nothing saved",773,1280,182
+after,100000,all files,"whole: reading only, nothing saved",740,1160,180
+after,100000,all files,"whole: reading only, nothing saved",715,960,178
+after,100000,all files,"whole: reading only, nothing saved",703,970,176
+after,100000,all files,"whole: reading only, nothing saved",1001,2470,191
+after,100000,all files,"whole: reading only, nothing saved",925,1430,188
+after,100000,all files,"whole: reading only, nothing saved",771,1270,185
+after,100000,all files,"whole: reading only, nothing saved",841,1030,183
+after,100000,all files,"whole: reading only, nothing saved",753,1020,181
+after,100000,all files,"whole: reading only, nothing saved",917,2150,188
+after,100000,all files,"whole: reading only, nothing saved",1048,1640,184
+after,100000,all files,"whole: reading only, nothing saved",681,1150,180
+after,100000,all files,"whole: reading only, nothing saved",661,900,178
+after,100000,all files,"whole: reading only, nothing saved",676,920,176
+after,100000,all files,"whole: reading only, nothing saved",1006,2460,188
+after,100000,all files,"whole: reading only, nothing saved",792,1240,183
+after,100000,all files,"whole: reading only, nothing saved",799,1340,180
+after,100000,all files,"whole: reading only, nothing saved",751,1040,178
+after,100000,all files,"whole: reading only, nothing saved",699,960,177
+after,100000,all files,"whole: reading only, nothing saved",686,940,184
+after,100000,all files,"whole: reading only, nothing saved",717,1910,183
+after,100000,all files,"whole: reading only, nothing saved",654,930,180
+after,100000,all files,"whole: reading only, nothing saved",641,970,189
+after,100000,all files,"whole: reading only, nothing saved",717,1870,187
+after,100000,all files,"whole: reading only, nothing saved",632,860,185
+after,100000,all files,"whole: first refresh",2154,3090,237
+after,100000,all files,"whole: first refresh",1878,2680,234
+after,100000,all files,"whole: first refresh",1671,2220,231
+after,100000,all files,"whole: first refresh",1647,2020,229
+after,100000,all files,"whole: first refresh",1628,1930,227
+after,100000,all files,"whole: first refresh",2080,2920,242
+after,100000,all files,"whole: first refresh",1931,2720,238
+after,100000,all files,"whole: first refresh",1853,2140,236
+after,100000,all files,"whole: first refresh",1900,2360,234
+after,100000,all files,"whole: first refresh",1938,2290,232
+after,100000,all files,"whole: first refresh",1956,3320,237
+after,100000,all files,"whole: first refresh",1669,2320,234
+after,100000,all files,"whole: first refresh",1713,2090,231
+after,100000,all files,"whole: first refresh",1579,2000,229
+after,100000,all files,"whole: first refresh",1598,1910,227
+after,100000,all files,"whole: first refresh",2241,3900,237
+after,100000,all files,"whole: first refresh",1853,2700,234
+after,100000,all files,"whole: first refresh",2000,2460,231
+after,100000,all files,"whole: first refresh",1726,2090,229
+after,100000,all files,"whole: first refresh",1633,1950,227
+after,100000,all files,"whole: first refresh",1644,2250,237
+after,100000,all files,"whole: first refresh",1568,2690,234
+after,100000,all files,"whole: first refresh",1518,1880,232
+after,100000,all files,"whole: first refresh",1560,2330,241
+after,100000,all files,"whole: first refresh",1544,2280,239
+after,100000,all files,"whole: first refresh",1487,1850,236
+after,100000,all files,"whole: unchanged refresh",1631,2810,239
+after,100000,all files,"whole: unchanged refresh",1503,1950,225
+after,100000,all files,"whole: unchanged refresh",1385,1680,224
+after,100000,all files,"whole: unchanged refresh",1372,1680,221
+after,100000,all files,"whole: unchanged refresh",1310,1550,219
+after,100000,all files,"whole: unchanged refresh",1637,2750,244
+after,100000,all files,"whole: unchanged refresh",1520,2130,232
+after,100000,all files,"whole: unchanged refresh",1486,1820,228
+after,100000,all files,"whole: unchanged refresh",1542,1800,226
+after,100000,all files,"whole: unchanged refresh",1627,1900,224
+after,100000,all files,"whole: unchanged refresh",1577,2640,240
+after,100000,all files,"whole: unchanged refresh",1343,1740,228
+after,100000,all files,"whole: unchanged refresh",1343,1640,226
+after,100000,all files,"whole: unchanged refresh",1503,1790,224
+after,100000,all files,"whole: unchanged refresh",1319,1560,221
+after,100000,all files,"whole: unchanged refresh",1746,3050,240
+after,100000,all files,"whole: unchanged refresh",1558,2040,226
+after,100000,all files,"whole: unchanged refresh",1683,2040,224
+after,100000,all files,"whole: unchanged refresh",1404,1680,221
+after,100000,all files,"whole: unchanged refresh",1284,1510,219
+after,100000,all files,"whole: unchanged refresh",1350,2730,235
+after,100000,all files,"whole: unchanged refresh",1321,2230,226
+after,100000,all files,"whole: unchanged refresh",1268,1470,224
+after,100000,all files,"whole: unchanged refresh",1286,2380,238
+after,100000,all files,"whole: unchanged refresh",1334,2370,230
+after,100000,all files,"whole: unchanged refresh",1220,1500,229
+after,100000,all files,"whole: 100 files changed",1862,4000,237
+after,100000,all files,"whole: 100 files changed",1691,1840,227
+after,100000,all files,"whole: 100 files changed",1504,1670,225
+after,100000,all files,"whole: 100 files changed",1540,1650,223
+after,100000,all files,"whole: 100 files changed",1542,1670,221
+after,100000,all files,"whole: 100 files changed",1971,3670,242
+after,100000,all files,"whole: 100 files changed",1686,1970,232
+after,100000,all files,"whole: 100 files changed",1534,1770,229
+after,100000,all files,"whole: 100 files changed",1698,1930,227
+after,100000,all files,"whole: 100 files changed",1959,2130,225
+after,100000,all files,"whole: 100 files changed",1835,3970,241
+after,100000,all files,"whole: 100 files changed",1498,1770,229
+after,100000,all files,"whole: 100 files changed",1506,1650,227
+after,100000,all files,"whole: 100 files changed",1573,1700,225
+after,100000,all files,"whole: 100 files changed",1492,1660,223
+after,100000,all files,"whole: 100 files changed",1942,4320,240
+after,100000,all files,"whole: 100 files changed",1744,2020,227
+after,100000,all files,"whole: 100 files changed",1662,1840,225
+after,100000,all files,"whole: 100 files changed",1586,1720,223
+after,100000,all files,"whole: 100 files changed",1509,1610,221
+after,100000,all files,"whole: 100 files changed",1430,2700,234
+after,100000,all files,"whole: 100 files changed",1414,1750,227
+after,100000,all files,"whole: 100 files changed",1358,1640,225
+after,100000,all files,"whole: 100 files changed",1445,2730,239
+after,100000,all files,"whole: 100 files changed",1484,1730,232
+after,100000,all files,"whole: 100 files changed",1430,1620,230
+after,100000,all files,"whole: 1% edited",1849,2710,232
+after,100000,all files,"whole: 1% edited",1844,2140,229
+after,100000,all files,"whole: 1% edited",1729,2060,227
+after,100000,all files,"whole: 1% edited",1862,2180,225
+after,100000,all files,"whole: 1% edited",1744,2100,223
+after,100000,all files,"whole: 1% edited",1912,2920,236
+after,100000,all files,"whole: 1% edited",2099,2460,235
+after,100000,all files,"whole: 1% edited",1925,2260,232
+after,100000,all files,"whole: 1% edited",2008,2120,230
+after,100000,all files,"whole: 1% edited",1960,2270,227
+after,100000,all files,"whole: 1% edited",1820,2600,231
+after,100000,all files,"whole: 1% edited",1757,2070,232
+after,100000,all files,"whole: 1% edited",1721,1950,230
+after,100000,all files,"whole: 1% edited",1816,2070,228
+after,100000,all files,"whole: 1% edited",1653,1960,225
+after,100000,all files,"whole: 1% edited",1855,2600,232
+after,100000,all files,"whole: 1% edited",1964,2200,230
+after,100000,all files,"whole: 1% edited",1857,2170,228
+after,100000,all files,"whole: 1% edited",1719,2000,225
+after,100000,all files,"whole: 1% edited",1736,2120,223
+after,100000,all files,"whole: 1% edited",1542,1980,232
+after,100000,all files,"whole: 1% edited",1638,1980,230
+after,100000,all files,"whole: 1% edited",1616,1900,228
+after,100000,all files,"whole: 1% edited",1519,2050,236
+after,100000,all files,"whole: 1% edited",1613,1920,235
+after,100000,all files,"whole: 1% edited",1598,1880,232
+after,100000,all files,"whole: 1% renamed",2102,3030,251
+after,100000,all files,"whole: 1% renamed",2002,2330,245
+after,100000,all files,"whole: 1% renamed",1846,2130,243
+after,100000,all files,"whole: 1% renamed",1909,2290,240
+after,100000,all files,"whole: 1% renamed",1763,1990,238
+after,100000,all files,"whole: 1% renamed",2183,3250,257
+after,100000,all files,"whole: 1% renamed",2276,2620,250
+after,100000,all files,"whole: 1% renamed",2159,2390,248
+after,100000,all files,"whole: 1% renamed",2140,2480,245
+after,100000,all files,"whole: 1% renamed",2315,2580,243
+after,100000,all files,"whole: 1% renamed",2050,2840,251
+after,100000,all files,"whole: 1% renamed",1830,2250,247
+after,100000,all files,"whole: 1% renamed",1812,2200,245
+after,100000,all files,"whole: 1% renamed",1908,2230,243
+after,100000,all files,"whole: 1% renamed",1867,2110,241
+after,100000,all files,"whole: 1% renamed",2136,2990,251
+after,100000,all files,"whole: 1% renamed",2157,2650,245
+after,100000,all files,"whole: 1% renamed",2015,2450,243
+after,100000,all files,"whole: 1% renamed",1879,2200,240
+after,100000,all files,"whole: 1% renamed",1880,2150,239
+after,100000,all files,"whole: 1% renamed",1773,2420,251
+after,100000,all files,"whole: 1% renamed",1770,2040,246
+after,100000,all files,"whole: 1% renamed",1756,1990,244
+after,100000,all files,"whole: 1% renamed",1725,2330,256
+after,100000,all files,"whole: 1% renamed",1805,2140,251
+after,100000,all files,"whole: 1% renamed",1746,2080,248
+after,100000,all files,"whole: 1% deleted",1909,2440,245
+after,100000,all files,"whole: 1% deleted",1875,2240,240
+after,100000,all files,"whole: 1% deleted",1790,2070,238
+after,100000,all files,"whole: 1% deleted",1740,1980,235
+after,100000,all files,"whole: 1% deleted",1830,2110,234
+after,100000,all files,"whole: 1% deleted",2125,2780,250
+after,100000,all files,"whole: 1% deleted",2034,2390,246
+after,100000,all files,"whole: 1% deleted",1888,2260,243
+after,100000,all files,"whole: 1% deleted",1963,2190,240
+after,100000,all files,"whole: 1% deleted",2185,2420,237
+after,100000,all files,"whole: 1% deleted",1900,2560,245
+after,100000,all files,"whole: 1% deleted",1767,2090,242
+after,100000,all files,"whole: 1% deleted",1796,2070,240
+after,100000,all files,"whole: 1% deleted",1820,2050,238
+after,100000,all files,"whole: 1% deleted",1735,1960,235
+after,100000,all files,"whole: 1% deleted",1999,2640,245
+after,100000,all files,"whole: 1% deleted",2174,2640,240
+after,100000,all files,"whole: 1% deleted",1892,2070,238
+after,100000,all files,"whole: 1% deleted",1843,1970,236
+after,100000,all files,"whole: 1% deleted",1742,1870,233
+after,100000,all files,"whole: 1% deleted",1636,2110,245
+after,100000,all files,"whole: 1% deleted",1656,2300,241
+after,100000,all files,"whole: 1% deleted",1706,1960,238
+after,100000,all files,"whole: 1% deleted",1592,2100,250
+after,100000,all files,"whole: 1% deleted",1639,2270,245
+after,100000,all files,"whole: 1% deleted",1665,1810,243
+after,100000,all files,"stopped after the first files",11,0,0
+after,100000,all files,"stopped after the first files",1,0,0
+after,100000,all files,"stopped after the first files",1,0,0
+after,100000,all files,"stopped after the first files",1,0,0
+after,100000,all files,"stopped after the first files",1,0,0
+after,100000,all files,"stopped after the first files",8,0,0
+after,100000,all files,"stopped after the first files",2,0,0
+after,100000,all files,"stopped after the first files",3,0,0
+after,100000,all files,"stopped after the first files",2,0,0
+after,100000,all files,"stopped after the first files",1,0,0
+after,100000,all files,"stopped after the first files",9,0,0
+after,100000,all files,"stopped after the first files",2,0,0
+after,100000,all files,"stopped after the first files",1,0,0
+after,100000,all files,"stopped after the first files",1,0,0
+after,100000,all files,"stopped after the first files",2,0,0
+after,100000,all files,"stopped after the first files",12,0,0
+after,100000,all files,"stopped after the first files",2,0,0
+after,100000,all files,"stopped after the first files",1,0,0
+after,100000,all files,"stopped after the first files",1,0,0
+after,100000,all files,"stopped after the first files",1,0,0
+after,100000,all files,"stopped after the first files",7,0,0
+after,100000,all files,"stopped after the first files",1,0,0
+after,100000,all files,"stopped after the first files",1,0,0
+after,100000,all files,"stopped after the first files",8,0,0
+after,100000,all files,"stopped after the first files",1,0,0
+after,100000,all files,"stopped after the first files",1,0,0
+after,100000,all files,"media: volumes and marks",1,10,0
+after,100000,all files,"media: volumes and marks",0,0,0
+after,100000,all files,"media: volumes and marks",0,0,0
+after,100000,all files,"media: volumes and marks",2,0,0
+after,100000,all files,"media: volumes and marks",0,0,0
+after,100000,all files,"media: volumes and marks",0,0,0
+after,100000,all files,"media: full rows, in pages",196,410,31
+after,100000,all files,"media: full rows, in pages",194,330,31
+after,100000,all files,"media: full rows, in pages",176,230,31
+after,100000,all files,"media: full rows, in pages",191,370,31
+after,100000,all files,"media: full rows, in pages",183,270,31
+after,100000,all files,"media: full rows, in pages",171,280,31
+after,100000,all files,"media: full rows, one query (before S4)",218,270,30
+after,100000,all files,"media: full rows, one query (before S4)",216,220,30
+after,100000,all files,"media: full rows, one query (before S4)",216,220,30
+after,100000,all files,"media: full rows, one query (before S4)",221,270,30
+after,100000,all files,"media: full rows, one query (before S4)",217,220,30
+after,100000,all files,"media: full rows, one query (before S4)",215,210,30
+after,100000,all files,"media: ids and generations",42,70,4
+after,100000,all files,"media: ids and generations",37,50,4
+after,100000,all files,"media: ids and generations",34,50,4
+after,100000,all files,"media: ids and generations",44,90,4
+after,100000,all files,"media: ids and generations",36,40,4
+after,100000,all files,"media: ids and generations",35,30,4
+after,100000,all files,"media: changes, none",13,30,0
+after,100000,all files,"media: changes, none",12,20,0
+after,100000,all files,"media: changes, none",11,10,0
+after,100000,all files,"media: changes, none",14,30,0
+after,100000,all files,"media: changes, none",12,10,0
+after,100000,all files,"media: changes, none",12,20,0
+after,100000,all files,"folders: walk",428,1040,114
+after,100000,all files,"folders: walk",381,640,114
+after,100000,all files,"folders: walk",403,640,114
+after,100000,all files,"folders: walk",449,1100,119
+after,100000,all files,"folders: walk",382,610,119
+after,100000,all files,"folders: walk",370,580,118
+after,100000,all files,"database: read known media rows",260,350,50
+after,100000,all files,"database: read known media rows",210,270,44
+after,100000,all files,"database: read known media rows",205,230,44
+after,100000,all files,"database: read known media rows",258,350,50
+after,100000,all files,"database: read known media rows",206,230,44
+after,100000,all files,"database: read known media rows",197,240,44
+after,100000,all files,"database: read known walked rows by key",812,1110,53
+after,100000,all files,"database: read known walked rows by key",594,850,51
+after,100000,all files,"database: read known walked rows by key",558,790,51
+after,100000,all files,"database: read known walked rows by key",832,1180,53
+after,100000,all files,"database: read known walked rows by key",574,780,51
+after,100000,all files,"database: read known walked rows by key",495,710,51
+after,100000,all files,"database: read the review ledger",1,0,0
+after,100000,all files,"database: read the review ledger",1,0,0
+after,100000,all files,"database: read the review ledger",0,0,0
+after,100000,all files,"database: read the review ledger",1,0,0
+after,100000,all files,"database: read the review ledger",1,0,0
+after,100000,all files,"database: read the review ledger",0,0,0
+after,100000,all files,"database: prepare a first media reading",522,780,27
+after,100000,all files,"database: prepare a first media reading",508,740,27
+after,100000,all files,"database: prepare a first media reading",459,550,27
+after,100000,all files,"database: prepare a first media reading",515,690,27
+after,100000,all files,"database: prepare a first media reading",488,790,27
+after,100000,all files,"database: prepare a first media reading",450,530,27
+after,100000,all files,"database: publish it",4,0,0
+after,100000,all files,"database: publish it",3,0,0
+after,100000,all files,"database: publish it",3,10,0
+after,100000,all files,"database: publish it",3,10,0
+after,100000,all files,"database: publish it",2,0,0
+after,100000,all files,"database: publish it",2,0,0
+after,100000,all files,"rules: classify everything",669,1790,799
+after,100000,all files,"rules: classify everything",378,520,756
+after,100000,all files,"rules: classify everything",378,500,756
+after,100000,all files,"rules: classify everything",610,1560,765
+after,100000,all files,"rules: classify everything",372,490,723
+after,100000,all files,"rules: classify everything",379,490,723
+after,100000,all files,"whole: first scan before S4",1398,2630,228
+after,100000,all files,"whole: first scan before S4",1325,1610,225
+after,100000,all files,"whole: first scan before S4",1335,1520,223
+after,100000,all files,"whole: first scan before S4",1342,2610,232
+after,100000,all files,"whole: first scan before S4",1272,1550,229
+after,100000,all files,"whole: first scan before S4",1283,1530,227
+after,100000,all files,"whole: unchanged scan before S4",8903,10320,3054
+after,100000,all files,"whole: unchanged scan before S4",8576,9120,3023
+after,100000,all files,"whole: unchanged scan before S4",8516,8990,2992
+after,100000,all files,"whole: unchanged scan before S4",8889,10770,3059
+after,100000,all files,"whole: unchanged scan before S4",8660,9800,3027
+after,100000,all files,"whole: unchanged scan before S4",8680,9700,2997
+after,250000,all files,"media: volumes and marks",0,0,0
+after,250000,all files,"media: volumes and marks",0,0,0
+after,250000,all files,"media: volumes and marks",0,0,0
+after,250000,all files,"media: volumes and marks",0,10,0
+after,250000,all files,"media: volumes and marks",0,0,0
+after,250000,all files,"media: volumes and marks",0,0,0
+after,250000,all files,"media: full rows, in pages",462,720,79
+after,250000,all files,"media: full rows, in pages",470,670,79
+after,250000,all files,"media: full rows, in pages",426,500,79
+after,250000,all files,"media: full rows, in pages",419,570,79
+after,250000,all files,"media: full rows, in pages",387,600,79
+after,250000,all files,"media: full rows, in pages",362,400,79
+after,250000,all files,"media: full rows, one query (before S4)",940,1090,77
+after,250000,all files,"media: full rows, one query (before S4)",966,1110,77
+after,250000,all files,"media: full rows, one query (before S4)",961,1080,77
+after,250000,all files,"media: full rows, one query (before S4)",882,1030,77
+after,250000,all files,"media: full rows, one query (before S4)",892,1020,77
+after,250000,all files,"media: full rows, one query (before S4)",887,930,77
+after,250000,all files,"media: ids and generations",95,200,11
+after,250000,all files,"media: ids and generations",84,90,11
+after,250000,all files,"media: ids and generations",82,110,11
+after,250000,all files,"media: ids and generations",85,170,11
+after,250000,all files,"media: ids and generations",73,80,11
+after,250000,all files,"media: ids and generations",73,130,11
+after,250000,all files,"media: changes, none",29,50,0
+after,250000,all files,"media: changes, none",27,20,0
+after,250000,all files,"media: changes, none",27,30,0
+after,250000,all files,"media: changes, none",27,30,0
+after,250000,all files,"media: changes, none",26,20,0
+after,250000,all files,"media: changes, none",25,30,0
+after,250000,all files,"folders: walk",1215,2480,286
+after,250000,all files,"folders: walk",1041,1470,284
+after,250000,all files,"folders: walk",1170,1630,285
+after,250000,all files,"folders: walk",1046,2100,285
+after,250000,all files,"folders: walk",991,1440,285
+after,250000,all files,"folders: walk",1006,1470,285
+after,250000,all files,"database: read known media rows",624,1430,121
+after,250000,all files,"database: read known media rows",524,720,110
+after,250000,all files,"database: read known media rows",516,630,109
+after,250000,all files,"database: read known media rows",633,1260,117
+after,250000,all files,"database: read known media rows",466,580,110
+after,250000,all files,"database: read known media rows",454,570,110
+after,250000,all files,"database: read known walked rows by key",2056,3120,130
+after,250000,all files,"database: read known walked rows by key",1429,1700,128
+after,250000,all files,"database: read known walked rows by key",1551,1630,128
+after,250000,all files,"database: read known walked rows by key",1870,2660,130
+after,250000,all files,"database: read known walked rows by key",1184,1350,128
+after,250000,all files,"database: read known walked rows by key",1180,1280,128
+after,250000,all files,"database: read the review ledger",0,0,0
+after,250000,all files,"database: read the review ledger",0,0,0
+after,250000,all files,"database: read the review ledger",1,0,0
+after,250000,all files,"database: read the review ledger",0,0,0
+after,250000,all files,"database: read the review ledger",0,10,0
+after,250000,all files,"database: read the review ledger",0,0,0
+after,250000,all files,"database: prepare a first media reading",1260,1940,68
+after,250000,all files,"database: prepare a first media reading",1198,1500,68
+after,250000,all files,"database: prepare a first media reading",1183,1430,68
+after,250000,all files,"database: prepare a first media reading",1153,1660,68
+after,250000,all files,"database: prepare a first media reading",1092,1360,68
+after,250000,all files,"database: prepare a first media reading",1069,1230,68
+after,250000,all files,"database: publish it",3,10,0
+after,250000,all files,"database: publish it",2,0,0
+after,250000,all files,"database: publish it",3,0,0
+after,250000,all files,"database: publish it",2,0,0
+after,250000,all files,"database: publish it",2,0,0
+after,250000,all files,"database: publish it",1,0,0
+after,250000,all files,"rules: classify everything",1284,2600,1850
+after,250000,all files,"rules: classify everything",1027,1440,1810
+after,250000,all files,"rules: classify everything",1187,1420,1810
+after,250000,all files,"rules: classify everything",1195,2360,1903
+after,250000,all files,"rules: classify everything",896,1260,1859
+after,250000,all files,"rules: classify everything",909,1250,1859
+after,250000,all files,"whole: reading only, nothing saved",1891,2680,459
+after,250000,all files,"whole: reading only, nothing saved",1796,2650,454
+after,250000,all files,"whole: reading only, nothing saved",1834,2770,449
+after,250000,all files,"whole: reading only, nothing saved",1681,2330,459
+after,250000,all files,"whole: reading only, nothing saved",1792,3620,455
+after,250000,all files,"whole: reading only, nothing saved",1686,2370,450
+after,250000,all files,"whole: first refresh",4582,5350,590
+after,250000,all files,"whole: first refresh",4260,5050,584
+after,250000,all files,"whole: first refresh",4449,5010,578
+after,250000,all files,"whole: first refresh",4051,5030,590
+after,250000,all files,"whole: first refresh",4014,4890,584
+after,250000,all files,"whole: first refresh",4074,4730,579
+after,250000,all files,"whole: unchanged refresh",3657,5580,577
+after,250000,all files,"whole: unchanged refresh",3419,4260,565
+after,250000,all files,"whole: unchanged refresh",3649,4370,558
+after,250000,all files,"whole: unchanged refresh",3179,4700,583
+after,250000,all files,"whole: unchanged refresh",3158,3960,564
+after,250000,all files,"whole: unchanged refresh",3240,3910,559
+after,250000,all files,"whole: 100 files changed",4117,5980,579
+after,250000,all files,"whole: 100 files changed",3767,4510,566
+after,250000,all files,"whole: 100 files changed",4120,5000,561
+after,250000,all files,"whole: 100 files changed",3602,5200,579
+after,250000,all files,"whole: 100 files changed",3488,4200,566
+after,250000,all files,"whole: 100 files changed",3562,4450,561
+after,250000,all files,"whole: 1% edited",4211,5580,583
+after,250000,all files,"whole: 1% edited",4353,5190,575
+after,250000,all files,"whole: 1% edited",4232,5170,568
+after,250000,all files,"whole: 1% edited",3812,5180,578
+after,250000,all files,"whole: 1% edited",3878,4790,575
+after,250000,all files,"whole: 1% edited",4095,4810,569
+after,250000,all files,"whole: 1% renamed",4781,6150,626
+after,250000,all files,"whole: 1% renamed",4848,5620,612
+after,250000,all files,"whole: 1% renamed",4697,5410,608
+after,250000,all files,"whole: 1% renamed",4297,5410,627
+after,250000,all files,"whole: 1% renamed",4325,5160,613
+after,250000,all files,"whole: 1% renamed",4412,5350,608
+after,250000,all files,"whole: 1% deleted",4704,6090,612
+after,250000,all files,"whole: 1% deleted",4391,5200,600
+after,250000,all files,"whole: 1% deleted",4791,5730,595
+after,250000,all files,"whole: 1% deleted",4142,5200,613
+after,250000,all files,"whole: 1% deleted",4044,4690,601
+after,250000,all files,"whole: 1% deleted",4174,4830,595
+after,250000,all files,"whole: first scan before S4",4400,6500,570
+after,250000,all files,"whole: first scan before S4",4129,4850,562
+after,250000,all files,"whole: first scan before S4",4048,4720,557
+after,250000,all files,"whole: first scan before S4",3929,5500,570
+after,250000,all files,"whole: first scan before S4",3726,4400,563
+after,250000,all files,"whole: first scan before S4",3753,4470,558
+after,250000,all files,"whole: unchanged scan before S4",22374,25600,7635
+after,250000,all files,"whole: unchanged scan before S4",21724,24910,7558
+after,250000,all files,"whole: unchanged scan before S4",22604,25520,7481
+after,250000,all files,"whole: unchanged scan before S4",21095,24120,7635
+after,250000,all files,"whole: unchanged scan before S4",20936,24120,7558
+after,250000,all files,"whole: unchanged scan before S4",20807,23560,7481
+after,250000,all files,"stopped after the first files",8,0,0
+after,250000,all files,"stopped after the first files",2,0,0
+after,250000,all files,"stopped after the first files",1,0,0
+after,250000,all files,"stopped after the first files",6,0,0
+after,250000,all files,"stopped after the first files",2,0,0
+after,250000,all files,"stopped after the first files",1,0,0
+after,500000,all files,"media: volumes and marks",1,0,0
+after,500000,all files,"media: volumes and marks",0,0,0
+after,500000,all files,"media: volumes and marks",0,0,0
+after,500000,all files,"media: volumes and marks",0,0,0
+after,500000,all files,"media: volumes and marks",0,0,0
+after,500000,all files,"media: volumes and marks",0,0,0
+after,500000,all files,"media: full rows, in pages",792,1210,159
+after,500000,all files,"media: full rows, in pages",757,1060,158
+after,500000,all files,"media: full rows, in pages",711,900,158
+after,500000,all files,"media: full rows, in pages",799,1540,159
+after,500000,all files,"media: full rows, in pages",788,1200,159
+after,500000,all files,"media: full rows, in pages",742,880,158
+after,500000,all files,"media: full rows, one query (before S4)",3071,3290,152
+after,500000,all files,"media: full rows, one query (before S4)",3039,3210,152
+after,500000,all files,"media: full rows, one query (before S4)",3023,3210,152
+after,500000,all files,"media: full rows, one query (before S4)",3411,3480,152
+after,500000,all files,"media: full rows, one query (before S4)",3252,3440,152
+after,500000,all files,"media: full rows, one query (before S4)",3159,3350,152
+after,500000,all files,"media: ids and generations",161,300,23
+after,500000,all files,"media: ids and generations",147,160,23
+after,500000,all files,"media: ids and generations",143,160,23
+after,500000,all files,"media: ids and generations",156,270,23
+after,500000,all files,"media: ids and generations",151,160,23
+after,500000,all files,"media: ids and generations",152,180,23
+after,500000,all files,"media: changes, none",52,60,0
+after,500000,all files,"media: changes, none",51,60,0
+after,500000,all files,"media: changes, none",51,40,0
+after,500000,all files,"media: changes, none",53,60,0
+after,500000,all files,"media: changes, none",53,60,0
+after,500000,all files,"media: changes, none",52,50,0
+after,500000,all files,"folders: walk",2289,4070,573
+after,500000,all files,"folders: walk",2314,3770,573
+after,500000,all files,"folders: walk",2308,3340,573
+after,500000,all files,"folders: walk",2381,4310,575
+after,500000,all files,"folders: walk",2442,3650,574
+after,500000,all files,"folders: walk",2455,3500,574
+after,500000,all files,"database: read known media rows",1122,1880,227
+after,500000,all files,"database: read known media rows",1003,1470,220
+after,500000,all files,"database: read known media rows",991,1440,220
+after,500000,all files,"database: read known media rows",1081,1620,229
+after,500000,all files,"database: read known media rows",984,1250,220
+after,500000,all files,"database: read known media rows",987,1290,220
+after,500000,all files,"database: read known walked rows by key",3431,3970,259
+after,500000,all files,"database: read known walked rows by key",2504,2770,257
+after,500000,all files,"database: read known walked rows by key",2471,2550,257
+after,500000,all files,"database: read known walked rows by key",3487,4080,259
+after,500000,all files,"database: read known walked rows by key",2479,2720,257
+after,500000,all files,"database: read known walked rows by key",2503,2590,257
+after,500000,all files,"database: read the review ledger",0,0,0
+after,500000,all files,"database: read the review ledger",0,0,0
+after,500000,all files,"database: read the review ledger",0,0,0
+after,500000,all files,"database: read the review ledger",0,0,0
+after,500000,all files,"database: read the review ledger",0,0,0
+after,500000,all files,"database: read the review ledger",0,0,0
+after,500000,all files,"database: prepare a first media reading",2240,2860,136
+after,500000,all files,"database: prepare a first media reading",2185,2340,136
+after,500000,all files,"database: prepare a first media reading",2135,2250,136
+after,500000,all files,"database: prepare a first media reading",2291,3150,136
+after,500000,all files,"database: prepare a first media reading",2220,2390,136
+after,500000,all files,"database: prepare a first media reading",2197,2290,136
+after,500000,all files,"database: publish it",2,0,0
+after,500000,all files,"database: publish it",2,0,0
+after,500000,all files,"database: publish it",2,0,0
+after,500000,all files,"database: publish it",2,10,0
+after,500000,all files,"database: publish it",2,10,0
+after,500000,all files,"database: publish it",2,0,0
+after,500000,all files,"rules: classify everything",2096,3510,3794
+after,500000,all files,"rules: classify everything",1924,2530,3750
+after,500000,all files,"rules: classify everything",1926,2510,3750
+after,500000,all files,"rules: classify everything",2160,3870,3796
+after,500000,all files,"rules: classify everything",1911,2510,3750
+after,500000,all files,"rules: classify everything",1876,2480,3750
+after,500000,all files,"whole: reading only, nothing saved",3807,5600,921
+after,500000,all files,"whole: reading only, nothing saved",3819,5580,914
+after,500000,all files,"whole: reading only, nothing saved",3674,5100,905
+after,500000,all files,"whole: reading only, nothing saved",3781,5530,922
+after,500000,all files,"whole: reading only, nothing saved",3686,5150,914
+after,500000,all files,"whole: reading only, nothing saved",3672,5170,905
+after,500000,all files,"whole: first refresh",8935,11080,1184
+after,500000,all files,"whole: first refresh",8740,10680,1173
+after,500000,all files,"whole: first refresh",8552,9970,1162
+after,500000,all files,"whole: first refresh",8858,11210,1185
+after,500000,all files,"whole: first refresh",8687,10340,1174
+after,500000,all files,"whole: first refresh",8553,10010,1163
+after,500000,all files,"whole: unchanged refresh",7053,9590,1148
+after,500000,all files,"whole: unchanged refresh",6912,9060,1129
+after,500000,all files,"whole: unchanged refresh",6798,8410,1118
+after,500000,all files,"whole: unchanged refresh",6788,9720,1149
+after,500000,all files,"whole: unchanged refresh",6805,8650,1129
+after,500000,all files,"whole: unchanged refresh",6803,8300,1119
+after,500000,all files,"whole: 100 files changed",7789,10750,1150
+after,500000,all files,"whole: 100 files changed",7649,9470,1130
+after,500000,all files,"whole: 100 files changed",7546,8760,1120
+after,500000,all files,"whole: 100 files changed",7656,10840,1152
+after,500000,all files,"whole: 100 files changed",7519,8860,1131
+after,500000,all files,"whole: 100 files changed",7617,9420,1122
+after,500000,all files,"whole: 1% edited",8236,10430,1156
+after,500000,all files,"whole: 1% edited",8545,9620,1148
+after,500000,all files,"whole: 1% edited",8303,9860,1137
+after,500000,all files,"whole: 1% edited",8092,10060,1157
+after,500000,all files,"whole: 1% edited",8573,10740,1150
+after,500000,all files,"whole: 1% edited",8369,10220,1138
+after,500000,all files,"whole: 1% renamed",9533,12300,1249
+after,500000,all files,"whole: 1% renamed",9343,11330,1226
+after,500000,all files,"whole: 1% renamed",9381,10970,1216
+after,500000,all files,"whole: 1% renamed",9173,12260,1253
+after,500000,all files,"whole: 1% renamed",9238,10850,1227
+after,500000,all files,"whole: 1% renamed",9091,10540,1216
+after,500000,all files,"whole: 1% deleted",8834,10600,1224
+after,500000,all files,"whole: 1% deleted",8697,10610,1201
+after,500000,all files,"whole: 1% deleted",8670,10350,1189
+after,500000,all files,"whole: 1% deleted",8671,10610,1225
+after,500000,all files,"whole: 1% deleted",8655,10400,1203
+after,500000,all files,"whole: 1% deleted",8284,9740,1190
+after,500000,all files,"whole: first scan before S4",9513,12470,1140
+after,500000,all files,"whole: first scan before S4",9513,11110,1127
+after,500000,all files,"whole: first scan before S4",9516,11280,1116
+after,500000,all files,"whole: first scan before S4",9683,12910,1140
+after,500000,all files,"whole: first scan before S4",9488,11280,1128
+after,500000,all files,"whole: first scan before S4",9087,10880,1117
+after,500000,all files,"whole: unchanged scan before S4",44757,52970,15271
+after,500000,all files,"whole: unchanged scan before S4",43923,51440,15117
+after,500000,all files,"whole: unchanged scan before S4",43051,50780,14963
+after,500000,all files,"whole: unchanged scan before S4",42799,51030,15272
+after,500000,all files,"whole: unchanged scan before S4",42748,51120,15118
+after,500000,all files,"whole: unchanged scan before S4",41288,48890,14964
+after,500000,all files,"stopped after the first files",8,0,0
+after,500000,all files,"stopped after the first files",1,0,0
+after,500000,all files,"stopped after the first files",1,0,0
+after,500000,all files,"stopped after the first files",7,0,0
+after,500000,all files,"stopped after the first files",1,0,0
+after,500000,all files,"stopped after the first files",1,0,0
+after,100000,media only,"whole: reading only, nothing saved",265,620,62
+after,100000,media only,"whole: reading only, nothing saved",223,350,62
+after,100000,media only,"whole: reading only, nothing saved",199,390,61
+after,100000,media only,"whole: reading only, nothing saved",195,220,60
+after,100000,media only,"whole: reading only, nothing saved",184,250,60
+after,100000,media only,"whole: reading only, nothing saved",282,720,62
+after,100000,media only,"whole: reading only, nothing saved",216,370,62
+after,100000,media only,"whole: reading only, nothing saved",196,320,61
+after,100000,media only,"whole: reading only, nothing saved",189,210,60
+after,100000,media only,"whole: reading only, nothing saved",181,230,60
+after,100000,media only,"whole: reading only, nothing saved",262,630,62
+after,100000,media only,"whole: reading only, nothing saved",212,390,62
+after,100000,media only,"whole: reading only, nothing saved",197,320,61
+after,100000,media only,"whole: reading only, nothing saved",185,240,60
+after,100000,media only,"whole: reading only, nothing saved",189,240,60
+after,100000,media only,"whole: reading only, nothing saved",252,600,62
+after,100000,media only,"whole: reading only, nothing saved",205,320,62
+after,100000,media only,"whole: reading only, nothing saved",191,310,61
+after,100000,media only,"whole: reading only, nothing saved",186,210,60
+after,100000,media only,"whole: reading only, nothing saved",186,240,60
+after,100000,media only,"whole: first refresh",738,1400,90
+after,100000,media only,"whole: first refresh",626,1150,89
+after,100000,media only,"whole: first refresh",567,690,88
+after,100000,media only,"whole: first refresh",550,660,87
+after,100000,media only,"whole: first refresh",530,680,86
+after,100000,media only,"whole: first refresh",757,1330,90
+after,100000,media only,"whole: first refresh",631,1160,89
+after,100000,media only,"whole: first refresh",585,710,88
+after,100000,media only,"whole: first refresh",561,670,87
+after,100000,media only,"whole: first refresh",545,740,86
+after,100000,media only,"whole: first refresh",754,1400,90
+after,100000,media only,"whole: first refresh",636,1090,89
+after,100000,media only,"whole: first refresh",577,680,88
+after,100000,media only,"whole: first refresh",550,650,87
+after,100000,media only,"whole: first refresh",545,720,86
+after,100000,media only,"whole: first refresh",712,1400,90
+after,100000,media only,"whole: first refresh",610,1120,89
+after,100000,media only,"whole: first refresh",551,750,88
+after,100000,media only,"whole: first refresh",536,690,87
+after,100000,media only,"whole: first refresh",555,770,86
+after,100000,media only,"whole: unchanged refresh",335,650,77
+after,100000,media only,"whole: unchanged refresh",262,300,67
+after,100000,media only,"whole: unchanged refresh",258,350,67
+after,100000,media only,"whole: unchanged refresh",243,300,66
+after,100000,media only,"whole: unchanged refresh",234,320,65
+after,100000,media only,"whole: unchanged refresh",355,670,77
+after,100000,media only,"whole: unchanged refresh",263,310,67
+after,100000,media only,"whole: unchanged refresh",255,370,67
+after,100000,media only,"whole: unchanged refresh",245,300,66
+after,100000,media only,"whole: unchanged refresh",237,290,65
+after,100000,media only,"whole: unchanged refresh",335,670,77
+after,100000,media only,"whole: unchanged refresh",263,460,73
+after,100000,media only,"whole: unchanged refresh",252,330,69
+after,100000,media only,"whole: unchanged refresh",234,280,68
+after,100000,media only,"whole: unchanged refresh",236,320,68
+after,100000,media only,"whole: unchanged refresh",323,650,77
+after,100000,media only,"whole: unchanged refresh",251,290,67
+after,100000,media only,"whole: unchanged refresh",238,350,67
+after,100000,media only,"whole: unchanged refresh",237,310,66
+after,100000,media only,"whole: unchanged refresh",245,300,65
+after,100000,media only,"whole: 100 files changed",337,810,73
+after,100000,media only,"whole: 100 files changed",288,370,68
+after,100000,media only,"whole: 100 files changed",277,300,67
+after,100000,media only,"whole: 100 files changed",277,340,66
+after,100000,media only,"whole: 100 files changed",256,300,66
+after,100000,media only,"whole: 100 files changed",333,790,73
+after,100000,media only,"whole: 100 files changed",284,340,68
+after,100000,media only,"whole: 100 files changed",275,300,67
+after,100000,media only,"whole: 100 files changed",265,390,66
+after,100000,media only,"whole: 100 files changed",267,350,66
+after,100000,media only,"whole: 100 files changed",312,670,73
+after,100000,media only,"whole: 100 files changed",289,360,70
+after,100000,media only,"whole: 100 files changed",264,320,69
+after,100000,media only,"whole: 100 files changed",264,300,69
+after,100000,media only,"whole: 100 files changed",254,300,68
+after,100000,media only,"whole: 100 files changed",314,700,76
+after,100000,media only,"whole: 100 files changed",273,340,68
+after,100000,media only,"whole: 100 files changed",268,290,67
+after,100000,media only,"whole: 100 files changed",256,310,66
+after,100000,media only,"whole: 100 files changed",274,360,66
+after,100000,media only,"whole: 1% edited",361,800,71
+after,100000,media only,"whole: 1% edited",326,470,68
+after,100000,media only,"whole: 1% edited",328,580,68
+after,100000,media only,"whole: 1% edited",314,360,67
+after,100000,media only,"whole: 1% edited",307,410,66
+after,100000,media only,"whole: 1% edited",366,860,71
+after,100000,media only,"whole: 1% edited",324,440,68
+after,100000,media only,"whole: 1% edited",330,410,68
+after,100000,media only,"whole: 1% edited",301,360,67
+after,100000,media only,"whole: 1% edited",310,410,66
+after,100000,media only,"whole: 1% edited",354,820,71
+after,100000,media only,"whole: 1% edited",331,550,71
+after,100000,media only,"whole: 1% edited",319,570,70
+after,100000,media only,"whole: 1% edited",315,410,69
+after,100000,media only,"whole: 1% edited",308,350,69
+after,100000,media only,"whole: 1% edited",361,840,71
+after,100000,media only,"whole: 1% edited",317,510,68
+after,100000,media only,"whole: 1% edited",310,560,68
+after,100000,media only,"whole: 1% edited",299,330,67
+after,100000,media only,"whole: 1% edited",323,430,66
+after,100000,media only,"whole: 1% renamed",364,770,71
+after,100000,media only,"whole: 1% renamed",335,480,68
+after,100000,media only,"whole: 1% renamed",325,430,68
+after,100000,media only,"whole: 1% renamed",317,440,67
+after,100000,media only,"whole: 1% renamed",306,330,66
+after,100000,media only,"whole: 1% renamed",360,630,75
+after,100000,media only,"whole: 1% renamed",336,630,68
+after,100000,media only,"whole: 1% renamed",325,450,68
+after,100000,media only,"whole: 1% renamed",307,390,67
+after,100000,media only,"whole: 1% renamed",310,350,66
+after,100000,media only,"whole: 1% renamed",345,590,71
+after,100000,media only,"whole: 1% renamed",321,420,71
+after,100000,media only,"whole: 1% renamed",324,430,70
+after,100000,media only,"whole: 1% renamed",316,430,69
+after,100000,media only,"whole: 1% renamed",312,400,69
+after,100000,media only,"whole: 1% renamed",327,570,71
+after,100000,media only,"whole: 1% renamed",323,490,68
+after,100000,media only,"whole: 1% renamed",312,410,68
+after,100000,media only,"whole: 1% renamed",308,420,67
+after,100000,media only,"whole: 1% renamed",309,330,66
+after,100000,media only,"whole: 1% deleted",331,590,71
+after,100000,media only,"whole: 1% deleted",314,390,68
+after,100000,media only,"whole: 1% deleted",308,420,67
+after,100000,media only,"whole: 1% deleted",299,410,66
+after,100000,media only,"whole: 1% deleted",294,420,66
+after,100000,media only,"whole: 1% deleted",334,670,71
+after,100000,media only,"whole: 1% deleted",318,470,68
+after,100000,media only,"whole: 1% deleted",297,380,67
+after,100000,media only,"whole: 1% deleted",305,400,66
+after,100000,media only,"whole: 1% deleted",307,430,66
+after,100000,media only,"whole: 1% deleted",323,560,71
+after,100000,media only,"whole: 1% deleted",312,450,70
+after,100000,media only,"whole: 1% deleted",313,360,69
+after,100000,media only,"whole: 1% deleted",303,390,69
+after,100000,media only,"whole: 1% deleted",303,410,68
+after,100000,media only,"whole: 1% deleted",315,570,71
+after,100000,media only,"whole: 1% deleted",313,380,68
+after,100000,media only,"whole: 1% deleted",293,380,67
+after,100000,media only,"whole: 1% deleted",296,410,66
+after,100000,media only,"whole: 1% deleted",296,440,66
+after,100000,media only,"stopped after the first files",5,0,0
+after,100000,media only,"stopped after the first files",1,0,0
+after,100000,media only,"stopped after the first files",1,0,0
+after,100000,media only,"stopped after the first files",0,0,0
+after,100000,media only,"stopped after the first files",0,0,0
+after,100000,media only,"stopped after the first files",5,0,0
+after,100000,media only,"stopped after the first files",1,0,0
+after,100000,media only,"stopped after the first files",1,0,0
+after,100000,media only,"stopped after the first files",0,0,0
+after,100000,media only,"stopped after the first files",1,0,0
+after,100000,media only,"stopped after the first files",4,0,0
+after,100000,media only,"stopped after the first files",1,0,0
+after,100000,media only,"stopped after the first files",0,0,0
+after,100000,media only,"stopped after the first files",1,0,0
+after,100000,media only,"stopped after the first files",0,0,0
+after,100000,media only,"stopped after the first files",5,0,0
+after,100000,media only,"stopped after the first files",1,0,0
+after,100000,media only,"stopped after the first files",0,0,0
+after,100000,media only,"stopped after the first files",0,0,0
+after,100000,media only,"stopped after the first files",0,0,0
+after,500000,media only,"media: volumes and marks",0,0,0
+after,500000,media only,"media: volumes and marks",0,0,0
+after,500000,media only,"media: volumes and marks",0,0,0
+after,500000,media only,"media: volumes and marks",0,0,0
+after,500000,media only,"media: volumes and marks",0,0,0
+after,500000,media only,"media: volumes and marks",0,0,0
+after,500000,media only,"media: full rows, in pages",812,1050,159
+after,500000,media only,"media: full rows, in pages",741,1040,159
+after,500000,media only,"media: full rows, in pages",704,920,159
+after,500000,media only,"media: full rows, in pages",829,1110,159
+after,500000,media only,"media: full rows, in pages",754,1040,159
+after,500000,media only,"media: full rows, in pages",739,920,158
+after,500000,media only,"media: full rows, one query (before S4)",3071,3310,152
+after,500000,media only,"media: full rows, one query (before S4)",3043,3220,152
+after,500000,media only,"media: full rows, one query (before S4)",2985,3160,152
+after,500000,media only,"media: full rows, one query (before S4)",3051,3250,152
+after,500000,media only,"media: full rows, one query (before S4)",3064,3240,152
+after,500000,media only,"media: full rows, one query (before S4)",3095,3270,152
+after,500000,media only,"media: ids and generations",165,320,23
+after,500000,media only,"media: ids and generations",143,150,23
+after,500000,media only,"media: ids and generations",135,160,23
+after,500000,media only,"media: ids and generations",166,280,23
+after,500000,media only,"media: ids and generations",150,170,23
+after,500000,media only,"media: ids and generations",149,180,23
+after,500000,media only,"media: changes, none",53,60,0
+after,500000,media only,"media: changes, none",49,50,0
+after,500000,media only,"media: changes, none",49,50,0
+after,500000,media only,"media: changes, none",53,60,0
+after,500000,media only,"media: changes, none",52,60,0
+after,500000,media only,"media: changes, none",52,50,0
+after,500000,media only,"database: read known media rows",1112,1630,230
+after,500000,media only,"database: read known media rows",919,1220,220
+after,500000,media only,"database: read known media rows",901,1100,220
+after,500000,media only,"database: read known media rows",1117,1630,230
+after,500000,media only,"database: read known media rows",966,1240,220
+after,500000,media only,"database: read known media rows",935,1130,220
+after,500000,media only,"database: read the review ledger",1,0,0
+after,500000,media only,"database: read the review ledger",0,0,0
+after,500000,media only,"database: read the review ledger",0,0,0
+after,500000,media only,"database: read the review ledger",0,0,0
+after,500000,media only,"database: read the review ledger",0,0,0
+after,500000,media only,"database: read the review ledger",0,0,0
+after,500000,media only,"database: prepare a first media reading",2299,3370,137
+after,500000,media only,"database: prepare a first media reading",2121,2380,136
+after,500000,media only,"database: prepare a first media reading",2086,2180,136
+after,500000,media only,"database: prepare a first media reading",2287,3290,137
+after,500000,media only,"database: prepare a first media reading",2182,2500,136
+after,500000,media only,"database: prepare a first media reading",2140,2260,136
+after,500000,media only,"database: publish it",2,0,0
+after,500000,media only,"database: publish it",2,0,0
+after,500000,media only,"database: publish it",2,10,0
+after,500000,media only,"database: publish it",2,0,0
+after,500000,media only,"database: publish it",2,0,0
+after,500000,media only,"database: publish it",1,10,0
+after,500000,media only,"rules: classify everything",2229,3610,3893
+after,500000,media only,"rules: classify everything",1865,2390,3836
+after,500000,media only,"rules: classify everything",1927,2490,3836
+after,500000,media only,"rules: classify everything",2234,3570,3750
+after,500000,media only,"rules: classify everything",1938,2620,3702
+after,500000,media only,"rules: classify everything",1884,2430,3702
+after,500000,media only,"whole: reading only, nothing saved",924,1260,312
+after,500000,media only,"whole: reading only, nothing saved",984,1300,309
+after,500000,media only,"whole: reading only, nothing saved",928,1260,306
+after,500000,media only,"whole: reading only, nothing saved",1009,1220,312
+after,500000,media only,"whole: reading only, nothing saved",995,1400,308
+after,500000,media only,"whole: reading only, nothing saved",936,1280,305
+after,500000,media only,"whole: first refresh",2685,3380,449
+after,500000,media only,"whole: first refresh",2860,3360,444
+after,500000,media only,"whole: first refresh",2710,3090,440
+after,500000,media only,"whole: first refresh",2844,3620,449
+after,500000,media only,"whole: first refresh",2839,3270,444
+after,500000,media only,"whole: first refresh",2731,3410,440
+after,500000,media only,"whole: unchanged refresh",1253,1580,351
+after,500000,media only,"whole: unchanged refresh",1277,1610,348
+after,500000,media only,"whole: unchanged refresh",1254,1580,344
+after,500000,media only,"whole: unchanged refresh",1307,1550,347
+after,500000,media only,"whole: unchanged refresh",1303,1530,336
+after,500000,media only,"whole: unchanged refresh",1261,1460,333
+after,500000,media only,"whole: 100 files changed",1378,2010,352
+after,500000,media only,"whole: 100 files changed",1400,1440,348
+after,500000,media only,"whole: 100 files changed",1373,1470,345
+after,500000,media only,"whole: 100 files changed",1459,2090,349
+after,500000,media only,"whole: 100 files changed",1413,1570,336
+after,500000,media only,"whole: 100 files changed",1373,1570,333
+after,500000,media only,"whole: 1% edited",1730,2440,356
+after,500000,media only,"whole: 1% edited",1855,2210,352
+after,500000,media only,"whole: 1% edited",1813,2180,349
+after,500000,media only,"whole: 1% edited",1827,2490,355
+after,500000,media only,"whole: 1% edited",1833,2150,340
+after,500000,media only,"whole: 1% edited",1807,2150,337
+after,500000,media only,"whole: 1% renamed",1785,2460,356
+after,500000,media only,"whole: 1% renamed",1862,2150,352
+after,500000,media only,"whole: 1% renamed",1828,2190,349
+after,500000,media only,"whole: 1% renamed",1896,2630,354
+after,500000,media only,"whole: 1% renamed",1833,2150,340
+after,500000,media only,"whole: 1% renamed",1810,2180,337
+after,500000,media only,"whole: 1% deleted",1477,2040,352
+after,500000,media only,"whole: 1% deleted",1517,1910,348
+after,500000,media only,"whole: 1% deleted",1521,1850,345
+after,500000,media only,"whole: 1% deleted",1591,2170,351
+after,500000,media only,"whole: 1% deleted",1570,2080,345
+after,500000,media only,"whole: 1% deleted",1508,1810,333
+after,500000,media only,"whole: first scan before S4",5060,6460,645
+after,500000,media only,"whole: first scan before S4",5079,5430,638
+after,500000,media only,"whole: first scan before S4",5196,5440,631
+after,500000,media only,"whole: first scan before S4",5325,6410,645
+after,500000,media only,"whole: first scan before S4",5117,5700,638
+after,500000,media only,"whole: first scan before S4",5067,5360,631
+after,500000,media only,"whole: unchanged scan before S4",40079,45610,14778
+after,500000,media only,"whole: unchanged scan before S4",38453,42180,14628
+after,500000,media only,"whole: unchanged scan before S4",39514,43910,14479
+after,500000,media only,"whole: unchanged scan before S4",40449,45190,14777
+after,500000,media only,"whole: unchanged scan before S4",39911,46140,14628
+after,500000,media only,"whole: unchanged scan before S4",39363,43360,14479
+after,500000,media only,"stopped after the first files",6,0,0
+after,500000,media only,"stopped after the first files",1,0,0
+after,500000,media only,"stopped after the first files",1,0,0
+after,500000,media only,"stopped after the first files",5,0,0
+after,500000,media only,"stopped after the first files",1,0,0
+after,500000,media only,"stopped after the first files",1,0,0
+after,20000,all files,"archives and copies: the first time",698,2110,701
+after,20000,all files,"archives and copies: the first time",708,2100,701
+after,20000,all files,"archives and copies: the first time",790,2030,699
+after,20000,all files,"archives and copies: the first time",736,2160,703
+after,20000,all files,"archives and copies: the first time",714,2150,700
+after,20000,all files,"archives and copies: again",110,330,144
+after,20000,all files,"archives and copies: again",81,250,143
+after,20000,all files,"archives and copies: again",69,200,142
+after,20000,all files,"archives and copies: again",66,200,141
+after,20000,all files,"archives and copies: again",69,200,141
+after,20000,all files,"archives and copies: again",70,210,141
+after,20000,all files,"archives and copies: again",66,180,141
+after,20000,all files,"archives and copies: again",66,200,141
+after,20000,all files,"archives and copies: again",65,190,141
+after,20000,all files,"archives and copies: again",66,190,141
+after,20000,all files,"archives and copies: again",100,310,145
+after,20000,all files,"archives and copies: again",89,280,145
+after,20000,all files,"archives and copies: again",93,280,146
+after,20000,all files,"archives and copies: again",91,290,145

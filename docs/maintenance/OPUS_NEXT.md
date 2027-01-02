@@ -1,0 +1,11 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+# Opus · active product delivery brief
+
+Read this before historical OPUS.md. S0–S9 landed on main. Do not replay their PRs. Continue in English in the repository and report in Hebrew. Implement working features and publish reviewable PRs. Do not stop at a plan.
+
+1. Fetch latest main and inspect open PRs, local edits and actual scope. Preserve all unrelated work. Read CLAUDE.md, spec, ADRs, design system, maintenance tracker, [backlog](PRODUCT_COMPLETION.md), [UX](S11-UX.md), [source study](OSS_IMPLEMENTATION.md), [safety suite](SAFETY_CASES.md) and the [layout concept](home-downloads-he.svg). Reconcile drift and add omitted requirements to the ledger.
+2. Start with S11a Home and S11b Downloads as separate Compose PRs. Reuse existing data flows. No new scan on recomposition. Show before/after evidence, English and Hebrew, normal and 200% text. Use synthetic test data. The concept is a visual guide, never hard-code its values or replace responsive layouts with a bitmap.
+3. Prepare S10a on its own branch. Recheck #96 and #77 status. Produce the correct gallery test APK with commit, signing compatibility, link and phone steps. Continue S10b/c read-only first. Keep gallery actions behind their safety and device gates.
+4. Continue S11c, S12, S13 and S14 in backlog order. Use focused tests and independent full-scan fixtures, then CI for both flavors, migrations, lint, architecture, localization, screenshots and emulator smoke tests. Investigate regressions rather than rewriting expected outputs blindly.
+5. Keep the existing executor, test mode and permission boundaries. Map P01–P15, T01–T16 and U1–U7 to evidence. No automatic mutation, cloud AI, extra permission, release or independent merge of #96. New product PRs require the applicable review and merge authorization. Prior S9 authorization is not blanket permission.
+6. After each package update the implementation record and research tracker with requirement IDs, actual SHA, PR, CI, screenshots, rollback, unresolved risks and next action. Continue independent tasks while external tests wait. Report a Hebrew dashboard with implemented, merged, device-verified and blocked columns. Provide a test APK link tied to its exact source and the three most useful phone checks. Never report a device result that was not observed.

@@ -10,6 +10,8 @@
 - **Base**: `main` at `b8d7839`.
 - **Full local run**: everything `ciCheck` runs, in three parts one after the other, at `81ac72a`: 3,769 tests, 0 failed, 356 skipped by the suites themselves (slow or environment-bound cases and screenshot recorders), in both flavors, with lint, screenshots, policies and both debug APKs. Gradle reuses the result of a module whose inputs didn't change. The commits after it change documents and add one test (T11, deep folders), which passed with its module.
 - **CI**: every pull request of the stack runs build, tests, lint and policies, a reproducible `fossRelease` build, and a launch smoke test on emulators with API 30 and 36. Links are in the status table.
+- **Full local run after S9**: the same three parts on the code of [`58b49df`](https://github.com/tomerar/keepCleanr/commit/58b49df62a86536aec90576ab1f4f3810a008e80): 3,826 tests, 0 failed, 361 skipped by the suites themselves, in both flavors, with lint, screenshots, policies and both debug APKs. The 46 tests of the build rules passed too. The modules outside `app` ran just before #98, which doesn't touch them.
+- **After the merge**: every commit of the stack passed CI on its own head, and [main passed](https://github.com/tomerar/keepCleanr/actions/runs/53243802439) at [`58b49df`](https://github.com/tomerar/keepCleanr/commit/58b49df62a86536aec90576ab1f4f3810a008e80) with S9 in it. S9 added `MaintenanceS9ConcurrencyTest`, `UpgradeTest`, `MaintenanceS9UpgradeTest`, `MaintenanceS9DuplicateTest`, `MaintenanceS9FlavorTest` and `MaintenanceS9ServiceStopTest`.
 
 ## T01–T16
 
@@ -25,14 +27,14 @@
 | T06 replaced file, changed flags | `MediaReaderTest`, `RefreshBaselineTest`, `ReviewLedgerTest` | Passed | – |
 | T07 page borders, failed publication | `MediaReaderTest`, `InventoryStoreTest` | Passed; the store on a real database file | – |
 | T08 two writers | `InventoryRefresherTest`, `InventoryStoreTest` | Passed | – |
-| T09 upgrade, low space, failed write | `MigrationTest`, `MaintenanceS4Test`, `MaintenanceS5Test` | Passed | Phone: install over the previous test build |
+| T09 upgrade, low space, failed write | `MigrationTest`, `UpgradeTest`, `MaintenanceS4Test`, `MaintenanceS5Test`, `MaintenanceS9UpgradeTest` | Passed | Phone: install over the previous test build |
 | T10 one file from two sources | `InventoryRefresherTest` | Passed | – |
 | T11 names, loops, depth, many files | `RefreshBaselineTest`, `ScannerTest` | Passed. 100,000 files: run by hand with `MaintenanceMeasureTest`, not in CI | Phone: the real number of files |
 | T12 nothing changed | `RefreshBaselineTest`, `MaintenanceS4Test` (named SCAN-5 there) | Passed: no body opened, no row read or written | – |
 | T13 pending, keep, later, replaced | `ReviewLedgerTest`, `DownloadsReviewTest`, `MaintenanceS5Test` | Passed | – |
 | T14 goal and trend | `SpaceGoalTest`, `SpaceHistoryTest`, `MaintenanceS6Test` | Passed | Phone: two weeks of real days |
 | T15 renamed parent, new backup place, interrupted check | `ActionExecutorTest`, `BackupProtectionTest`, `FreeOriginalsTest`, `MoveEngineTest` | Passed | Phone: a real drive |
-| T16 background look | `MaintenanceS7Test`, `MaintenanceS7SettingsTest` | Passed | Phone: restart, battery limits, real charging hours |
+| T16 background look | `MaintenanceS7Test`, `MaintenanceS7SettingsTest`, `MaintenanceS9ConcurrencyTest` | Passed | Phone: restart, battery limits, real charging hours |
 
 ## U1–U7
 
@@ -61,6 +63,8 @@ Accessibility was checked with the existing suites (`AccessibilityChecksTest`, `
 
 ## Time and memory
 
+> Newer and with twenty runs: [performance report](../maintenance/PERFORMANCE_REPORT.md).
+
 Measured on the development computer with 100,000 empty files: the table is in [S4 of the status](../maintenance/IMPLEMENTATION_STATUS.md#s4-home-uses-it). Three runs, not the twenty that the plan asks for before a tail claim, so no p95 is given.
 
 | Target | State |
@@ -75,7 +79,7 @@ Settings › Advanced › Device check measures the first two on the phone, read
 
 - No new permission, dependency or network use in the program.
 - The new tables and files hold no content of a file. The inventory holds paths, as the old index did, and stays on the phone. The space history holds numbers only. A group file holds its rules and the files that were taken out or have a reminder.
-- Schema 8 → 9 only adds tables. An older build can't open schema 9: to go back, restore or empty KeepClear's trash, uninstall, and install the older build.
+- Schema 8 → 9 only adds tables. An older build can't open schema 9. It says so and changes nothing (`MaintenanceS9UpgradeTest`). A fault is therefore fixed with a newer build; going back to an older one, clearing KeepClear's storage or emptying the trash is never the way out.
 - No milestone added a way to delete. Everything still goes through `ActionExecutor`.
 
 ## On the phone (OnePlus 10T, no computer)

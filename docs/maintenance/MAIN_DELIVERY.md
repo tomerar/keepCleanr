@@ -3,6 +3,8 @@
 
 Owner update 2027-01-02. Deliver the existing maintenance stack #80–#91 and scoped S9 fixes to main. This supersedes the earlier no-merge instruction for those changes only. No release, store submission, signing changes, bypass of repository protection or unrelated merges. #77 is a separate integration review. The target is a verified main build and an accurate [research ledger](RESEARCH_TRACKER.md).
 
+> **Done on 2027-01-02.** All twelve pull requests are merged, in order, each with a merge commit: [ledger](RESEARCH_TRACKER.md#merge-ledger). Kept as the record of how.
+
 ## Before merging
 
 1. Fetch origin and inspect status without destroying local changes. Read CLAUDE.md, the spec, active CI policy, OPUS.md and [S9](S9-HARDENING.md). Check live GitHub state against the ledger. Do not recreate the stack.
