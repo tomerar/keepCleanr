@@ -298,7 +298,6 @@
     <string name="home_card_needs_access">יופיע אחרי האישור</string>
     <string name="home_clean_button">לפנות %1$s</string>
     <string name="scan_status_running">סופרים קבצים… %1$s עד עכשיו</string>
-    <string name="scan_status_done">נסרקו %1$s · %2$s</string>
     <string name="intro_1_title">שומרים את מה שחשוב</string>
     <string name="intro_1_body">‏KeepClear מוצא מה תופס מקום בטלפון ומסביר כל דבר במילים פשוטות. שום דבר לא נמחק בלי לשאול.</string>
     <string name="intro_2_title">את רוב הדברים אפשר לשחזר</string>

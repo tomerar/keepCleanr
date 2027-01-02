@@ -339,7 +339,8 @@ private fun TrashChip(trash: TrashUi, onOpenTrash: () -> Unit, compact: Boolean,
     val size = bytes?.let { Bidi.isolate(ByteSize.format(it, locale)) }
     // S11a: at 200% on a very narrow screen not even the compact bar has room for the size. The word alone is right;
     // a size with its unit cut off („258M”) is not. TalkBack still says the size.
-    var wordOnly by remember(size, LocalConfiguration.current.screenWidthDp) { mutableStateOf(false) }
+    val windowWidth = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width
+    var wordOnly by remember(size, windowWidth) { mutableStateOf(false) }
     val visible = if (size != null && !wordOnly) {
         stringResource(R.string.trash_chip_label, size)
     } else {
