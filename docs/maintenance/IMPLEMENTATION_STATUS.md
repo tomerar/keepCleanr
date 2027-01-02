@@ -25,7 +25,7 @@ The record of the S0–S8 program and of S9, the hardening after it ([backlog](0
 | S9 | A backup continued while the last run ends | MERGED | [#98](https://github.com/tomerar/keepCleanr/pull/98) | [`58b49df`](https://github.com/tomerar/keepCleanr/commit/58b49df62a86536aec90576ab1f4f3810a008e80) |
 | S9 CI | Android images kept between runs | MERGED | [#93](https://github.com/tomerar/keepCleanr/pull/93) | [`09111d3`](https://github.com/tomerar/keepCleanr/commit/09111d3030f0ba223adefabf9dac9b837c5421ed) |
 | S10a | Test build with the gallery and its phone checklist | TESTED, not merged | [#96](https://github.com/tomerar/keepCleanr/pull/96) | – |
-| S10b | Similar photos with All files access, for looking only | TESTED, not merged | on top of #96 | – |
+| S10b | Similar photos with All files access, for looking only | TESTED, not merged | [#110](https://github.com/tomerar/keepCleanr/pull/110), on top of #96 | – |
 
 ## S0: baseline
 

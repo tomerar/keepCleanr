@@ -10,7 +10,7 @@
 | G4a: compare similar photos, read-only | On main (#76) |
 | S8d: the entry from "What could help", and the fix of a start that got lost | #90 |
 | G4b: choose photos in a group for the trash, with a keep-one guard | #77, open. Put together with main in [#96](https://github.com/tomerar/keepCleanr/pull/96), where every check passes, both emulators included; it waits for the owner's decision |
-| S10b: compare photos with All files access, read-only | Built on top of #96, on a branch of its own. Choosing them is the next step |
+| S10b: compare photos with All files access, read-only | Built on top of #96 ([#110](https://github.com/tomerar/keepCleanr/pull/110)). Choosing them is the next step |
 | Phone checks G4a-1 to G4a-4, G4b-1 to G4b-6 | Not run; [build and checklist](../verification/gallery-phone-2027-01-02.md) |
 
 ## Putting #77 together with S0–S8
