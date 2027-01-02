@@ -7,7 +7,6 @@ import io.github.tomerar.keepclear.core.model.Category
 import io.github.tomerar.keepclear.engine.classify.ClassificationSummary
 import io.github.tomerar.keepclear.engine.classify.ClassifiedItem
 import io.github.tomerar.keepclear.engine.classify.DownloadsReview
-import io.github.tomerar.keepclear.engine.classify.GroupSummary
 import io.github.tomerar.keepclear.engine.scan.inventory.ContentVersion
 import io.github.tomerar.keepclear.engine.scan.inventory.RefreshReport
 import io.github.tomerar.keepclear.engine.scan.inventory.ReviewDecision
@@ -29,7 +28,7 @@ data class DownloadsNotice(
     val before: Map<String, ReviewDecision?> = emptyMap(),
     val dueAt: Long? = null,
 ) {
-    enum class Kind { KEPT, LATER, NO_REMINDER, NOT_SAVED }
+    enum class Kind { KEPT, LATER, NO_REMINDER, NO_DECISION, NOT_SAVED }
 }
 
 /** What the download screens can do. Nothing here touches a file: cleaning stays [SafeActions]. */
@@ -38,6 +37,8 @@ class DownloadsActions(
     val onKeep: (Set<String>) -> Unit = {},
     /** "Remind me later": back in the list at the given time. */
     val onLater: (Set<String>, Long) -> Unit = { _, _ -> },
+    /** S11b: takes back "Keep this version" or a reminder of an earlier day. */
+    val onForget: (String) -> Unit = {},
     val onUndo: (DownloadsNotice) -> Unit = {},
     val onNoticeDone: () -> Unit = {},
     val onScanAgain: () -> Unit = {},
@@ -73,38 +74,27 @@ internal object Downloads {
     ): List<ReviewDecision> =
         items.map { ReviewDecision(it.item.path, ContentVersion.of(it.item), kind, now, dueAt) }
 
-    /** Large files from before are about space; everything else is about what is new. */
-    fun sortOf(groupId: String): GroupSort =
-        if (groupId == DownloadsReview.EXISTING) GroupSort.LARGEST else GroupSort.NEWEST
+    /** S11b: stands for the Downloads list where a screen or a selection names a group. It is a list, not a rule. */
+    const val LIST = "downloads"
 
-    fun isGroup(screen: Screen): Boolean = when (screen) {
-        is Screen.Group -> screen.ruleId in DownloadsReview.groupIds
-        is Screen.Preview -> screen.ruleId in DownloadsReview.groupIds
-        else -> false
-    }
+    /** The selection of the Downloads list ([HomeUiState.selections]). */
+    val key: String = GroupKey.of(LIST, Category.REVIEW)
 
-    /** After a decision: a download list that is empty now closes, back to the overview. */
-    fun closeEmptyGroups(state: HomeUiState): HomeUiState {
-        var screens = state.screens
-        // Not while the result of a clean is shown there: its „חזרה” must stay in reach.
-        while (screens.size > 1 && isGroup(screens.last()) && state.cleanResult?.origin != screens.last() &&
-            state.groupOf(screens.last()) == null
-        ) {
-            screens = screens.dropLast(1)
-        }
-        return state.copy(screens = screens)
-    }
-
-    private fun HomeUiState.groupOf(screen: Screen): GroupSummary? = when (screen) {
-        is Screen.Group -> reviewGroup(screen.ruleId, screen.category)
-        is Screen.Preview -> reviewGroup(screen.ruleId, screen.category)
-        else -> null
+    /** A file of the list that was open and isn't there any more closes, back to the list. */
+    fun closeGoneFile(state: HomeUiState): HomeUiState {
+        val open = state.screens.last() as? Screen.Preview ?: return state
+        if (open.ruleId != LIST || state.downloads?.review?.find(open.path) != null) return state
+        return state.copy(screens = state.screens.dropLast(1))
     }
 }
 
-/** The group a review screen shows: one of the scan's groups, or one of the download lists. */
-internal fun HomeUiState.reviewGroup(ruleId: String, category: Category): GroupSummary? =
-    if (ruleId in DownloadsReview.groupIds) downloads?.review?.group(ruleId) else summary?.group(ruleId, category)
+/** The file a preview shows: one of a group of the scan, or one of the Downloads list. */
+internal fun HomeUiState.previewed(screen: Screen.Preview): ClassifiedItem? =
+    if (screen.ruleId == Downloads.LIST) {
+        downloads?.review?.find(screen.path)?.item
+    } else {
+        summary?.group(screen.ruleId, screen.category)?.items?.firstOrNull { it.item.path == screen.path }
+    }
 
 /**
  * U5: a selection was made for a file's content as it was shown. When a newer scan shows other content under the same

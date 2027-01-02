@@ -5,7 +5,7 @@ import io.github.tomerar.keepclear.MaintenancePhone.Companion.ROOT
 import io.github.tomerar.keepclear.core.model.Category
 import io.github.tomerar.keepclear.core.storage.KPath
 import io.github.tomerar.keepclear.core.storage.media.MediaAccess
-import io.github.tomerar.keepclear.engine.classify.DownloadsReview
+import io.github.tomerar.keepclear.engine.classify.DownloadState
 import io.github.tomerar.keepclear.engine.classify.Total
 import io.github.tomerar.keepclear.engine.scan.inventory.Arrival
 import io.github.tomerar.keepclear.engine.scan.inventory.ReviewDecision
@@ -33,7 +33,6 @@ class MaintenanceS5Test {
 
     private lateinit var p: MaintenancePhone
     private val download = "$ROOT/Download"
-    private val installers = "downloads_installers"
     private val recent get() = System.currentTimeMillis() - 3_600_000
 
     @Before
@@ -45,7 +44,7 @@ class MaintenanceS5Test {
     fun tearDown() = p.close()
 
     private val HomeViewModel.ui get() = state.value.downloads!!
-    private val HomeViewModel.pending get() = ui.review.groups.flatMap { it.items }.map { it.item.path }
+    private val HomeViewModel.pending get() = ui.review.waiting.map { it.path }
 
     /** A phone KeepClear has already looked at once. */
     private fun known(): HomeViewModel {
@@ -76,7 +75,8 @@ class MaintenanceS5Test {
         assertTrue(vm.ui.firstLook)
         assertTrue(vm.ui.upToDate)
         assertEquals(Total(), vm.ui.review.pending)
-        assertEquals(listOf("$download/film.mkv"), vm.ui.review.existing!!.items.map { it.item.path })
+        assertEquals(Total(1, 70_000_000), vm.ui.review.existing)
+        assertEquals(listOf("$download/film.mkv"), vm.ui.review.all.filter { it.large }.map { it.path })
         assertTrue(vm.state.value.lastCheckedAt!! >= before)
         // Nothing is selected by being listed (SAFETY-10).
         assertEquals(emptyMap<String, Set<String>>(), vm.state.value.selections)
@@ -109,9 +109,9 @@ class MaintenanceS5Test {
         val vm = withNewApk()
         assertEquals(false, vm.ui.firstLook)
         assertEquals(listOf("$download/app.apk"), vm.pending)
-        assertEquals(Arrival.NEW, vm.ui.review.entries.getValue("$download/app.apk").arrival)
+        assertEquals(Arrival.NEW, vm.ui.review.find("$download/app.apk")!!.entry!!.arrival)
         // The same item, with the same rule, as in the review lane.
-        val item = vm.ui.review.group(installers)!!.items.single()
+        val item = vm.ui.review.waiting.single().item
         assertEquals(vm.state.value.summary!!.group(item.ruleId, Category.REVIEW)!!.items.single(), item)
     }
 
@@ -119,13 +119,15 @@ class MaintenanceS5Test {
     fun `T13 keep this version is remembered, and a changed file is asked about again`() {
         val vm = withNewApk()
         vm.open(Screen.Downloads)
-        vm.open(Screen.Group(installers, Category.REVIEW))
+        vm.select(Downloads.key, setOf("$download/app.apk"))
         val files = p.media.truth()
         vm.keepDownloads(setOf("$download/app.apk"))
         await("the decision is shown") { vm.state.value.downloadsNotice != null && vm.pending.isEmpty() }
         assertEquals(DownloadsNotice.Kind.KEPT, vm.state.value.downloadsNotice!!.kind)
-        // The list is empty now, so the screen goes back to the overview.
+        // Still on the same list, where nothing is selected any more.
         assertEquals(Screen.Downloads, vm.state.value.screens.last())
+        assertEquals(emptyMap<String, Set<String>>(), vm.state.value.selections)
+        assertEquals(DownloadState.KEPT, vm.ui.review.find("$download/app.apk")!!.state)
         assertEquals("a note of KeepClear's own; no file is touched", files, p.media.truth())
         assertNotNull(runBlocking { p.files.stat(KPath.Local("$download/app.apk")) })
 
@@ -137,7 +139,7 @@ class MaintenanceS5Test {
         p.replace("$download/app.apk", size = 6_000, mtime = recent + 1_000)
         p.scan(vm)
         assertEquals(listOf("$download/app.apk"), vm.pending)
-        assertEquals(Arrival.CHANGED, vm.ui.review.entries.getValue("$download/app.apk").arrival)
+        assertEquals(Arrival.CHANGED, vm.ui.review.find("$download/app.apk")!!.entry!!.arrival)
     }
 
     @Test
@@ -190,7 +192,7 @@ class MaintenanceS5Test {
         p.add("$download/b.apk", mtime = recent)
         p.add("$download/c.apk", mtime = recent)
         p.scan(vm)
-        val key = GroupKey.of(installers, Category.REVIEW)
+        val key = Downloads.key
         vm.select(key, setOf("$download/app.apk", "$download/b.apk", "$download/c.apk"))
         p.replace("$download/b.apk", size = 77, mtime = recent)
         p.remove("$download/c.apk")
@@ -202,10 +204,9 @@ class MaintenanceS5Test {
     fun `a download goes to the trash by the usual way, and its undo stays in reach`() {
         if (!p.walks) return // Without All files access Android's own confirmation comes first (M12, tested there).
         val vm = withNewApk()
-        val group = Screen.Group(installers, Category.REVIEW)
-        vm.open(Screen.Downloads)
-        vm.open(group)
-        val item = vm.ui.review.group(installers)!!.items.single()
+        val list = Screen.Downloads
+        vm.open(list)
+        val item = vm.ui.review.waiting.single().item
         // In trial mode nothing happens to the file, so it goes on waiting.
         vm.clean(listOf(item), userConfirmed(listOf(item.item.path)))
         await("the trial is over") { vm.state.value.cleanResult?.simulated == true }
@@ -216,11 +217,11 @@ class MaintenanceS5Test {
         TestApp.settle(150)
         assertNull(runBlocking { p.files.stat(KPath.Local(item.item.path)) })
         assertEquals(Total(), vm.ui.review.pending)
-        assertEquals("the result and its undo are shown where the user is", group, vm.state.value.screens.last())
+        assertEquals("the result and its undo are shown where the user is", list, vm.state.value.screens.last())
         // Coming back to the app works the lists out again and must not close them.
         vm.refresh()
         TestApp.settle(150)
-        assertEquals(group, vm.state.value.screens.last())
+        assertEquals(list, vm.state.value.screens.last())
         assertEquals("30 days in the trash, never deleted for good", 1, vm.state.value.trash.entries.size)
     }
 
@@ -229,13 +230,15 @@ class MaintenanceS5Test {
         val vm = withNewApk()
         val checked = vm.state.value.lastCheckedAt
         vm.open(Screen.Downloads)
-        vm.open(Screen.Group(installers, Category.REVIEW))
+        vm.open(Screen.Preview("$download/app.apk", Downloads.LIST, Category.REVIEW))
+        vm.select(Downloads.key, setOf("$download/app.apk"))
         p.deny(*MaintenancePhone.MEDIA)
         p.allFiles(false)
         vm.refresh()
         await("the change is noticed") { vm.state.value.mediaAccess == MediaAccess.NONE }
         assertNull(vm.state.value.downloads)
         assertEquals(listOf<Screen>(Screen.Home), vm.state.value.screens)
+        assertEquals("nothing stays selected", emptyMap<String, Set<String>>(), vm.state.value.selections)
         assertEquals(checked, vm.state.value.lastCheckedAt)
     }
 
@@ -281,9 +284,66 @@ class MaintenanceS5Test {
         assertEquals("2027-04-24T00:00", due(LaterChoice.MONTH).toString())
     }
 
+    /** The newest decision is saved and shown in the list. */
+    private fun HomeViewModel.stateOf(path: String) = ui.review.find(path)!!.state
+
     @Test
-    fun `every download list has its texts and isn't a rule`() {
-        assertEquals(DownloadsReview.groupIds.toSet(), RuleText.byList.keys)
-        assertEquals(emptySet<String>(), RuleText.byList.keys intersect RuleText.byRule.keys)
+    fun `S11b a decision can be taken back on a later day too, and that can be undone`() {
+        val vm = withNewApk()
+        val apk = "$download/app.apk"
+        vm.keepDownloads(setOf(apk))
+        await("kept") { vm.stateOf(apk) == DownloadState.KEPT }
+        vm.dismissDownloadsNotice()
+        p.scan(vm)
+        vm.forgetDecision(apk)
+        await("asked about again") { vm.stateOf(apk) == DownloadState.NEW }
+        assertEquals(DownloadsNotice.Kind.NO_DECISION, vm.state.value.downloadsNotice!!.kind)
+        vm.undoDownloads(vm.state.value.downloadsNotice!!)
+        await("kept again") { vm.stateOf(apk) == DownloadState.KEPT }
+        vm.laterDownloads(setOf(apk), System.currentTimeMillis() + 86_400_000)
+        await("put off") { vm.stateOf(apk) == DownloadState.LATER }
+        vm.forgetDecision(apk)
+        await("waits again") { vm.stateOf(apk) == DownloadState.NEW }
+        assertEquals(DownloadsNotice.Kind.NO_REMINDER, vm.state.value.downloadsNotice!!.kind)
+        assertEquals(emptyMap<String, ReviewDecision>(), decisions())
+    }
+
+    @Test
+    fun `S11b what is no candidate is listed but can't be decided about`() {
+        val vm = withNewApk()
+        vm.keep("$download/app.apk")
+        p.scan(vm)
+        assertEquals(DownloadState.NOT_REVIEWED, vm.stateOf("$download/app.apk"))
+        assertEquals(emptyList<String>(), vm.pending)
+        vm.keepDownloads(setOf("$download/app.apk"))
+        vm.laterDownloads(setOf("$download/app.apk"), Long.MAX_VALUE)
+        TestApp.settle(150)
+        assertEquals(emptyMap<String, ReviewDecision>(), decisions())
+    }
+
+    @Test
+    fun `S11b an open file closes, back to the list, when it isn't there any more`() {
+        val vm = withNewApk()
+        val file = Screen.Preview("$download/app.apk", Downloads.LIST, Category.REVIEW)
+        vm.open(Screen.Downloads)
+        vm.open(file)
+        p.add("$download/b.zip", mtime = recent)
+        p.scan(vm)
+        assertEquals("another file changes nothing here", file, vm.state.value.screens.last())
+        p.remove("$download/app.apk")
+        p.scan(vm)
+        assertEquals(Screen.Downloads, vm.state.value.screens.last())
+    }
+
+    @Test
+    fun `S11b leaving the list drops what was selected in it, and opening a file doesn't`() {
+        val vm = withNewApk()
+        vm.open(Screen.Downloads)
+        vm.select(Downloads.key, setOf("$download/app.apk"))
+        vm.open(Screen.Preview("$download/app.apk", Downloads.LIST, Category.REVIEW))
+        vm.back()
+        assertEquals(mapOf(Downloads.key to setOf("$download/app.apk")), vm.state.value.selections)
+        vm.back()
+        assertEquals(emptyMap<String, Set<String>>(), vm.state.value.selections)
     }
 }

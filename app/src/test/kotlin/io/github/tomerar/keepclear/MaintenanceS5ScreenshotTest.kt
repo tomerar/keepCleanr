@@ -17,8 +17,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Maintenance S5 (UI-3): the Home entry, the Downloads overview, a list with its decisions and one file, in {en, he}
- * × {light, dark}; and the overview and decisions in Hebrew at 200% on a 320 dp phone.
+ * Maintenance S5 and S11b (UI-3): the Home entry, the Downloads list in its views and states, a selection with its
+ * decisions and one file, in {en, he} × {light, dark}; and the list and decisions in Hebrew at 200% on a 320 dp phone.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -27,7 +27,7 @@ class MaintenanceS5ScreenshotTest(private val locale: String, private val night:
     @get:Rule
     val compose = createComposeRule()
 
-    private val group = Screen.Group("downloads_installers", Category.REVIEW)
+    private val file = Screen.Preview(DownloadsPhone.items[0].path, Downloads.LIST, Category.REVIEW)
 
     private fun Shots.app(state: HomeUiState) = show {
         AppScreens(state = state, onOpen = {}, onBack = {}, home = { HomeScreen(state, showDebugTools = false) })
@@ -40,7 +40,10 @@ class MaintenanceS5ScreenshotTest(private val locale: String, private val night:
     private fun press(tag: String) = compose.onNodeWithTag(tag).performSemanticsAction(SemanticsActions.OnClick)
 
     private fun selected(s: Shots) {
-        s.app(on(Screen.Downloads, group))
+        s.app(on(Screen.Downloads))
+        compose.onNodeWithTag("downloads").performScrollToNode(hasTestTag("type_INSTALLERS"))
+        press("type_INSTALLERS")
+        compose.onNodeWithTag("downloads").performScrollToNode(hasTestTag("selectAll"))
         press("selectAll")
     }
 
@@ -70,6 +73,30 @@ class MaintenanceS5ScreenshotTest(private val locale: String, private val night:
     }
 
     @Test
+    fun everyState() {
+        val s = Shots(compose, locale, night)
+        s.app(DownloadsPhone.state(DownloadsPhone.everyState).copy(screens = listOf(Screen.Home, Screen.Downloads)))
+        press("view_ALL")
+        compose.onNodeWithTag("downloads").performScrollToNode(hasTestTag("download_keys-backup.zip"))
+        s.capture("downloads_all")
+    }
+
+    @Test
+    fun nothingNew() {
+        val s = Shots(compose, locale, night)
+        s.app(DownloadsPhone.state(DownloadsPhone.quiet).copy(screens = listOf(Screen.Home, Screen.Downloads)))
+        s.capture("downloads_quiet")
+    }
+
+    @Test
+    fun interrupted() {
+        val s = Shots(compose, locale, night)
+        val stale = DownloadsPhone.full.copy(upToDate = false)
+        s.app(DownloadsPhone.state(stale).copy(screens = listOf(Screen.Home, Screen.Downloads)))
+        s.capture("downloads_stale")
+    }
+
+    @Test
     fun decisions() {
         val s = Shots(compose, locale, night)
         selected(s)
@@ -81,7 +108,7 @@ class MaintenanceS5ScreenshotTest(private val locale: String, private val night:
     @Test
     fun oneFile() {
         val s = Shots(compose, locale, night)
-        s.app(on(Screen.Downloads, group, Screen.Preview(DownloadsPhone.items[0].path, group.ruleId, group.category)))
+        s.app(on(Screen.Downloads, file))
         compose.onNodeWithTag("preview").performScrollToNode(hasTestTag("keepItem"))
         s.capture("downloads_file")
     }

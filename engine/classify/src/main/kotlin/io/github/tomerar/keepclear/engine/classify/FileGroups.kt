@@ -18,14 +18,33 @@ import kotlinx.serialization.json.long
 import kotlinx.serialization.json.put
 import java.util.Locale
 
-/** What a file is, by the end of its name only. Stored by name (MIG-2). */
+/**
+ * What a file is, by the end of its name only. That orders a list; it says nothing about what is really inside,
+ * whether an app is installed, or whether a file may go. Stored by name (MIG-2).
+ */
 enum class FileType(private vararg val extensions: String) {
     PHOTOS("jpg", "jpeg", "png", "gif", "webp", "heic", "heif", "avif", "bmp", "dng", "tif", "tiff"),
     VIDEOS("mp4", "m4v", "mov", "3gp", "3g2", "mkv", "webm", "avi", "mts", "m2ts"),
     AUDIO("mp3", "m4a", "aac", "ogg", "oga", "opus", "wav", "flac", "amr"),
-    DOCUMENTS,
-    ARCHIVES,
-    INSTALLERS,
+    DOCUMENTS(
+        "pdf",
+        "doc",
+        "docx",
+        "odt",
+        "rtf",
+        "txt",
+        "md",
+        "xls",
+        "xlsx",
+        "ods",
+        "csv",
+        "ppt",
+        "pptx",
+        "odp",
+        "epub",
+    ),
+    ARCHIVES("zip", "rar", "7z", "tar", "gz", "tgz", "bz2", "xz", "zst"),
+    INSTALLERS("apk", "apks", "apkm", "xapk"),
     OTHER,
     ;
 
@@ -33,12 +52,7 @@ enum class FileType(private vararg val extensions: String) {
         fun of(path: String): FileType {
             val name = path.substringAfterLast('/')
             val extension = name.substringAfterLast('.', "").trim().lowercase(Locale.ROOT)
-            return entries.firstOrNull { extension in it.extensions } ?: when (DownloadKind.of(path)) {
-                DownloadKind.DOCUMENTS -> DOCUMENTS
-                DownloadKind.ARCHIVES -> ARCHIVES
-                DownloadKind.INSTALLERS -> INSTALLERS
-                DownloadKind.OTHER -> OTHER
-            }
+            return entries.firstOrNull { extension in it.extensions } ?: OTHER
         }
     }
 }

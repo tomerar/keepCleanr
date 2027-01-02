@@ -368,9 +368,17 @@ private fun CurrentScreen(
         }
 
         Screen.Downloads -> {
-            DownloadsScreen(state, downloadsActions, onOpenGroup = {
-                onOpen(Screen.Group(it, io.github.tomerar.keepclear.core.model.Category.REVIEW))
-            }, onBack)
+            DownloadsScreen(
+                state = state,
+                actions = downloadsActions,
+                selection = groupSelection(state, selectionActions, Downloads.key),
+                onOpenFile = { onOpen(Screen.Preview(it.path, Downloads.LIST, it.item.category)) },
+                onDelete = safeActions.onClean,
+                onUndo = safeActions.onUndo,
+                onOpenTrash = safeActions.onOpenTrash,
+                result = result,
+                onBack = onBack,
+            )
         }
 
         Screen.Gallery -> {
@@ -396,7 +404,7 @@ private fun CurrentScreen(
         is Screen.Group -> {
             // After deleting a whole group the rescan drops it; keep showing it (empty) while the result and its
             // Undo are there.
-            val group = state.reviewGroup(screen.ruleId, screen.category)
+            val group = summary?.group(screen.ruleId, screen.category)
                 ?: result?.let {
                     io.github.tomerar.keepclear.engine.classify.GroupSummary(
                         screen.ruleId,
@@ -417,18 +425,7 @@ private fun CurrentScreen(
                     result = result,
                     onUndo = safeActions.onUndo,
                     onOpenTrash = safeActions.onOpenTrash,
-                    downloads = downloadsActions.takeIf { Downloads.isGroup(screen) },
-                    initialSort = Downloads.sortOf(screen.ruleId),
-                    selection = selectionActions?.let { a ->
-                        GroupSelection(
-                            selected = state.selections[key].orEmpty(),
-                            onSelect = { a.onSelect(key, it) },
-                            swipe = state.swipes[key],
-                            onSwipe = { a.onSwipe(key, it) },
-                            saved = state.savedSwipes[key],
-                            onSwipeEnd = { a.onSwipeEnd(key) },
-                        )
-                    },
+                    selection = groupSelection(state, selectionActions, key),
                 )
             }
         }
@@ -553,9 +550,7 @@ private fun CurrentScreen(
         }
 
         is Screen.Preview -> {
-            val item = state.reviewGroup(screen.ruleId, screen.category)?.items?.firstOrNull {
-                it.item.path == screen.path
-            }
+            val item = state.previewed(screen)
             if (item == null) {
                 home()
             } else {
@@ -563,14 +558,35 @@ private fun CurrentScreen(
                     item,
                     onBack,
                     previewActions,
-                    downloads = state.downloads?.review?.entries?.get(screen.path)
-                        ?.takeIf { Downloads.isGroup(screen) }
-                        ?.let { DownloadsItem(it, downloadsActions) },
+                    downloads = state.downloads?.review?.find(screen.path)
+                        ?.takeIf { screen.ruleId == Downloads.LIST }
+                        ?.let { download ->
+                            val selected = state.selections[Downloads.key].orEmpty()
+                            DownloadsItem(
+                                download,
+                                downloadsActions,
+                                selected = screen.path in selected,
+                                onSelect = { selectionActions?.onSelect(Downloads.key, selected + screen.path) },
+                            )
+                        },
                 )
             }
         }
     }
 }
+
+/** E4: the selection [key] as the ViewModel keeps it; null without one (tests keep it on the screen). */
+private fun groupSelection(state: HomeUiState, actions: SelectionActions?, key: String): GroupSelection? =
+    actions?.let { a ->
+        GroupSelection(
+            selected = state.selections[key].orEmpty(),
+            onSelect = { a.onSelect(key, it) },
+            swipe = state.swipes[key],
+            onSwipe = { a.onSwipe(key, it) },
+            saved = state.savedSwipes[key],
+            onSwipeEnd = { a.onSwipeEnd(key) },
+        )
+    }
 
 /** G4a: the gallery's actions, with a photo opening the existing preview and Back up opening the Backup tab. */
 private fun galleryActions(gallery: GalleryHost, onOpen: (Screen) -> Unit): GalleryActions {

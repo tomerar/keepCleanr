@@ -76,7 +76,7 @@ class MaintenanceS11aTest {
     @Test
     fun `a few small downloads don't hide something larger to clean`() {
         val small = downloads.review.let { r ->
-            r.copy(groups = r.groups.filter { it.total.bytes < NextStep.SMALL_DOWNLOADS })
+            r.without(r.all.filter { it.item.item.size >= NextStep.SMALL_DOWNLOADS / 10 }.mapTo(HashSet()) { it.path })
         }
         check(small.pending.files > 0 && small.pending.bytes < NextStep.SMALL_DOWNLOADS)
         val state = full.copy(downloads = DownloadsUi(small))

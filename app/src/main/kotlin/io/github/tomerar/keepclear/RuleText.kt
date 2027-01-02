@@ -3,7 +3,6 @@
 package io.github.tomerar.keepclear
 
 import io.github.tomerar.keepclear.core.i18n.R
-import io.github.tomerar.keepclear.engine.classify.DownloadsReview
 
 /** Typed lookup of a rule's explanation strings (CLS-2), without reflection. */
 object RuleText {
@@ -54,31 +53,5 @@ object RuleText {
             Ids(R.string.group_pictures_media, R.string.why_pictures_media, R.string.if_deleted_pictures_media),
     )
 
-    /** Maintenance S5: the download lists ([DownloadsReview.groupIds]). Lists, not rules: each file keeps its rule. */
-    val byList: Map<String, Ids> = mapOf(
-        "downloads_installers" to Ids(
-            R.string.group_downloads_installers,
-            R.string.why_downloads_installers,
-            R.string.if_deleted_downloads_installers,
-        ),
-        "downloads_archives" to Ids(
-            R.string.group_downloads_archives,
-            R.string.why_downloads_archives,
-            R.string.if_deleted_downloads_archives,
-        ),
-        "downloads_documents" to Ids(
-            R.string.group_downloads_documents,
-            R.string.why_downloads_documents,
-            R.string.if_deleted_downloads_documents,
-        ),
-        "downloads_other" to
-            Ids(R.string.group_downloads_other, R.string.why_downloads_other, R.string.if_deleted_downloads_other),
-        "downloads_existing" to Ids(
-            R.string.group_downloads_existing,
-            R.string.why_downloads_existing,
-            R.string.if_deleted_downloads_existing,
-        ),
-    )
-
-    fun of(ruleId: String): Ids = byRule[ruleId] ?: byList[ruleId] ?: byRule.getValue("unknown")
+    fun of(ruleId: String): Ids = byRule[ruleId] ?: byRule.getValue("unknown")
 }

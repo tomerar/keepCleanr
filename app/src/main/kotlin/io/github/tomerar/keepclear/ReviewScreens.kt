@@ -227,9 +227,6 @@ fun GroupScreen(
     selection: GroupSelection? = null,
     /** PR #48 review: the result's "Empty now" opens the Trash, where emptying is confirmed separately. */
     onOpenTrash: () -> Unit = {},
-    /** Maintenance S5: "Keep this version" and "Remind me later" for the selection; null outside Downloads. */
-    downloads: DownloadsActions? = null,
-    initialSort: GroupSort = GroupSort.NEWEST,
 ) {
     val text = RuleText.of(group.ruleId)
     // SAFE-9: other apps' own folders are never selectable for deletion here.
@@ -241,20 +238,26 @@ fun GroupScreen(
     var localSaved by remember { mutableStateOf<List<SwipeDecision>?>(null) }
     val selected = selection?.selected ?: localSelected
     val setSelected: (Set<String>) -> Unit = selection?.onSelect ?: { localSelected = it }
-    val swipe = if (selection != null) selection.swipe else localSwipe
     // PR H2b: without a ViewModel (tests) the session is kept here, as the ViewModel keeps it on disk.
-    val setSwipe: (List<SwipeDecision>?) -> Unit = selection?.onSwipe ?: { d ->
-        localSwipe = d
-        if (d != null) localSaved = d
-    }
-    val saved = if (selection != null) selection.saved else localSaved
-    val endSwipe: () -> Unit = selection?.onSwipeEnd ?: { localSaved = null }
-    var askResume by remember { mutableStateOf<List<SwipeDecision>?>(null) }
+    val oneByOne = rememberOneByOne(
+        group.items,
+        selection ?: GroupSelection(
+            selected = localSelected,
+            onSelect = { localSelected = it },
+            swipe = localSwipe,
+            onSwipe = { d ->
+                localSwipe = d
+                if (d != null) localSaved = d
+            },
+            saved = localSaved,
+            onSwipeEnd = { localSaved = null },
+        ),
+    )
     var confirming by remember { mutableStateOf<List<ClassifiedItem>?>(null) }
     var why by remember { mutableStateOf(false) }
     val selectedItems = remember(group.items, selected) { group.items.filter { it.item.path in selected } }
     // PR H5: sort, year and search (kept while the screen is in the stack); the default shows the group as before.
-    var sortName by rememberSaveable { mutableStateOf(initialSort.name) }
+    var sortName by rememberSaveable { mutableStateOf(GroupSort.NEWEST.name) }
     var year by rememberSaveable { mutableStateOf<Int?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
     var toolsOpen by rememberSaveable { mutableStateOf(false) }
@@ -266,7 +269,7 @@ fun GroupScreen(
     // Owner brief H4 item 2: with something selected, Back (predictive, it can be cancelled half-way) first leaves
     // the selection; the next Back leaves the group. Enabled only while there is a selection (never always on).
     androidx.activity.compose.PredictiveBackHandler(
-        enabled = selectable && selected.isNotEmpty() && swipe == null,
+        enabled = selectable && selected.isNotEmpty() && !oneByOne.open,
     ) { progress ->
         // A cancelled gesture ends the collection with a CancellationException: the selection stays.
         progress.collect { }
@@ -277,32 +280,12 @@ fun GroupScreen(
         bottomBar = {
             // Review PR C: no action bar until something is selected; padded above the navigation bar.
             if (selectable && selectedItems.isNotEmpty()) {
-                val selectedTotal = selectedItems.fold(Total()) { t, i -> t + i }
-                Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
-                    // With very large text the bar scrolls inside half of the window, so the files stay in sight.
-                    val window = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
-                    val maxBar = with(LocalDensity.current) { (window.height / 2).toDp() }
-                    Column(
-                        Modifier.navigationBarsPadding().heightIn(max = maxBar).verticalScroll(rememberScrollState())
-                            .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                    ) {
-                        // PR H5: the selection count bar: count · size, how many of them a filter hides, and a way
-                        // out of the selection.
-                        SelectionBar(
-                            total = selectedTotal,
-                            hidden = selectedItems.size - visible.count { it.item.path in selected },
-                            onClear = { setSelected(emptySet()) },
-                        )
-                        KcButton(
-                            stringResource(R.string.review_delete, totalText(selectedTotal)),
-                            onClick = { confirming = selectedItems },
-                            modifier = Modifier.fillMaxWidth().testTag("deleteSelected"),
-                        )
-                        if (downloads != null) {
-                            DecisionButtons(selectedItems.mapTo(LinkedHashSet()) { it.item.path }, downloads)
-                        }
-                    }
-                }
+                SelectionBottomBar(
+                    total = selectedItems.fold(Total()) { t, i -> t + i },
+                    hidden = selectedItems.size - visible.count { it.item.path in selected },
+                    onClear = { setSelected(emptySet()) },
+                    onDelete = { confirming = selectedItems },
+                )
             }
         },
     ) { padding ->
@@ -335,7 +318,7 @@ fun GroupScreen(
                         GroupToolsPanel(
                             group = group,
                             view = view,
-                            open = toolsOpen || view != GroupView(initialSort),
+                            open = toolsOpen || view != GroupView(),
                             onToggle = { toolsOpen = !toolsOpen },
                             onSort = { sortName = it.name },
                             onYear = { year = it },
@@ -366,17 +349,7 @@ fun GroupScreen(
                             if (group.items.size > 1) {
                                 KcButton(
                                     stringResource(R.string.swipe_start),
-                                    onClick = {
-                                        // PR H2b: a session left earlier is offered first („להמשיך מאיפה שעצרתם”).
-                                        // Nothing left of it (every file changed or went away): a new start.
-                                        val raw = saved.orEmpty()
-                                        if (SwipeSession.resume(group.items, raw).isNotEmpty()) {
-                                            askResume = raw
-                                        } else {
-                                            if (raw.isNotEmpty()) endSwipe()
-                                            setSwipe(emptyList())
-                                        }
-                                    },
+                                    onClick = oneByOne::start,
                                     style = KcButtonStyle.Tonal,
                                     modifier = Modifier.testTag("startSwipe"),
                                 )
@@ -473,36 +446,10 @@ fun GroupScreen(
             Text(stringResource(text.ifDeleted), style = MaterialTheme.typography.bodyMedium)
         }
     }
-    askResume?.let { raw ->
-        ResumeSwipeSheet(
-            items = group.items,
-            saved = raw,
-            onContinue = {
-                askResume = null
-                setSwipe(SwipeSession.resume(group.items, raw))
-            },
-            onRestart = {
-                askResume = null
-                endSwipe()
-                setSwipe(emptyList())
-            },
-            onDismiss = { askResume = null },
-        )
-    }
-    if (swipe != null) {
-        SwipeReview(
-            items = group.items,
-            onDone = { list ->
-                // „לסיים ולבדוק” ends the session: what was marked goes to the usual confirmation, nothing else.
-                setSwipe(null)
-                endSwipe()
-                setSelected(list.map { it.item.path }.toSet())
-                if (list.isNotEmpty()) confirming = list
-            },
-            onClose = { setSwipe(null) },
-            decisions = swipe,
-            onDecisions = { setSwipe(it) },
-        )
+    OneByOneReview(oneByOne) { list ->
+        // „לסיים ולבדוק” ends the session: what was marked goes to the usual confirmation, nothing else.
+        setSelected(list.map { it.item.path }.toSet())
+        if (list.isNotEmpty()) confirming = list
     }
     confirming?.let { list ->
         EditableConfirm(
@@ -519,6 +466,113 @@ fun GroupScreen(
             },
             onDismiss = { confirming = null },
         )
+    }
+}
+
+/** REV-5: the one-by-one review of a list, with the session left earlier, if there is one (PR H2b). */
+@androidx.compose.runtime.Stable
+internal class OneByOne(
+    val items: List<ClassifiedItem>,
+    val session: GroupSelection,
+    private val asking: androidx.compose.runtime.MutableState<List<SwipeDecision>?>,
+) {
+    val open: Boolean get() = session.swipe != null
+
+    /** The session left earlier that is offered first („להמשיך מאיפה שעצרתם”), or null. */
+    val asked: List<SwipeDecision>? get() = asking.value
+
+    fun start() {
+        val raw = session.saved.orEmpty()
+        if (SwipeSession.resume(items, raw).isNotEmpty()) {
+            asking.value = raw
+        } else {
+            // Nothing left of it (every file changed or went away): a new start.
+            if (raw.isNotEmpty()) session.onSwipeEnd()
+            session.onSwipe(emptyList())
+        }
+    }
+
+    fun resume(raw: List<SwipeDecision>) {
+        asking.value = null
+        session.onSwipe(SwipeSession.resume(items, raw))
+    }
+
+    fun restart() {
+        asking.value = null
+        session.onSwipeEnd()
+        session.onSwipe(emptyList())
+    }
+
+    fun dismiss() {
+        asking.value = null
+    }
+
+    fun end() {
+        session.onSwipe(null)
+        session.onSwipeEnd()
+    }
+}
+
+@Composable
+internal fun rememberOneByOne(items: List<ClassifiedItem>, session: GroupSelection): OneByOne {
+    val asking = remember { mutableStateOf<List<SwipeDecision>?>(null) }
+    return OneByOne(items, session, asking)
+}
+
+/** What [OneByOne] shows over the screen; [onDone] gets what was marked, for the usual confirmation. */
+@Composable
+internal fun OneByOneReview(review: OneByOne, onDone: (List<ClassifiedItem>) -> Unit) {
+    review.asked?.let { raw ->
+        ResumeSwipeSheet(
+            items = review.items,
+            saved = raw,
+            onContinue = { review.resume(raw) },
+            onRestart = review::restart,
+            onDismiss = review::dismiss,
+        )
+    }
+    review.session.swipe?.let { decisions ->
+        SwipeReview(
+            items = review.items,
+            onDone = { list ->
+                review.end()
+                onDone(list)
+            },
+            onClose = { review.session.onSwipe(null) },
+            decisions = decisions,
+            onDecisions = { review.session.onSwipe(it) },
+        )
+    }
+}
+
+/**
+ * What is selected, a way out of the selection, and the one button that opens the confirmation (PR H5). [more] adds
+ * what a list offers besides. With very large text the bar scrolls inside half of the window, so the files stay in
+ * sight.
+ */
+@Composable
+internal fun SelectionBottomBar(
+    total: Total,
+    hidden: Int,
+    onClear: () -> Unit,
+    onDelete: () -> Unit,
+    more: @Composable () -> Unit = {},
+) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+        val window = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
+        val maxBar = with(LocalDensity.current) { (window.height / 2).toDp() }
+        Column(
+            Modifier.navigationBarsPadding().heightIn(max = maxBar).verticalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+        ) {
+            SelectionBar(total = total, hidden = hidden, onClear = onClear)
+            KcButton(
+                stringResource(R.string.review_delete, totalText(total)),
+                onClick = onDelete,
+                modifier = Modifier.fillMaxWidth().testTag("deleteSelected"),
+            )
+            more()
+        }
     }
 }
 
@@ -749,7 +803,7 @@ private fun ResumeSwipeSheet(
 
 /** REV-3: the user sees and can trim exactly what will move to the trash. */
 @Composable
-private fun EditableConfirm(
+internal fun EditableConfirm(
     items: List<ClassifiedItem>,
     onRemove: (ClassifiedItem) -> Unit,
     onConfirm: () -> Unit,

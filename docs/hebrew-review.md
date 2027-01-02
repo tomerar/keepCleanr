@@ -11,7 +11,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 **new** and **changed** strings are new since the last review; `reviewed` ones are unchanged. After a review,
 `python3 scripts/hebrew-review.py --mark-reviewed` makes the current texts the new baseline.
 
-1106 Hebrew strings; 733 new since the last review (617 new, 116 changed).
+1125 Hebrew strings; 752 new since the last review (636 new, 116 changed).
 
 ## Contents
 
@@ -22,7 +22,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 - [Review (categories, groups, item preview)](#review-categories-groups-item-preview) (49, 23 new since last review)
 - [Swipe review](#swipe-review) (24, 17 new since last review)
 - [Similar photos](#similar-photos) (57, 57 new since last review)
-- [Downloads](#downloads) (44, 44 new since last review)
+- [Downloads](#downloads) (64, 64 new since last review)
 - [Move to backup and restore](#move-to-backup-and-restore) (243, 141 new since last review)
 - [Trash](#trash) (54, 27 new since last review)
 - [Apps](#apps) (43, 16 new since last review)
@@ -32,7 +32,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 - [Notifications](#notifications) (7, 5 new since last review)
 - [Device check (test builds)](#device-check-test-builds) (9, 1 new since last review)
 - [Launcher shortcuts](#launcher-shortcuts) (6, 6 new since last review)
-- [Other](#other) (155, 155 new since last review)
+- [Other](#other) (154, 154 new since last review)
 - [Explanations (why / if deleted)](#explanations-why--if-deleted) (96, 16 new since last review)
 - [Not used in code](#not-used-in-code) (3, 2 new since last review)
 
@@ -118,7 +118,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `home_lane_elsewhere` | None on the phone. Some on the memory card or another drive | אין בטלפון. יש בכרטיס הזיכרון או בכונן אחר |  | **new** (new since last review) |
 | `home_lane_empty` | Nothing here right now | אין כאן כלום כרגע |  | **new** (new since last review) |
 | `home_notice_dismiss` | Close | לסגור | Review (categories, groups, item preview), Downloads, Other | **new** (new since last review) |
-| `home_see_details` | See details | לראות פרטים | Apps, Other | **new** (new since last review) |
+| `home_see_details` | See details | לראות פרטים | Downloads, Apps, Other | **new** (new since last review) |
 | `home_storage_line` | %1$s used · %2$s free | %1$s בשימוש · %2$s פנויים |  | reviewed |
 | `home_total_review_body` | Nothing is deleted unless you choose it. | שום דבר לא נמחק בלי שתבחרו. |  | **changed** (new since last review) |
 | `low_space_light` | Your phone is almost full. KeepClear is using as little space as possible. | הטלפון כמעט מלא. KeepClear משתמש בכמה שפחות מקום. |  | reviewed |
@@ -223,18 +223,18 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `choice_always_junk_confirm` | Always suggest it | להציע תמיד |  | **changed** (new since last review) |
 | `choice_keep` | Don't suggest this again | לא להציע את זה שוב | Similar photos | **changed** (new since last review) |
 | `cloned_label` | Cloned app | אפליקציה משוכפלת |  | reviewed |
-| `grid_search_clear` | Clear the search | לנקות את החיפוש | Move to backup and restore, Trash | **new** (new since last review) |
+| `grid_search_clear` | Clear the search | לנקות את החיפוש | Downloads, Move to backup and restore, Trash | **new** (new since last review) |
 | `grid_search_hint` | Search by name or date, e.g. July 2021 | חיפוש לפי שם או תאריך, למשל יולי 2021 | Move to backup and restore, Trash | **new** (new since last review) |
-| `group_clear_filter` | Show all | להציג הכול |  | **new** (new since last review) |
+| `group_clear_filter` | Show all | להציג הכול | Downloads | **new** (new since last review) |
 | `group_largest_body` | From what is shown now. Nothing is deleted until you check the list and confirm. | מתוך מה שמוצג עכשיו. שום דבר לא נמחק עד שבודקים את הרשימה ומאשרים. |  | **new** (new since last review) |
 | `group_largest_button` | Select the largest | לבחור את הגדולים ביותר |  | **new** (new since last review) |
 | `group_largest_option` | Select the %1$s largest · %2$s | לבחור את %1$s הגדולים · %2$s |  | **new** (new since last review) |
 | `group_largest_title` | How many of the largest? | כמה מהגדולים לבחור? |  | **new** (new since last review) |
-| `group_select_shown` | Select all shown | לבחור את כל המוצגים |  | **new** (new since last review) |
+| `group_select_shown` | Select all shown | לבחור את כל המוצגים | Downloads | **new** (new since last review) |
 | `group_selected_hidden` | [one] One of them isn't shown now / [other] %1$s of them aren't shown now | [one] אחד מהם לא מוצג עכשיו / [two] %1$s מהם לא מוצגים עכשיו / [other] %1$s מהם לא מוצגים עכשיו |  | **new** (new since last review) |
 | `group_shown` | Showing %1$s of %2$s | מוצגים %1$s מתוך %2$s |  | **new** (new since last review) |
-| `group_sort_largest` | Largest first | מהגדול לקטן |  | **new** (new since last review) |
-| `group_sort_newest` | Newest first | מהחדש לישן |  | **new** (new since last review) |
+| `group_sort_largest` | Largest first | מהגדול לקטן | Downloads | **new** (new since last review) |
+| `group_sort_newest` | Newest first | מהחדש לישן | Downloads | **new** (new since last review) |
 | `group_sort_oldest` | Oldest first | מהישן לחדש |  | **new** (new since last review) |
 | `group_tools_open` | Sort and filter | למיין ולסנן |  | **new** (new since last review) |
 | `group_year_all` | All years | כל השנים |  | **new** (new since last review) |
@@ -257,7 +257,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `review_select_month` | Select the whole month | לבחור את כל החודש |  | reviewed |
 | `review_tile_not_selected` | Not selected | לא נבחר |  | reviewed |
 | `review_tile_selected` | Selected | נבחר |  | reviewed |
-| `review_unselect_all` | Unselect all | לבטל את הבחירה |  | reviewed |
+| `review_unselect_all` | Unselect all | לבטל את הבחירה | Downloads | reviewed |
 | `review_unselect_month` | Unselect the month | לבטל את בחירת החודש |  | reviewed |
 | `risk_ALREADY_DELETED` | Already deleted | כבר נמחק |  | reviewed |
 | `risk_COPY_EXISTS` | Copy exists | יש עותק |  | reviewed |
@@ -290,7 +290,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `swipe_resume_title` | You went through %1$s of %2$s | עברתם על %1$s מתוך %2$s | Review (categories, groups, item preview) | **new** (new since last review) |
 | `swipe_skip` | Skip | לדלג |  | **changed** (new since last review) |
 | `swipe_skipped` | [one] %1$s skipped / [other] %1$s skipped | [one] %1$s דולג / [two] %1$s דולגו / [other] %1$s דולגו |  | reviewed |
-| `swipe_start` | Go through them one by one | לעבור עליהם אחד-אחד | Review (categories, groups, item preview) | reviewed |
+| `swipe_start` | Go through them one by one | לעבור עליהם אחד-אחד | Review (categories, groups, item preview), Downloads | reviewed |
 | `swipe_summary_delete` | To delete: %1$s | למחיקה: %1$s |  | reviewed |
 | `swipe_summary_none` | Nothing chosen to delete | לא נבחר כלום למחיקה |  | **new** (new since last review) |
 | `swipe_summary_note` | Next you see the list and can take items out. Deleted files go to the trash for 30 days. | בשלב הבא מוצגת הרשימה ואפשר להוציא ממנה פריטים. קבצים שנמחקים עוברים לסל המחזור ל-30 יום. |  | reviewed |
@@ -363,49 +363,69 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | Key | English | עברית | Also | Status |
 |---|---|---|---|---|
 | `downloads_checked` | Last full scan: %1$s | סריקה מלאה אחרונה: %1$s | Home | **new** (new since last review) |
-| `downloads_existing_header` | Already there before | היו כאן כבר קודם |  | **new** (new since last review) |
+| `downloads_empty_all` | There are no files in the folders checked. | אין קבצים בתיקיות שנבדקו. |  | **new** (new since last review) |
+| `downloads_empty_later` | Nothing was put off for later. | שום דבר לא נדחה למאוחר יותר. |  | **new** (new since last review) |
+| `downloads_empty_new` | No new downloads in the folders checked. | אין הורדות חדשות בתיקיות שנבדקו. |  | **new** (new since last review) |
 | `downloads_first_look` | KeepClear now knows what is in Downloads. Files that arrive from now on will show here. | ‏KeepClear יודע עכשיו מה יש בהורדות. קבצים שיגיעו מעכשיו יופיעו כאן. |  | **new** (new since last review) |
+| `downloads_forget` | Ask about it again | לשאול עליו שוב |  | **new** (new since last review) |
 | `downloads_home_existing` | Nothing new. Large files from before: %1$s. | אין שום דבר חדש. קבצים גדולים מקודם: %1$s. |  | **new** (new since last review) |
 | `downloads_home_ready` | [one] %1$s is waiting for your decision. / [other] %1$s are waiting for your decision. | [one] ‏%1$s מחכה להחלטה שלכם. / [two] ‏%1$s מחכים להחלטה שלכם. / [other] ‏%1$s מחכים להחלטה שלכם. |  | **new** (new since last review) |
-| `downloads_intro` | New files, and files that changed since you decided. Nothing is deleted unless you choose it. | קבצים חדשים, וקבצים שהשתנו מאז שהחלטתם. שום דבר לא נמחק בלי שתבחרו. |  | **new** (new since last review) |
 | `downloads_keep` | Keep this version | להשאיר את הגרסה הזאת |  | **new** (new since last review) |
-| `downloads_keep_note` | It won't show here again unless the file changes. | היא לא תופיע כאן שוב, אלא אם הקובץ ישתנה. |  | **new** (new since last review) |
-| `downloads_later` | [one] %1$s is put off. It comes back here on %2$s. / [other] %1$s are put off. The next one comes back here on %2$s. | [one] ‏%1$s נדחה. הוא יחזור לכאן ב-%2$s. / [two] ‏%1$s נדחו. הראשון יחזור לכאן ב-%2$s. / [other] ‏%1$s נדחו. הראשון יחזור לכאן ב-%2$s. |  | **new** (new since last review) |
+| `downloads_keep_note` | It won't show as new again unless the file changes. | היא לא תופיע שוב ברשימת החדשים, אלא אם הקובץ ישתנה. |  | **new** (new since last review) |
+| `downloads_large_only` | Large files | קבצים גדולים |  | **new** (new since last review) |
 | `downloads_later_button` | Remind me later | להזכיר מאוחר יותר | Other | **new** (new since last review) |
+| `downloads_later_day` | %1$s · %2$s | %1$s · %2$s |  | **new** (new since last review) |
 | `downloads_later_month` | In a month | בעוד חודש |  | **new** (new since last review) |
 | `downloads_later_note` | There is no notification. It shows here the next time you open KeepClear after that. | לא תגיע התראה. זה יופיע כאן בפעם הבאה שתפתחו את KeepClear אחרי המועד. |  | **new** (new since last review) |
 | `downloads_later_title` | When should it come back here? | מתי זה יחזור לכאן? |  | **new** (new since last review) |
 | `downloads_later_tomorrow` | Tomorrow | מחר |  | **new** (new since last review) |
 | `downloads_later_week` | In a week | בעוד שבוע |  | **new** (new since last review) |
 | `downloads_media_only` | KeepClear sees only photos, videos and audio in Downloads. Documents, installers and archives don't show here. | ‏KeepClear רואה בהורדות רק תמונות, סרטונים ושמע. מסמכים, קובצי התקנה וקבצים דחוסים לא מופיעים כאן. |  | **new** (new since last review) |
+| `downloads_no_match` | No file here matches what you chose to see. | אין כאן קבצים שמתאימים למה שבחרתם להציג. |  | **new** (new since last review) |
 | `downloads_not_up_to_date` | This scan didn't finish or couldn't be saved, so new files may be missing here. | הסריקה לא הסתיימה או שלא היה אפשר לשמור אותה, ולכן ייתכן שחסרים כאן קבצים חדשים. |  | **new** (new since last review) |
 | `downloads_nothing_new` | Nothing new since your last review. | אין שום דבר חדש מאז הפעם האחרונה שעברתם כאן. |  | **new** (new since last review) |
 | `downloads_notice_kept` | [one] %1$s stays as it is now. / [other] %1$s stay as they are now. | [one] ‏%1$s נשאר כמו שהוא עכשיו. / [two] ‏%1$s נשארים כמו שהם עכשיו. / [other] ‏%1$s נשארים כמו שהם עכשיו. |  | **new** (new since last review) |
 | `downloads_notice_later` | [one] %1$s comes back here on %2$s. / [other] %1$s come back here on %2$s. | [one] ‏%1$s יחזור לכאן ב-%2$s. / [two] ‏%1$s יחזרו לכאן ב-%2$s. / [other] ‏%1$s יחזרו לכאן ב-%2$s. |  | **new** (new since last review) |
+| `downloads_notice_no_decision` | The decision was removed. | ההחלטה הוסרה. |  | **new** (new since last review) |
 | `downloads_notice_not_saved` | That couldn't be saved. Check that the phone has free space, then try again. | לא היה אפשר לשמור את זה. כדאי לבדוק שיש מקום פנוי בטלפון ולנסות שוב. | Other | **new** (new since last review) |
+| `downloads_noun_archive` | Archive | קובץ דחוס |  | **new** (new since last review) |
+| `downloads_noun_audio` | Audio | שמע |  | **new** (new since last review) |
+| `downloads_noun_document` | Document | מסמך |  | **new** (new since last review) |
+| `downloads_noun_file` | File | קובץ |  | **new** (new since last review) |
+| `downloads_noun_installer` | Install file | קובץ התקנה |  | **new** (new since last review) |
+| `downloads_noun_photo` | Photo | תמונה |  | **new** (new since last review) |
+| `downloads_noun_video` | Video | סרטון |  | **new** (new since last review) |
 | `downloads_open_system` | Open Android's Downloads | לפתוח את ההורדות של אנדרואיד |  | **new** (new since last review) |
+| `downloads_scope_all` | Every file in your Downloads folders, except ones still downloading. | כל הקבצים בתיקיות ההורדות, חוץ מאלה שעוד יורדים. |  | **new** (new since last review) |
+| `downloads_screen_title` | Downloads | הורדות |  | **new** (new since last review) |
+| `downloads_search` | Search by name | לחפש לפי שם |  | **new** (new since last review) |
 | `downloads_seen_before` | Already there when KeepClear first looked, on %1$s. | היה כאן כבר כש-KeepClear הסתכל בפעם הראשונה, ב-%1$s. |  | **new** (new since last review) |
 | `downloads_seen_changed` | Changed since it was last seen. The change was noticed on %1$s. | השתנה מאז הפעם הקודמת. ‏KeepClear שם לב לשינוי ב-%1$s. |  | **new** (new since last review) |
+| `downloads_seen_kept` | This version will stay off the new list. | הגרסה הזאת לא תופיע שוב ברשימת החדשים. |  | **new** (new since last review) |
+| `downloads_seen_later` | Put off for later. It comes back to the new list on %1$s. | נדחה למאוחר יותר. יחזור לרשימת החדשים ב-%1$s. |  | **new** (new since last review) |
 | `downloads_seen_new` | New. First seen on %1$s. | חדש. ‏KeepClear ראה אותו לראשונה ב-%1$s. |  | **new** (new since last review) |
+| `downloads_seen_unknown` | KeepClear hasn't finished a scan with this version yet, so it can't say when it arrived. | ‏KeepClear עוד לא סיים סריקה עם הגרסה הזאת, ולכן אי אפשר לומר מתי היא הגיעה. |  | **new** (new since last review) |
+| `downloads_select` | Select %1$s | לבחור את %1$s |  | **new** (new since last review) |
+| `downloads_select_in_list` | Select it in the list | לבחור אותו ברשימה |  | **new** (new since last review) |
+| `downloads_show_all` | See all downloads | לראות את כל ההורדות |  | **new** (new since last review) |
+| `downloads_show_large` | See the large files from before | לראות את הקבצים הגדולים מקודם |  | **new** (new since last review) |
+| `downloads_state_changed` | Changed | השתנה |  | **new** (new since last review) |
+| `downloads_state_due` | You asked to be reminded | ביקשתם תזכורת |  | **new** (new since last review) |
+| `downloads_state_kept` | You keep this version | השארתם את הגרסה הזאת |  | **new** (new since last review) |
+| `downloads_state_later` | Comes back on %1$s | יחזור ב-%1$s |  | **new** (new since last review) |
+| `downloads_state_move` | Listed in "Back up" | נמצא ב„לגבות” |  | **new** (new since last review) |
+| `downloads_state_new` | New | חדש |  | **new** (new since last review) |
+| `downloads_state_protected` | Protected | מוגן |  | **new** (new since last review) |
+| `downloads_state_safe` | Listed in "Clean now" | נמצא ב„לנקות עכשיו” |  | **new** (new since last review) |
 | `downloads_title` | What's new in Downloads | מה חדש בהורדות |  | **new** (new since last review) |
 | `downloads_trash_note` | If you move it to the trash, it waits there for 30 days and you can restore it. The space comes back only when the trash is emptied. | אם מעבירים לסל, הקובץ מחכה שם 30 יום ואפשר לשחזר אותו. המקום מתפנה רק כשמרוקנים את הסל. |  | **new** (new since last review) |
-| `group_downloads_archives` | Archives | קבצים דחוסים | Review (categories, groups, item preview) | **new** (new since last review) |
-| `group_downloads_documents` | Documents | מסמכים | Review (categories, groups, item preview) | **new** (new since last review) |
-| `group_downloads_existing` | Large files from before | קבצים גדולים מקודם | Review (categories, groups, item preview) | **new** (new since last review) |
-| `group_downloads_installers` | App installers | קובצי התקנה | Review (categories, groups, item preview) | **new** (new since last review) |
-| `group_downloads_other` | Other downloads | הורדות אחרות | Review (categories, groups, item preview) | **new** (new since last review) |
+| `downloads_unselected` | [one] %1$s no longer shown was unselected. / [other] %1$s no longer shown were unselected. | [one] ‏%1$s שכבר לא מוצג יצא מהבחירה. / [two] ‏%1$s שכבר לא מוצגים יצאו מהבחירה. / [other] ‏%1$s שכבר לא מוצגים יצאו מהבחירה. |  | **new** (new since last review) |
+| `downloads_view_all` | All · %1$s | הכול · %1$s |  | **new** (new since last review) |
+| `downloads_view_later` | Later · %1$s | מאוחר יותר · %1$s |  | **new** (new since last review) |
+| `downloads_view_new` | New · %1$s | חדשים · %1$s |  | **new** (new since last review) |
+| `groups_forget_reminder` | Remove the reminder | להסיר את התזכורת | Other | **new** (new since last review) |
 | `groups_notice_no_reminder` | The reminder was removed. | התזכורת הוסרה. |  | **new** (new since last review) |
-| `if_deleted_downloads_archives` | Whatever is only inside the archive goes with it. | מה שנמצא רק בתוך הקובץ הדחוס יימחק איתו. | Review (categories, groups, item preview) | **new** (new since last review) |
-| `if_deleted_downloads_documents` | Documents that exist only here would be gone. Look first. | מסמכים שנמצאים רק כאן יימחקו. כדאי להציץ קודם. | Review (categories, groups, item preview) | **new** (new since last review) |
-| `if_deleted_downloads_existing` | Files that exist only here would be gone. Look first. | קבצים שנמצאים רק כאן יימחקו. כדאי להציץ קודם. | Review (categories, groups, item preview) | **new** (new since last review) |
-| `if_deleted_downloads_installers` | Installed apps keep working. An app from outside the store may be hard to find again. | אפליקציות מותקנות ממשיכות לעבוד. אפליקציה שלא הגיעה מהחנות אולי יהיה קשה למצוא שוב. | Review (categories, groups, item preview) | **new** (new since last review) |
-| `if_deleted_downloads_other` | Files that exist only here would be gone. Look first. | קבצים שנמצאים רק כאן יימחקו. כדאי להציץ קודם. | Review (categories, groups, item preview) | **new** (new since last review) |
 | `notice_undo` | Undo | חזרה |  | **new** (new since last review) |
-| `why_downloads_archives` | Compressed files, such as zip, that arrived in Downloads. | קבצים דחוסים, למשל zip, שהגיעו להורדות. | Review (categories, groups, item preview) | **new** (new since last review) |
-| `why_downloads_documents` | Documents that arrived in Downloads. | מסמכים שהגיעו להורדות. | Review (categories, groups, item preview) | **new** (new since last review) |
-| `why_downloads_existing` | Files over 50 MB that were already in Downloads when KeepClear first looked. Large doesn't mean unneeded. | קבצים של יותר מ-50MB שכבר היו בהורדות כש-KeepClear הסתכל בפעם הראשונה. גדול זה לא בהכרח מיותר. | Review (categories, groups, item preview) | **new** (new since last review) |
-| `why_downloads_installers` | Installer files that arrived in Downloads. KeepClear goes by the file's name and doesn't check whether the app is installed. | קובצי התקנה שהגיעו להורדות. ‏KeepClear מזהה אותם לפי השם, ולא בודק אם האפליקציה מותקנת. | Review (categories, groups, item preview) | **new** (new since last review) |
-| `why_downloads_other` | Other files that arrived in Downloads. | קבצים אחרים שהגיעו להורדות. | Review (categories, groups, item preview) | **new** (new since last review) |
 
 ## Move to backup and restore
 
@@ -872,7 +892,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `help_stopped_body` | Nothing is lost: what was copied and checked stays on the drive, and the backup continues from where it stopped. ⏎  ⏎ The USB drive was unplugged: connect it again and tap "Continue". ⏎  ⏎ The USB drive is full: KeepClear says how much space is needed. Delete what you don't need from the drive, use a bigger one, or choose fewer photos this time. ⏎  ⏎ The battery is low: at 10% the backup pauses by itself, and it continues once the phone is charging. ⏎  ⏎ The phone stopped the backup to save battery: open KeepClear and tap "Continue". Allowing notifications helps the backup keep running. ⏎  ⏎ Anything else: the Backup tab says what happened, with one button to go on. If it keeps happening, report a problem from Settings. | שום דבר לא הולך לאיבוד: מה שהועתק ונבדק נשאר בדיסק און קי, והגיבוי ממשיך מהמקום שבו נעצר. ⏎  ⏎ הדיסק און קי נותק: מחברים אותו שוב ולוחצים „להמשיך”. ⏎  ⏎ אין מספיק מקום בדיסק און קי: KeepClear אומר כמה מקום צריך. אפשר למחוק ממנו מה שלא צריך, להשתמש בדיסק און קי גדול יותר, או לבחור פחות תמונות הפעם. ⏎  ⏎ הסוללה חלשה: ב-10% הגיבוי נעצר לבד, וממשיך כשהטלפון בטעינה. ⏎  ⏎ הטלפון עצר את הגיבוי כדי לחסוך סוללה: פותחים את KeepClear ולוחצים „להמשיך”. אישור להתראות עוזר לגיבוי להמשיך לרוץ. ⏎  ⏎ כל דבר אחר: בלשונית גיבוי כתוב מה קרה, עם כפתור אחד להמשך. אם זה חוזר, אפשר לדווח על בעיה מההגדרות. |  | **new** (new since last review) |
 | `help_stopped_title` | The backup stopped: what to do | הגיבוי נעצר — מה לעשות |  | **new** (new since last review) |
 | `help_title` | Help | עזרה | Top app bar and tabs, Settings | **new** (new since last review) |
-| `help_upkeep_body` | On Home, "What's new in Downloads" shows files that arrived after KeepClear's first look. For each one you can choose "Keep this version" or "Remind me later". A file you haven't decided about stays in the list. ⏎  ⏎ In "Free space goal" you choose how much free space you would like. KeepClear shows how much is missing and what could help. It never deletes anything to reach the goal. ⏎  ⏎ "Your groups" show files by conditions you choose, such as kind, size and age. A group is only a list: making, changing or removing one doesn't touch the files. ⏎  ⏎ In Settings you can turn on "Check once a day what's new". It is off until you turn it on, and it works only while the phone charges. It reads only names, sizes and dates, and it never deletes, moves or sends anything. | במסך הבית, „מה חדש בהורדות” מציג קבצים שהגיעו אחרי הבדיקה הראשונה של KeepClear. לכל קובץ אפשר לבחור „להשאיר את הגרסה הזאת” או „להזכיר מאוחר יותר”. קובץ שעוד לא החלטתם לגביו נשאר ברשימה. ⏎  ⏎ ב„יעד למקום פנוי” בוחרים כמה מקום פנוי תרצו שיהיה. KeepClear מראה כמה חסר ומה יכול לעזור. הוא אף פעם לא מוחק משהו כדי להגיע ליעד. ⏎  ⏎ „הקבוצות שלכם” מציגות קבצים לפי תנאים שאתם בוחרים, למשל סוג, גודל וגיל. קבוצה היא רק רשימה: כשיוצרים, משנים או מסירים אותה, הקבצים נשארים כמו שהם. ⏎  ⏎ בהגדרות אפשר להפעיל את „לבדוק פעם ביום מה חדש”. זה כבוי עד שתפעילו אותו, ועובד רק כשהטלפון בטעינה. נקראים רק שמות, גדלים ותאריכים, ושום דבר לא נמחק, לא זז ולא נשלח. |  | **new** (new since last review) |
+| `help_upkeep_body` | On Home, "What's new in Downloads" shows files that arrived after KeepClear's first look. For each one you can choose "Keep this version" or "Remind me later". A file you haven't decided about stays in the list. Under "All" you find every file there that KeepClear can see, and you can search by name. ⏎  ⏎ In "Free space goal" you choose how much free space you would like. KeepClear shows how much is missing and what could help. It never deletes anything to reach the goal. ⏎  ⏎ "Your groups" show files by conditions you choose, such as kind, size and age. A group is only a list: making, changing or removing one doesn't touch the files. ⏎  ⏎ In Settings you can turn on "Check once a day what's new". It is off until you turn it on, and it works only while the phone charges. It reads only names, sizes and dates, and it never deletes, moves or sends anything. | במסך הבית, „מה חדש בהורדות” מציג קבצים שהגיעו אחרי הבדיקה הראשונה של KeepClear. לכל קובץ אפשר לבחור „להשאיר את הגרסה הזאת” או „להזכיר מאוחר יותר”. קובץ שעוד לא החלטתם לגביו נשאר ברשימה. תחת „הכול” נמצאים כל הקבצים ש-KeepClear רואה שם, ואפשר לחפש לפי שם. ⏎  ⏎ ב„יעד למקום פנוי” בוחרים כמה מקום פנוי תרצו שיהיה. KeepClear מראה כמה חסר ומה יכול לעזור. הוא אף פעם לא מוחק משהו כדי להגיע ליעד. ⏎  ⏎ „הקבוצות שלכם” מציגות קבצים לפי תנאים שאתם בוחרים, למשל סוג, גודל וגיל. קבוצה היא רק רשימה: כשיוצרים, משנים או מסירים אותה, הקבצים נשארים כמו שהם. ⏎  ⏎ בהגדרות אפשר להפעיל את „לבדוק פעם ביום מה חדש”. זה כבוי עד שתפעילו אותו, ועובד רק כשהטלפון בטעינה. נקראים רק שמות, גדלים ותאריכים, ושום דבר לא נמחק, לא זז ולא נשלח. |  | **new** (new since last review) |
 | `help_upkeep_title` | Keeping space free | איך שומרים על מקום פנוי |  | **new** (new since last review) |
 | `help_whatsapp_body` | KeepClear never touches your chats, their backups or WhatsApp's database. ⏎  ⏎ WhatsApp statuses older than a day are deleted for good: WhatsApp no longer shows them. ⏎  ⏎ Photos, videos and documents you sent or received can be chosen for deleting or backed up, like any other file. Copies of photos you sent, when the same photo is still in your gallery, are offered for cleaning and go to the trash for 30 days. ⏎  ⏎ After you back up WhatsApp media and free up space, the chat shows that the file isn't available. The copy is kept in the backup. | KeepClear לא נוגע אף פעם בצ'אטים, בגיבויים שלהם ובמסד הנתונים של וואטסאפ. ⏎  ⏎ סטטוסים של וואטסאפ בני יותר מיום נמחקים לצמיתות: וואטסאפ כבר לא מציג אותם. ⏎  ⏎ תמונות, סרטונים ומסמכים ששלחתם או קיבלתם אפשר לבחור למחוק או לגבות, כמו כל קובץ אחר. עותקים של תמונות ששלחתם, כשאותה תמונה עדיין בגלריה, מוצעים לניקוי ועוברים לסל המחזור ל-30 יום. ⏎  ⏎ אחרי שמגבים מדיה מוואטסאפ ומפנים מקום, בצ'אט יופיע שהקובץ לא זמין. העותק שמור בגיבוי. |  | **new** (new since last review) |
 | `help_whatsapp_title` | What happens to WhatsApp | מה קורה לוואטסאפ |  | **new** (new since last review) |
@@ -1003,7 +1023,6 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `groups_exclude` | Take out of this group | להוציא מהקבוצה |  | **new** (new since last review) |
 | `groups_exclude_full` | 1,000 files were taken out of this group, which is the most it can keep. Changing its rules may work better. | הוצאו מהקבוצה 1,000 קבצים, וזה המספר הגבוה ביותר. אולי כדאי לשנות את הכללים שלה. |  | **new** (new since last review) |
 | `groups_excluded` | [one] %1$s file was taken out / [other] %1$s files were taken out | [one] קובץ אחד הוצא מהקבוצה / [two] שני קבצים הוצאו מהקבוצה / [other] %1$s קבצים הוצאו מהקבוצה |  | **new** (new since last review) |
-| `groups_forget_reminder` | Remove the reminder | להסיר את התזכורת |  | **new** (new since last review) |
 | `groups_form_edit` | Edit the group | עריכת הקבוצה |  | **new** (new since last review) |
 | `groups_form_new` | New group | קבוצה חדשה |  | **new** (new since last review) |
 | `groups_home_none` | See files that interest you in one place, such as old invoices. | לראות במקום אחד קבצים שמעניינים אתכם, למשל חשבוניות ישנות. |  | **new** (new since last review) |

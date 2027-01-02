@@ -122,6 +122,9 @@ Test kinds: **U** = JVM unit/property with `FakeStorageGateway`, **I** = instrum
 | E-DL-4 | The scan didn't finish, couldn't be saved, or KeepClear sees only media | The Downloads screen says so next to what it does show; "nothing new" is never claimed then. | U, UI |
 | E-DL-5 | A decision can't be saved (disk full) | A notice says so; the file goes on waiting. | I |
 | E-DL-6 | A download was moved to the trash, a scan ran, and it was restored | It can be listed as new again: the record of a file ends when the file is gone. | known limit |
+| E-DL-7 | A selected download is hidden by a filter, a search or another view, or leaves the list after a decision | It leaves the selection, the screen says how many did, and showing it again doesn't select it. The confirmation lists exactly what was selected on the screen. | U, UI |
+| E-DL-8 | A download's name is very long, mixes directions, or hides its ending behind spaces or a direction mark ("photo … .apk") | The beginning and the ending are both on the screen, direction marks are removed, and the type is written next to the name. TalkBack reads the whole name. | U, UI |
+| E-DL-9 | No finished scan has this version of a download on record | It is listed without "new", it can be selected, and no decision is offered until a scan has finished. | U, UI |
 
 ### Free space and the goal (maintenance S6)
 

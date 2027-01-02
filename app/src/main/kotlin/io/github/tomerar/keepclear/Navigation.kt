@@ -113,10 +113,14 @@ object Nav {
             .clearedResults()
     }
 
-    /** Keeps the first [size] screens of the current stack; groups that close lose their selection (E4). */
+    /** Keeps the first [size] screens of the current stack; lists that close lose their selection (E4). */
     private fun popTo(state: HomeUiState, size: Int): HomeUiState {
-        val closed = state.screens.drop(size).filterIsInstance<Screen.Group>().map {
-            GroupKey.of(it.ruleId, it.category)
+        val closed = state.screens.drop(size).mapNotNull {
+            when (it) {
+                is Screen.Group -> GroupKey.of(it.ruleId, it.category)
+                Screen.Downloads -> Downloads.key
+                else -> null
+            }
         }
         return state.copy(
             screens = state.screens.take(size),

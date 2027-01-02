@@ -7,7 +7,6 @@ import io.github.tomerar.keepclear.MaintenancePhone.Companion.OLD
 import io.github.tomerar.keepclear.MaintenancePhone.Companion.ROOT
 import io.github.tomerar.keepclear.core.storage.KPath
 import io.github.tomerar.keepclear.core.storage.media.MediaAccess
-import io.github.tomerar.keepclear.engine.classify.DownloadsReview
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -76,7 +75,7 @@ class MaintenanceS9FlavorTest {
             assertEquals(path, p.walks, seen.getValue(path).ref is KPath.Local)
         }
         // Downloads: everything that is in there, or only what Android shows.
-        val download = vm.state.value.downloads!!.review.groups.flatMap { it.items }.map { it.item.path }.toSet()
+        val download = vm.state.value.downloads!!.review.all.map { it.path }.toSet()
         val known = vm.state.value.downloads!!
         assertTrue("nothing is new at the first look", known.firstLook)
         assertTrue(download.all { it in seen && it.startsWith("$ROOT/Download/") })
@@ -89,8 +88,7 @@ class MaintenanceS9FlavorTest {
         new.forEach { p.files.addFile("$ROOT/Download/$it", 2_000) }
         p.add("$ROOT/Download/new.png", mime = "image/png", mtime = System.currentTimeMillis())
         p.scan(vm)
-        val listed = vm.state.value.downloads!!.review.groups.filter { it.ruleId != DownloadsReview.EXISTING }
-            .flatMap { it.items }.map { it.item.path.substringAfterLast('/') }.toSet()
+        val listed = vm.state.value.downloads!!.review.waiting.map { it.path.substringAfterLast('/') }.toSet()
         assertEquals(if (p.walks) new.toSet() + "new.png" else setOf("new.png"), listed)
     }
 

@@ -95,7 +95,7 @@ class MaintenanceS7Test {
         val vm = p.home()
         vm.refresh()
         p.awaitShown(vm)
-        val pending = vm.state.value.downloads!!.review.groups.flatMap { it.items }.map { it.item.path }
+        val pending = vm.state.value.downloads!!.review.waiting.map { it.path }
         assertEquals(listOf("$download/app.apk"), pending)
         assertEquals("a look selects nothing", emptyMap<String, Set<String>>(), vm.state.value.selections)
     }

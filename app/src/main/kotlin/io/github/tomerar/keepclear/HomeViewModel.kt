@@ -231,7 +231,7 @@ sealed interface Screen {
 
     data class FileGroupForm(val id: String?) : Screen
 
-    /** Maintenance S5: what is new in Downloads, in lists that open as [Group]. */
+    /** Maintenance S5, S11b: the download folders in one list: what is new, everything, and what was put off. */
     data object Downloads : Screen
 
     data class Group(val ruleId: String, val category: Category) : Screen
@@ -598,13 +598,14 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         // M12: what is in Android's own trash right now (MediaStore IS_TRASHED), for the Trash screen.
         val androidTrash = items.filter { it.isTrashed && it.ref is KPath.Media }
         _state.update {
-            it.copy(
+            val next = it.copy(
                 summary = summary,
                 copyGroups = CleanPlanner.copies(ev).values.toList(),
                 trash = it.trash.copy(android = androidTrash),
                 downloads = downloads,
                 selections = SelectionVersions.stillSame(it.selections, it.summary, summary),
             )
+            Downloads.closeGoneFile(next)
         }
         // SET-3: the reminder can say how much is ready to clean without scanning in the background.
         withContext(Dispatchers.IO) {
@@ -648,7 +649,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             val downloads = downloadsOf(summary)
             if (_state.value.summary !== summary) continue
             _state.update {
-                Downloads.closeEmptyGroups(
+                Downloads.closeGoneFile(
                     it.copy(downloads = downloads, decisionsVersion = it.decisionsVersion + 1),
                 )
             }
@@ -700,9 +701,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun decide(paths: Set<String>, kind: ReviewDecision.Kind, dueAt: Long?) {
         // For the version on the screen: if the file was replaced meanwhile, the decision doesn't cover the new one.
-        val review = _state.value.downloads?.review ?: return
-        val items = DownloadsReview.groupIds.mapNotNull { review.group(it) }.flatMap { it.items }
-        decide(items, paths, kind, dueAt)
+        val all = _state.value.downloads?.review?.all ?: return
+        decide(all.filter { it.selectable && it.entry != null }.map { it.item }, paths, kind, dueAt)
     }
 
     /** S8b: "Remind me later" for a file of one of the user's groups: the same note as in Downloads. */
@@ -712,14 +712,23 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /** S8b: "Remove the reminder". What the file had before comes back with „חזרה”. */
-    fun forgetReminder(path: String) {
+    fun forgetReminder(path: String) = forget(path, setOf(ReviewDecision.Kind.LATER))
+
+    /** S11b: takes back whatever was decided about the download at [path]; also with „חזרה”. */
+    fun forgetDecision(path: String) = forget(path, ReviewDecision.Kind.entries.toSet())
+
+    private fun forget(path: String, kinds: Set<ReviewDecision.Kind>) {
         viewModelScope.launch {
             val before = savedOrNull {
-                val had = app.reviewDecisions.all()[path]?.takeIf { it.kind == ReviewDecision.Kind.LATER }
+                val had = app.reviewDecisions.all()[path]?.takeIf { it.kind in kinds }
                 if (had != null) app.reviewDecisions.remove(listOf(path))
                 mapOf(path to had)
             }
-            val kind = if (before == null) DownloadsNotice.Kind.NOT_SAVED else DownloadsNotice.Kind.NO_REMINDER
+            val kind = when {
+                before == null -> DownloadsNotice.Kind.NOT_SAVED
+                before[path]?.kind == ReviewDecision.Kind.KEEP -> DownloadsNotice.Kind.NO_DECISION
+                else -> DownloadsNotice.Kind.NO_REMINDER
+            }
             _state.update { it.copy(downloadsNotice = DownloadsNotice(kind, before.orEmpty())) }
             recomputeDownloads()
         }
