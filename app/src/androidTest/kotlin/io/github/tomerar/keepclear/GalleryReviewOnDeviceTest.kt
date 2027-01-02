@@ -83,13 +83,17 @@ class GalleryReviewOnDeviceTest {
     }
 
     /**
-     * MediaStore looks at an edited file on a thread of its own after the file was closed. Until then its row still
-     * says what it said before, and nobody who reads rows can tell.
+     * Writes over a photo as another app would, and returns when its row says so. MediaStore looks at the file after it
+     * was closed, and takes one of the same size from the same second for unchanged (ADR 0016), so this waits for a
+     * later second first, as an edit by a person is.
      */
-    private suspend fun awaitNoticed(uri: Uri, before: String?) {
+    private suspend fun edit(uri: Uri, bytes: ByteArray) {
+        val seen = gateway.stat(row(uri))!!
+        while (System.currentTimeMillis() / 1_000 <= seen.mtimeMillis / 1_000) delay(20)
+        resolver.openOutputStream(uri, "wt")!!.use { it.write(bytes) }
         val end = SystemClock.elapsedRealtime() + 10_000
-        while (gateway.stat(row(uri))!!.identity == before) {
-            assertTrue("MediaStore never noticed the edit: $before", SystemClock.elapsedRealtime() < end)
+        while (gateway.stat(row(uri))!!.identity == seen.identity) {
+            assertTrue("MediaStore never noticed the edit: $seen", SystemClock.elapsedRealtime() < end)
             delay(20)
         }
     }
@@ -186,9 +190,7 @@ class GalleryReviewOnDeviceTest {
         val chosen = member(b)
 
         // Another app edits a (same size): MediaStore gives it a new generation.
-        val before = gateway.stat(row(a))!!.identity
-        resolver.openOutputStream(a, "wt")!!.use { it.write(ByteArray(2048) { 9 }) }
-        awaitNoticed(a, before)
+        edit(a, ByteArray(2048) { 9 })
         val edited = ran(executor().run(plan(keep, chosen)))
         assertEquals(SkipReason.RETAINED_MEMBER_GONE, edited.skipped.single().reason)
         assertFalse(MediaGateway.isTrashed(gateway.stat(row(b))!!.identity!!))
