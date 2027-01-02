@@ -449,7 +449,7 @@
     <string name="restore_title">שחזור מגיבוי</string>
     <string name="restore_pick_body">יש לבחור את הכונן או את התיקייה שבהם נמצא הגיבוי (התיקייה בשם KeepClear, או הכונן עצמו).</string>
     <string name="restore_pick_folder">לבחור כונן או תיקייה</string>
-    <string name="restore_needs_all_files">כדי לשחזר כל קובץ למקום שלו, KeepClear צריך גישה לכל הקבצים.</string>
+    <string name="restore_needs_all_files">כדי לשחזר כל קובץ למקום שבו היה, KeepClear צריך גישה לכל הקבצים. בלי הגישה הכול הולך לתיקייה אחת שתבחרו.</string>
     <string name="restore_no_backup">לא נמצא שם גיבוי של KeepClear.</string>
     <string name="restore_which_phone">הגיבוי של איזה טלפון?</string>
     <string name="restore_choose">מה לשחזר</string>
@@ -760,6 +760,21 @@
     </plurals>
     <string name="restore_partial_run">לשחזר את אלה עכשיו</string>
     <string name="restore_this_file">לשחזר את הקובץ הזה</string>
+    <!-- MOVE-27 (S13b): restore into a folder on the phone that the user picks. -->
+    <string name="restore_to_my_folder">לשחזר לתיקייה שתבחרו</string>
+    <string name="restore_folder_title">לאיזו תיקייה לשחזר?</string>
+    <string name="restore_folder_body">יש לבחור תיקייה בטלפון, למשל Pictures. בתוכה KeepClear יוצר תיקייה בשם „KeepClear Restored”, וכותב רק בה.</string>
+    <string name="restore_folder_note">שום דבר בתיקייה לא מוחלף. בסוף השחזור KeepClear מוותר על הגישה אליה.</string>
+    <string name="restore_folder_pick">לבחור תיקייה</string>
+    <string name="restore_folder_other">לבחור תיקייה אחרת</string>
+    <string name="restore_folder_not_on_phone">התיקייה הזאת לא נמצאת באחסון של הטלפון. יש לבחור תיקייה שנמצאת בו.</string>
+    <string name="restore_folder_not_this_one">KeepClear לא כותב לתיקייה הזאת. יש לבחור תיקייה אחרת.</string>
+    <string name="restore_folder_read_only">אנדרואיד לא מאפשר ל־KeepClear לכתוב לתיקייה הזאת. יש לבחור תיקייה אחרת.</string>
+    <string name="restore_folder_gone">KeepClear כבר לא יכול לפתוח את התיקייה הזאת. אפשר לבחור אותה שוב, או תיקייה אחרת.</string>
+    <string name="restore_destination_folder">לאן: %1$s. קבצים מוסתרים ואפליקציות לא משוחזרים. שום קובץ בטלפון לא מוחלף.</string>
+    <string name="restore_done_folder">הם בתיקייה %1$s.</string>
+    <string name="restore_simulated_folder">היו משוחזרים %1$s לתיקייה %2$s (מצב ניסיון). שום דבר לא נכתב לטלפון.</string>
+    <string name="restore_stopped_folder">השחזור נעצר כי KeepClear כבר לא יכול להשתמש בתיקייה. מה שכבר שוחזר נשאר. אפשר לבחור את התיקייה שוב כדי להשלים.</string>
     <string name="review_nothing_without_you">שום דבר לא נמחק בלי שתבחרו.</string>
     <string name="trash_chip_label">סל · %1$s</string>
     <string name="trash_chip_empty_label">סל</string>
@@ -849,7 +864,7 @@
     <string name="manage_space_trash">בסל המחזור: %1$s</string>
     <string name="manage_space_trash_empty">סל המחזור ריק.</string>
     <string name="manage_space_trash_note">קבצים בסל נמחקים לצמיתות אחרי 30 יום, או מיד כשמרוקנים אותו.</string>
-    <string name="manage_space_body">KeepClear שומר רשימה של מה שבסל המחזור, כדי לשחזר כל קובץ למקום שלו. „ניקוי האחסון” של אנדרואיד היה מוחק את הרשימה ומשאיר את הקבצים בלי דרך לשחזר אותם, ולכן KeepClear מציג את המסך הזה במקומו.\n\nכדי לפנות את המקום שהסל תופס, פותחים אותו ולוחצים „לרוקן את הסל”. KeepClear שואל קודם.\n\nכשמסירים את KeepClear, אנדרואיד שואל אם לשמור את הנתונים שלו. כדאי לשמור אם אולי תתקינו את KeepClear שוב: רשימת הסל וההגדרות נשארות.</string>
+    <string name="manage_space_body">KeepClear שומר רשימה של מה שבסל המחזור, כדי לשחזר כל קובץ למקום שלו. „ניקוי האחסון” של אנדרואיד היה מוחק את הרשימה, ו-KeepClear כבר לא היה יודע לאן שייך כל קובץ, ולכן הוא מציג את המסך הזה במקומו.\n\nכדי לפנות את המקום שהסל תופס, פותחים אותו ולוחצים „לרוקן את הסל”. KeepClear שואל קודם.\n\nכשמסירים את KeepClear, אנדרואיד שואל אם לשמור את הנתונים שלו. כדאי לשמור אם אולי תתקינו את KeepClear שוב: רשימת הסל וההגדרות נשארות.</string>
     <string name="manage_space_open_trash">לפתוח את סל המחזור</string>
     <string name="manage_space_close">לסגור</string>
     <string name="backup_results_channel">תוצאות גיבוי</string>

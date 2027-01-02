@@ -427,7 +427,7 @@
     <string name="restore_title">Restore from a backup</string>
     <string name="restore_pick_body">Choose the drive or folder that holds the backup (the folder named KeepClear, or the drive itself).</string>
     <string name="restore_pick_folder">Choose a drive or folder</string>
-    <string name="restore_needs_all_files">To restore every file where it was, KeepClear needs All files access.</string>
+    <string name="restore_needs_all_files">To restore every file where it was, KeepClear needs All files access. Without it, everything goes to one folder you choose.</string>
     <string name="restore_no_backup">No KeepClear backup was found there.</string>
     <string name="restore_which_phone">Which phone\'s backup?</string>
     <string name="restore_choose">What to restore</string>
@@ -720,6 +720,21 @@
     </plurals>
     <string name="restore_partial_run">Restore these now</string>
     <string name="restore_this_file">Restore this file</string>
+    <!-- MOVE-27 (S13b): restore into a folder on the phone that the user picks. -->
+    <string name="restore_to_my_folder">Restore to a folder you choose</string>
+    <string name="restore_folder_title">Restore to which folder?</string>
+    <string name="restore_folder_body">Choose a folder on the phone, for example Pictures. KeepClear makes a folder named \"KeepClear Restored\" in it and writes only there.</string>
+    <string name="restore_folder_note">Nothing in the folder is replaced. When the restore is over, KeepClear gives up the access to it.</string>
+    <string name="restore_folder_pick">Choose a folder</string>
+    <string name="restore_folder_other">Choose another folder</string>
+    <string name="restore_folder_not_on_phone">That folder isn\'t in the phone\'s own storage. Choose one that is.</string>
+    <string name="restore_folder_not_this_one">KeepClear doesn\'t write to that folder. Choose another one.</string>
+    <string name="restore_folder_read_only">Android doesn\'t let KeepClear write to that folder. Choose another one.</string>
+    <string name="restore_folder_gone">KeepClear can\'t open that folder any more. Choose it again, or another one.</string>
+    <string name="restore_destination_folder">Where they go: %1$s. Hidden files and apps are not restored. Nothing on the phone is replaced.</string>
+    <string name="restore_done_folder">They are in the folder %1$s.</string>
+    <string name="restore_simulated_folder">Would have restored %1$s to the folder %2$s (trial mode). Nothing was written to the phone.</string>
+    <string name="restore_stopped_folder">Stopped because KeepClear can\'t use the folder any more. What was restored stays; choose the folder again to finish.</string>
     <string name="review_nothing_without_you">Nothing is deleted unless you choose it.</string>
     <string name="trash_chip_label">Trash · %1$s</string>
     <string name="trash_chip_empty_label">Trash</string>
@@ -810,7 +825,7 @@
     <string name="manage_space_trash">In the trash: %1$s</string>
     <string name="manage_space_trash_empty">The trash is empty.</string>
     <string name="manage_space_trash_note">Files in the trash are deleted for good after 30 days, or right away when you empty it.</string>
-    <string name="manage_space_body">KeepClear keeps a list of what is in the trash, so it can restore each file to its place. Android\'s \"Clear storage\" would erase that list and leave the files with no way back, so KeepClear shows this screen instead.\n\nTo free up the trash\'s space, open it and tap \"Empty the trash\". KeepClear asks first.\n\nIf you uninstall KeepClear, Android asks whether to keep its data. Keep it if you may install KeepClear again: the trash list and your settings stay.</string>
+    <string name="manage_space_body">KeepClear keeps a list of what is in the trash, so it can restore each file to its place. Android\'s \"Clear storage\" would erase that list, and KeepClear would no longer know where each file belongs, so it shows this screen instead.\n\nTo free up the trash\'s space, open it and tap \"Empty the trash\". KeepClear asks first.\n\nIf you uninstall KeepClear, Android asks whether to keep its data. Keep it if you may install KeepClear again: the trash list and your settings stay.</string>
     <string name="manage_space_open_trash">Open the trash</string>
     <string name="manage_space_close">Close</string>
     <string name="backup_results_channel">Backup results</string>

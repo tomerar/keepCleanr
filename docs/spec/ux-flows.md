@@ -571,7 +571,8 @@ Not enough room … There is room for 2 of 3 files.  [Restore these now]
 - he: „לאן: למקום שבו היו, אם KeepClear העביר אותם משם בטלפון הזה. כל השאר לתיקיית השחזורים, תמונות › KeepClear Restored.” · „יש מקום ל-1,240 מתוך 6,830 קבצים.” `[לשחזר את אלה עכשיו]` (the newest that fit, C136).
 - Tap = choose; long press or the TalkBack action „להציג” = preview with `[לשחזר את הקובץ הזה]`; TalkBack action „לשחזר את הקובץ הזה” restores that file alone.
 - Pictures only from a drive on the phone (USB-C stick, SD card); a network drive or Nextcloud shows type icons (C139).
-- Needs All files access: text + `[לפתוח את ההגדרות]` (`foss`). No backup found: `[לבחור מקום אחר]`. Not enough room at start: `[לבחור מה שנכנס]`.
+- Without All files access (MOVE-27): in `foss` two ways on, `[לפתוח את ההגדרות]` and `[לשחזר לתיקייה שתבחרו]`; in `play` straight to the folder question. „לאיזו תיקייה לשחזר?” says what will be made there and that nothing is replaced, `[לבחור תיקייה]`. A refused folder comes back to the same sheet with the reason on top. The list then says „לאן: Pictures › KeepClear Restored” with `[לבחור תיקייה אחרת]`, and so does the result when the folder is gone.
+- No backup found: `[לבחור מקום אחר]`. Not enough room at start: `[לבחור מה שנכנס]`.
 
 ---
 

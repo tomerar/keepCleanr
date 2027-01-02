@@ -53,6 +53,8 @@ data class RestoreReport(
     val notEnoughRoom: RoomCheck? = null,
     /** D1: free space fell to the reserve mid-restore: what is done stays done, the rest was not started. */
     val stoppedLowSpace: Boolean = false,
+    /** S13b: the folder the user chose can't be used any more (taken back, unplugged, removed). The same applies. */
+    val folderGone: Boolean = false,
     /** D1, SAFETY-9: test mode. Nothing was written; this is what would have happened. */
     val simulated: RestorePreview? = null,
     /** Owner brief H3 item 4: the size of the files in [restored] (the activity history shows it). */
@@ -255,7 +257,7 @@ object RestoreNames {
 }
 
 /**
- * MOVE-17: lists a backup from its manifest and copies selected files back to the phone.
+ * MOVE-17: lists a backup from its manifest and copies selected files back to where they were ([Restorer]).
  *
  * - The manifest is untrusted (SEC-3, E-SEC-5): only lines that parse strictly are offered.
  * - D2: the manifest's `src` is used only when KeepClear on this phone moved a file with the same SHA-256 away
@@ -274,36 +276,21 @@ object RestoreNames {
  * - Nothing on the phone is deleted, except KeepClear's own temporary file of a failed copy.
  */
 class RestoreEngine(
-    private val target: BackupTarget,
-    private val phone: StorageGateway,
+    target: BackupTarget,
+    phone: StorageGateway,
     private val protectedPaths: ProtectedPaths,
     /** The phone's shared storage, e.g. `/storage/emulated/0`. */
     private val volumeRoot: String,
     /** D1: free space on [volumeRoot]. */
-    private val space: SpaceProbe,
+    space: SpaceProbe,
     /** D2: what KeepClear moved off this phone. */
     private val records: MoveRecords = MoveRecords.NONE,
     /** D1, SAFETY-9: test mode, read at the start of every [restore]. */
-    private val isDryRun: () -> Boolean = { false },
+    isDryRun: () -> Boolean = { false },
     private val restoreDirRel: String = RESTORE_DIR,
-    private val newId: () -> String = { UUID.randomUUID().toString() },
-) {
+    newId: () -> String = { UUID.randomUUID().toString() },
+) : Restorer(target, phone, space, isDryRun, newId) {
     private val validator = RestorePathValidator(protectedPaths)
-
-    /** Device folders on the target that hold a manifest (a drive may hold several phones' backups). */
-    suspend fun backups(): List<String> = runCatching { target.list(ROOT) }.getOrDefault(emptyList())
-        .filter { it.isDirectory }
-        .map { "$ROOT/${it.name}" }
-        .filter { target.stat("$it/${Manifest.JSONL}")?.isFile == true }
-        .sorted()
-
-    /** The valid entries of one backup's manifest; lines that fail the strict parse are dropped (E-SEC-5). */
-    suspend fun catalog(rootRel: String): List<BackupEntry>? {
-        val lines = runCatching { target.openRead("$rootRel/${Manifest.JSONL}").use { Manifest.readLines(it) } }
-            .getOrNull() ?: return null
-        return lines.drop(1).mapNotNull { raw -> Manifest.parseLine(raw, rootRel)?.let { BackupEntry(rootRel, it) } }
-            .distinctBy { it.line.rel }
-    }
 
     /** D2: where [entry] would go: its original path only when every check passes, else the restore folder. */
     suspend fun placement(entry: BackupEntry): Placement {
@@ -327,14 +314,16 @@ class RestoreEngine(
      * folder; the same content (size and SHA-256) at the destination, or at one of its numbered names in the
      * restore folder, is [Where.ALREADY_THERE] and needs neither writing nor room.
      */
-    suspend fun resolve(entry: BackupEntry): Placement {
+    override suspend fun resolve(entry: BackupEntry): Placement {
         val placement = placement(entry)
         if (placement.where == Where.SKIPPED) return placement
         var destination = placement.path!!
         var where = placement.where
         val existing = phone.stat(KPath.Local(destination))
         if (existing != null) {
-            if (existing.isFile && existing.size == entry.line.size && hashOnPhone(destination) == entry.line.sha256) {
+            if (existing.isFile && existing.size == entry.line.size &&
+                hashOnPhone(KPath.Local(destination)) == entry.line.sha256
+            ) {
                 return Placement(entry, Where.ALREADY_THERE, destination)
             }
             // Taken by something else: never overwrite, use the restore folder instead.
@@ -348,147 +337,22 @@ class RestoreEngine(
         return Placement(entry, where, destination)
     }
 
-    /** Where every entry would go, for the catalog (D2), including what is already on the phone. */
-    suspend fun plan(entries: List<BackupEntry>): List<Placement> = entries.map { resolve(it) }
-
-    /**
-     * D1: whether [placements] fit with the reserve left free. Skipped files and files already on the phone
-     * (proven by [resolve]'s size and SHA-256 check) need no room.
-     */
-    suspend fun roomCheck(placements: List<Placement>): RoomCheck = RoomCheck(
-        needed = placements.filter { it.writes }.sumOf { it.entry.line.size },
-        space = runCatching { space.measure() }.getOrNull(),
-    )
-
-    /** D1 test mode: what [restore] would do, without writing anything. */
-    suspend fun preview(entries: List<BackupEntry>): RestorePreview = preview(plan(entries))
-
-    private fun preview(placements: List<Placement>) = RestorePreview(
-        toOriginal = placements.count { it.where == Where.ORIGINAL },
-        toRestoreFolder = placements.count { it.where == Where.RESTORE_FOLDER },
-        skipped = placements.count { it.where == Where.SKIPPED },
-        bytes = placements.filter { it.writes }.sumOf { it.entry.line.size },
-        alreadyThere = placements.count { it.where == Where.ALREADY_THERE },
-    )
-
-    suspend fun restore(entries: List<BackupEntry>, onProgress: (Int) -> Unit = {}): RestoreReport {
-        val placements = plan(entries)
-        if (isDryRun()) return RestoreReport(simulated = preview(placements))
-        val room = roomCheck(placements)
-        if (!room.fits) return RestoreReport(notEnoughRoom = room)
-        val restored = mutableListOf<String>()
-        var restoredBytes = 0L
-        var already = 0
-        var damaged = 0
-        var redirected = 0
-        var failed = 0
-        var skipped = 0
-
-        fun report(interrupted: Boolean = false, lowSpace: Boolean = false) = RestoreReport(
-            restored,
-            already,
-            damaged,
-            redirected,
-            failed,
-            interrupted = interrupted,
-            skipped = skipped,
-            stoppedLowSpace = lowSpace,
-            restoredBytes = restoredBytes,
-        )
-        for ((index, entry) in entries.withIndex()) {
-            currentCoroutineContext().ensureActive()
-            try {
-                when (val outcome = restoreOne(entry)) {
-                    is Outcome.Restored -> {
-                        restored += outcome.path
-                        restoredBytes += entry.line.size
-                        if (outcome.redirected) redirected++
-                    }
-
-                    Outcome.AlreadyThere -> {
-                        already++
-                    }
-
-                    Outcome.Damaged -> {
-                        damaged++
-                    }
-
-                    Outcome.Skipped -> {
-                        skipped++
-                    }
-                }
-            } catch (e: StorageException.Disconnected) {
-                return report(interrupted = true)
-            } catch (e: OutOfRoom) {
-                return report(lowSpace = true)
-            } catch (e: java.io.IOException) {
-                // Any other storage or stream failure (e.g. the phone is full): this file failed, go on (PR #26).
-                failed++
-            }
-            onProgress(index + 1)
-        }
-        return report()
-    }
-
-    private sealed interface Outcome {
-        data class Restored(val path: String, val redirected: Boolean) : Outcome
-
-        data object AlreadyThere : Outcome
-
-        data object Damaged : Outcome
-
-        data object Skipped : Outcome
-    }
-
-    /** D1: free space reached the reserve; the restore stops before this file. */
-    private class OutOfRoom : Exception()
-
-    private suspend fun restoreOne(entry: BackupEntry): Outcome {
-        // Resolved again right before acting (SAFETY-6): the phone may have changed since the plan.
-        val placement = resolve(entry)
-        when (placement.where) {
-            Where.SKIPPED -> {
-                return Outcome.Skipped
-            }
-
-            Where.ALREADY_THERE -> {
-                return Outcome.AlreadyThere
-            }
-
-            Where.ORIGINAL, Where.RESTORE_FOLDER -> {}
-        }
-        if (!isWhole(target, entry)) return Outcome.Damaged
-
+    override suspend fun write(placement: Placement): String? {
         val destination = placement.path!!
-        val redirected = placement.where == Where.RESTORE_FOLDER
-        if (redirected) {
+        if (placement.where == Where.RESTORE_FOLDER) {
             val reason = validator.check(destination, volumeRoot, phone)
             if (reason != null) throw StorageException.Unsupported(KPath.Local(destination), reason)
         }
-        // D1: measured again right before writing; stop cleanly instead of eating into the reserve.
-        val now = runCatching { space.measure() }.getOrNull()
-        currentCoroutineContext().ensureActive()
-        if (now == null || entry.line.size > now.room) throw OutOfRoom()
+        requireRoom(placement.entry)
         val dest = KPath.Local(destination)
         val dir = mkdirs(dest.parent!!)
-        val temp = dir.child("$TEMP_PREFIX${newId()}")
-        if (!fetchVerified(target, phone, entry, temp)) return Outcome.Damaged
-        return try {
-            Outcome.Restored(rename(temp, dir, dest.name), redirected)
-        } catch (e: java.io.IOException) {
-            removeTemp(phone, temp)
-            throw e
-        } catch (e: kotlinx.coroutines.CancellationException) {
-            removeTemp(phone, temp)
-            throw e
-        }
+        val temp = fetchVerified(target, phone, placement.entry, dir, tempName()) ?: return null
+        return undoTemp(temp) { rename(temp as KPath.Local, dir, dest.name) }
     }
 
-    /** `Pictures/KeepClear Restored/<group>/<name>`; a group name can't make the folder hidden. */
-    private fun restoreFolderPath(entry: BackupEntry): String {
-        val group = entry.group.trimStart('.').ifEmpty { "Other" }
-        return "$volumeRoot/$restoreDirRel/$group/${entry.name}"
-    }
+    /** `Pictures/KeepClear Restored/<group>/<name>`. */
+    private fun restoreFolderPath(entry: BackupEntry): String =
+        "$volumeRoot/$restoreDirRel/${groupFolder(entry)}/${entry.name}"
 
     /** [destination] or one of its numbered names ("x (2).jpg") if it already holds this exact file, else null. */
     private suspend fun sameInRestoreFolder(destination: String, entry: BackupEntry): String? {
@@ -497,7 +361,7 @@ class RestoreEngine(
         for (attempt in 1..MAX_NAME_TRIES) {
             val candidate = dir.child(if (attempt == 1) dest.name else numbered(dest.name, attempt))
             val stat = phone.stat(candidate) ?: return null
-            if (stat.isFile && stat.size == entry.line.size && hashOnPhone(candidate.absolute) == entry.line.sha256) {
+            if (stat.isFile && stat.size == entry.line.size && hashOnPhone(candidate) == entry.line.sha256) {
                 return candidate.absolute
             }
         }
@@ -517,11 +381,6 @@ class RestoreEngine(
         throw StorageException.AlreadyExists(dir.child(name))
     }
 
-    private fun numbered(name: String, n: Int): String {
-        val dot = name.lastIndexOf('.').takeIf { it > 0 }
-        return if (dot == null) "$name ($n)" else "${name.substring(0, dot)} ($n)${name.substring(dot)}"
-    }
-
     private suspend fun mkdirs(dir: KPath.Local): KPath.Local {
         val root = KPath.Local(volumeRoot)
         if (!dir.isInside(root)) throw StorageException.Unsupported(dir, "outside the phone's storage")
@@ -538,12 +397,8 @@ class RestoreEngine(
         return current
     }
 
-    private suspend fun hashOnPhone(path: String): String? =
-        runCatching { phone.openRead(KPath.Local(path)).use { Sha256.of(it) } }.getOrNull()
-
     companion object {
         const val ROOT = "KeepClear"
-        const val RESTORE_DIR = "Pictures/KeepClear Restored"
-        private const val MAX_NAME_TRIES = 100
+        const val RESTORE_DIR = "Pictures/$FOLDER_NAME"
     }
 }

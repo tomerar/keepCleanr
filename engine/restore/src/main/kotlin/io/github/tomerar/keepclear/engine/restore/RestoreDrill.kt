@@ -90,10 +90,10 @@ class RestoreDrill(
 
     private suspend fun tryOne(entry: BackupEntry): Boolean {
         // The name on the phone is KeepClear's own; nothing of the (untrusted) list becomes part of a path here.
-        val tempPath = scratch.child("$TEMP_PREFIX${newId()}")
-        val same = isWhole(target, entry) && fetchVerified(target, phone, entry, tempPath)
-        if (same) removeTemp(phone, tempPath)
-        return same
+        if (!isWhole(target, entry)) return false
+        val temp = fetchVerified(target, phone, entry, scratch, "$TEMP_PREFIX${newId()}") ?: return false
+        removeTemp(phone, temp)
+        return true
     }
 
     companion object {

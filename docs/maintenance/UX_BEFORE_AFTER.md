@@ -118,3 +118,16 @@ Before: the same commit as above, [with a goal](https://github.com/tomerar/keepC
 | What filled the phone? | Not said | What grew and shrank by kind, between two named days |
 
 **What was given up.** A suggestion is two taps from its screen instead of one: the first explains it. The list is longer than before.
+
+## S13b · Restore without All files access
+
+Before, in Play: one sheet that said All files access is missing, and a button to close it. After: [the question](../../app/src/test/screenshots/restore_folder_iw_light_api36.png) ([dark, English](../../app/src/test/screenshots/restore_folder_en_dark_api36.png)), [a folder that can't be used](../../app/src/test/screenshots/restore_folder_refused_iw_light_api36.png) ([320 dp and the largest text](../../app/src/test/screenshots/restore_folder_refused_iw_light_font200_api36.png)), [the list](../../app/src/test/screenshots/restore_to_folder_iw_light_api36.png), [the result](../../app/src/test/screenshots/restore_folder_done_iw_light_api36.png), and in the GitHub build [two ways on](../../app/src/test/screenshots/restore_two_ways_iw_light_api36.png).
+
+| Question | Before | After |
+|---|---|---|
+| Can I get my photos back with the Play build? | Only by hand | Yes, and every file is checked |
+| Where will they be? | – | The folder is named before, during and after |
+| Will it touch what is there? | – | "Nothing in the folder is replaced" |
+| Does KeepClear keep the access? | – | No, and it says so |
+
+**What was given up.** One more question before the list, every time.

@@ -124,6 +124,12 @@ class MainActivity : ComponentActivity() {
                     rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
                         if (uri != null) moveVm.onTreePicked(uri)
                     }
+                // MOVE-27: where a restore goes. Its own launcher: an answer to this question is never taken for a place
+                // to back up to, also when Android ended KeepClear behind the picker.
+                val restoreFolderLauncher =
+                    rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+                        if (uri != null) moveVm.onRestoreFolderPicked(uri)
+                    }
                 // F2: the reminder's notification permission; the switch turns on only when it is granted.
                 var onNotificationAnswer by remember { mutableStateOf<((Boolean) -> Unit)?>(null) }
                 val reminderPermissionLauncher =
@@ -582,8 +588,11 @@ class MainActivity : ComponentActivity() {
                                 moveVm.onNextcloud()
                             },
                             restore = RestoreActions(
-                                onStart = moveVm::beginRestore,
+                                onStart = { moveVm.beginRestore() },
                                 onPickFolder = { treeLauncher.launch(null) },
+                                onToFolder = { moveVm.beginRestore(toFolder = true) },
+                                onPickDestination = { restoreFolderLauncher.launch(RestoreFolders.START) },
+                                onOtherFolder = moveVm::chooseOtherFolder,
                                 onNetworkDrive = moveVm::onNetworkDrive,
                                 savedNetworkDrive = moveVm::savedNetworkDrive,
                                 networkHost = networkHost,

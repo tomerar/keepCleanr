@@ -171,6 +171,22 @@ Test kinds: **U** = JVM unit/property with `FakeStorageGateway`, **I** = instrum
 | E-PR-6 | The drive could still answer from the phone's memory | The practice is offered only after the second check (MOVE-15). For a place that isn't read back it is never offered. | U |
 | E-PR-7 | A practice found damage, and the copies were repaired | Another practice is offered after a second check found every copy right, and not before: a practice that happens to read other files proves nothing. A copy that was made again is tried instead of the damaged one that stays beside it. | U, I |
 
+### Restoring into a folder the user picks (maintenance S13b)
+
+| ID | Trigger | Behaviour | Test |
+|---|---|---|---|
+| E-RF-1 | The folder is in a cloud, in another app, on a memory card or on a USB drive | Refused with the reason; the picker is one tap away. Nothing was written. | U, UI |
+| E-RF-2 | The folder is KeepClear's trash, a messenger's, `Android/…` or a hidden one | Refused: KeepClear leaves these alone. | U |
+| E-RF-3 | Android lets KeepClear read the folder but not write there | Refused before the list of files is shown. | I |
+| E-RF-4 | The access is taken back or the folder is removed during the restore | It stops. What came back stays, the rest isn't tried file by file, and another folder can be chosen. | U, I |
+| E-RF-5 | A file with that name is there | Equal content: "already on the phone". Otherwise the restored file gets a number. Names that differ only in case count as the same. Nothing is replaced. | U |
+| E-RF-6 | Another app takes the name between the look and the rename | Android would pick a name of its own. KeepClear notices, takes its file back and uses the next number. | U |
+| E-RF-7 | The phone fills up, or its free space can't be measured | As E-RES-3. | U, I |
+| E-RF-8 | The drive is pulled out, a cloud-backed place is offline, or a copy is damaged | That file counts as not restored; no half file stays. | U |
+| E-RF-9 | The user stops it, or Android ends KeepClear | The unfinished file is removed, at the latest by the next restore into the same folder. Only files with KeepClear's own temporary name are ever removed. | U |
+| E-RF-10 | A backup has a name that Android can't store, or that is too long | The characters are replaced with `_` and the name is cut; the ending stays. | U |
+| E-RF-11 | Trial mode | Nothing is written, and the result says so with the folder's name. | U, I |
+
 ### Apps and Android's own screens (maintenance S8c)
 
 | ID | Trigger | Behaviour | Test |

@@ -38,7 +38,9 @@ Nothing here is merged without the owner's approval. The pull requests build on 
 | S10c | More exact duplicates, read-only first | TESTED | [#104](https://github.com/tomerar/keepCleanr/pull/104) | not run |
 | S11c | The other journeys | TESTED | [#105](https://github.com/tomerar/keepCleanr/pull/105) | not run |
 | S12 | Suggestions that explain themselves, changes by kind | TESTED | [#106](https://github.com/tomerar/keepCleanr/pull/106) | not run |
-| S13 | Play documents and restore, SMB #36, Google Photos | NOT_STARTED | – | – |
+| S13b | Restore without All files access, recovery guide | TESTED | [#107](https://github.com/tomerar/keepCleanr/pull/107) | not run |
+| S13a | Files the user chooses, in Play | NOT_STARTED | – | – |
+| S13c | Home backup, SMB #36, Google Photos | NOT_STARTED | – | – |
 | S14 | Release-readiness audit | NOT_STARTED | – | – |
 
 ## S0: baseline
@@ -375,3 +377,19 @@ CI found two more: the gallery said a stopped comparison could continue although
 - **Limits**: 50 MB and three groups are reasoned, not tuned. Growth needs two complete scans a week apart, so a new user sees only the reason for a while. Whether people find the reasons helpful is not known: no session with users was run.
 - **Needs a phone**: M-13 (growth over a real week) and TalkBack on the sheet.
 - **Rollback**: revert; the extra file is ignored by older versions.
+
+## S13b: restore into a folder the user picks
+
+- **User problem**: the Play build could back up and free photos but not put them back. It said what it needs, and the way ended there. A drive that is locked against writing couldn't be restored from in any build, because opening it wrote a marker file first.
+- **Requirements**: MOVE-27 (new), E-RF-1…11 (new), MOVE-17, SAFETY-6, SAFETY-9, SEC-3; backlog S13b; P06, P07, P09, P15.
+- **Why a folder**: [Android's picker](https://developer.android.com/training/data-storage/shared/documents-files#grant-access-directory) is the only way to write many files without a permission that lasts, and one question covers all of them. Adding photos to the library instead would leave out documents. Android refuses the top of the storage, `Download` and `Android` there; the picker opens at `Pictures`.
+- **Code**: `Restorer` holds what every restore shares (room, order, trial mode, stopping), taken out of `RestoreEngine` without a change in what it does; `FolderRestore` writes into a picked folder; `app/RestoreFolder.kt` checks, holds and gives back the access. `SafTargets.open(reading = true)` opens a backup without writing to it.
+- **The same proof as before**: each file is written under a temporary name, read back from the phone, compared by SHA-256 with the list and with the copy, and only then gets its name.
+- **Two things in the folder access itself** (`SafGateway`), found by reading [Android's own provider](https://github.com/aosp-mirror/platform_frameworks_base/blob/master/core/java/com/android/internal/content/FileSystemProvider.java): it answers a question about a missing file with an error, and it renames to a free name of its own when the name was taken meanwhile. The first is understood as "not there" now; after the second KeepClear takes its file back and uses the next number. In Android's own storage one file is asked for by name instead of listing the whole folder each time.
+- **No new authority**: no permission, no way to delete. The only thing a restore ever removes is a file with its own temporary name, in its own folder.
+- **Help was wrong in two places** and is corrected: on a new phone files don't go back to their old folders, and files left in the trash are not lost when KeepClear is removed (`TrashManagerTest`, "signed with another key").
+- **Guide**: [Getting files back](../RECOVERY.md), by build, and by hand where KeepClear can't.
+- **Tests**: `FolderRestoreTest`, `RestoreEngineTest` (unchanged), `MaintenanceS13bTest` (the whole way with a stand-in for Android's provider, both flavors), `MaintenanceS13bScreensTest`, `MaintenanceS13bScreenshotTest`.
+- **Limits**: only the phone's own storage is accepted. Restored files get the day of the restore as their date. Opening SMB or Nextcloud to restore still writes the marker file there. Android ends the access when the restore screen closes, so a second restore asks again, on purpose.
+- **Needs a phone**: M-14. The provider of a real phone, its speed with hundreds of files and OxygenOS's picker are not known.
+- **Rollback**: revert; no stored format changed.
