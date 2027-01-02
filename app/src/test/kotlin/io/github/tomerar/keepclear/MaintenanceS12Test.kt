@@ -159,6 +159,22 @@ class MaintenanceS12Test {
     }
 
     @Test
+    fun `sorting the files of an old scan again is not another look at the phone`() {
+        val vm = scanned()
+        val measured = KindHistoryFormat.read(kinds.text)
+        TestApp.awaitMain("what waits was counted") { p.app.maintenance.waiting != null }
+        val counted = p.app.maintenance.waiting
+        TestApp.settle(50)
+        vm.keep(shot)
+        TestApp.awaitMain("classified again") {
+            vm.state.value.summary!!.groups(Category.PROTECTED).any { g -> g.items.any { it.item.path == shot } }
+        }
+        TestApp.settle(50)
+        assertEquals("the day and the time of the scan", measured, KindHistoryFormat.read(kinds.text))
+        assertEquals("the weekly summary's count is of that scan too", counted, p.app.maintenance.waiting)
+    }
+
+    @Test
     fun `a scan that was stopped is no day's number`() {
         val vm = scanned()
         vm.cancelScan()

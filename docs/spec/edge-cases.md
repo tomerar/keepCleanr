@@ -141,10 +141,10 @@ Test kinds: **U** = JVM unit/property with `FakeStorageGateway`, **I** = instrum
 | E-SP-7 | The disk is full or the file with the measurements is damaged | The measurements are lost or not saved; the screen works, and a damaged line costs only itself. | U |
 | E-SP-8 | A file is new in Downloads, in a review group and one of several identical copies at once | It is in the first suggestion that has it and in no other; the list never adds up to more than the files there are. | U (property) |
 | E-SP-9 | A group has files that were kept, put off, are on a card or are in another suggestion | The suggestion counts the rest, and says how many more the list there shows. | U, UI |
-| E-SP-10 | The last scan stopped or couldn't read everything | The suggestions say that files may be missing. That scan is no day's number. | I, UI |
+| E-SP-10 | The last scan stopped or couldn't read everything | The suggestions say that files may be missing. That scan is no day's number. Files of an earlier scan that are only sorted again, after a decision, keep the day of that scan. | I, UI |
 | E-SP-11 | Access was changed, taken back or given again between two scans | The days aren't compared, also when the earlier one saw less. Access taken back hides the comparison with everything else (U7). | U, I |
 | E-SP-12 | No scan for a week or more, or the clock went back | Days without a scan are stepped over and the two days used are named; after the clock went back the comparison starts over. | U |
-| E-SP-13 | Two downloads have the same size and the same name apart from a browser's number | A hint without an amount that leads to "Find exact copies". It never says that they are the same. | U |
+| E-SP-13 | Two downloads have the same size and the same name apart from a browser's number | A hint without an amount that leads to "Find exact copies". It never says that they are the same. What was kept or put off isn't asked about again. | U |
 
 ### The background look and the weekly summary (maintenance S7)
 

@@ -481,8 +481,13 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch(Dispatchers.IO) { runCatching { WeeklySummary.forget(app) } }
     }
 
-    /** How the refresh behind the shown result ended, and whether it read everything. */
-    private var lastRefresh: Pair<RefreshReport?, Boolean>? = null
+    /**
+     * How the refresh behind the shown result ended, whether it read everything, and when. Sorting its files again
+     * later, after a decision, is not another look at the phone: what is measured or counted keeps this time.
+     */
+    private data class LastLook(val report: RefreshReport?, val complete: Boolean, val at: Long)
+
+    private var lastRefresh: LastLook? = null
 
     fun scan() {
         scanCancelled = false
@@ -535,10 +540,9 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     } else {
                         accessRestarts = 0
                         selectedShown = selected
-                        val done =
-                            ScanState.Done(event.files, event.bytes, event.complete, System.currentTimeMillis())
-                        _state.update { it.copy(scan = done) }
-                        lastRefresh = report to event.complete
+                        val at = System.currentTimeMillis()
+                        _state.update { it.copy(scan = ScanState.Done(event.files, event.bytes, event.complete, at)) }
+                        lastRefresh = LastLook(report, event.complete, at)
                         if (report?.outcome == RefreshReport.Outcome.PUBLISHED) published(event.complete)
                         classify(runItems)
                     }
@@ -627,7 +631,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     /** S5: what of [summary] waits in Downloads. Without the saved evidence nothing is called new. */
     private suspend fun downloadsOf(summary: ClassificationSummary): DownloadsUi = withContext(Dispatchers.IO) {
         val saved = savedOrNull { app.inventory.ledger() to app.reviewDecisions.all() }
-        val (report, complete) = lastRefresh ?: (null to false)
+        val report = lastRefresh?.report
+        val complete = lastRefresh?.complete == true
         DownloadsUi(
             DownloadsReview.of(
                 summary,
@@ -646,7 +651,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
      * day's number, and with "Selected photos" none is: the selection can change without a sign.
      */
     private suspend fun kindChangeOf(summary: ClassificationSummary): KindChange? {
-        val (report, complete) = lastRefresh ?: return null
+        val (report, complete, at) = lastRefresh ?: return null
         val scope = report?.scope ?: return null
         if (scope == InventoryAccess.of(MediaAccess.PARTIAL, allFiles = false).tag) return KindChange.OnlyChosen
         val s = _state.value
@@ -654,8 +659,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             val seen = s.cloned.readable + s.grantedFolders + backupScanExclusions(app).filter(PhoneStorage::contains)
             val access = KindHistory.sign((listOf(scope) + seen.sorted()).joinToString("\n"))
             val days = if (complete) {
-                val now = System.currentTimeMillis()
-                app.kindStore.record(KindHistory.totals(summary), access, now, java.time.ZoneId.systemDefault())
+                app.kindStore.record(KindHistory.totals(summary), access, at, java.time.ZoneId.systemDefault())
             } else {
                 app.kindStore.load()
             }
@@ -667,11 +671,10 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private suspend fun rememberWaiting(downloads: DownloadsUi) {
         if (!downloads.upToDate) return
         // The access it was read with, not the one there is by now.
-        val scope = lastRefresh?.first?.scope ?: return
+        val look = lastRefresh ?: return
+        val scope = look.report?.scope ?: return
         withContext(Dispatchers.IO) {
-            runCatching {
-                WeeklySummary.remember(app, WaitingFacts.of(downloads.review, scope, System.currentTimeMillis()))
-            }
+            runCatching { WeeklySummary.remember(app, WaitingFacts.of(downloads.review, scope, look.at)) }
         }
     }
 
@@ -1404,7 +1407,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         scanCancelled = true
         scanJob?.cancel()
         // U1: the last look at the phone didn't finish, so nothing can say "nothing new" until one does.
-        lastRefresh = lastRefresh?.copy(second = false)
+        lastRefresh = lastRefresh?.copy(complete = false)
         _state.update {
             it.copy(scan = ScanState.Idle, scanStopped = true, downloads = it.downloads?.copy(upToDate = false))
         }

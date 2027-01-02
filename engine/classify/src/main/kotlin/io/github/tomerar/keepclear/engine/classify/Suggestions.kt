@@ -158,9 +158,13 @@ data class Suggestions(val list: List<Suggestion> = emptyList(), val goal: GoalC
             }
         }
 
-        /** Counted as files only: how much would come back nobody knows before they were compared. */
+        /**
+         * Counted as files only: how much would come back nobody knows before they were compared. A file that was kept
+         * or put off isn't asked about again.
+         */
         private fun repeated() {
-            val files = RepeatedDownloads.of(facts.downloads.all.filter { it.selectable }.map { it.item }).flatten()
+            val open = facts.downloads.all.filter { it.selectable }.map { it.item }.filterNot(::isDecided)
+            val files = RepeatedDownloads.of(open).flatten()
             if (files.isEmpty()) return
             val total = files.fold(Total()) { t, i -> t + i }
             list += Suggestion(SuggestionKind.REPEATED, total, largest = largest(files))

@@ -180,6 +180,24 @@ class SuggestionsTest {
     }
 
     @Test
+    fun `a repeated download that was kept or put off isn't asked about again, until it is due or changed`() {
+        val one = file("Download/report.pdf", 9 * mb)
+        val two = file("Download/report (1).pdf", 9 * mb)
+        val changed = decision(two.copy(size = 7 * mb), ReviewDecision.Kind.KEEP)
+        val later = ReviewDecision.Kind.LATER
+        listOf(
+            listOf(decision(one, ReviewDecision.Kind.KEEP), decision(two, ReviewDecision.Kind.KEEP)) to false,
+            listOf(decision(one, later, now + day), decision(two, later, now + day)) to false,
+            listOf(decision(one, ReviewDecision.Kind.KEEP)) to false,
+            listOf(decision(one, later, now - day), decision(two, later, now - day)) to true,
+            listOf(changed) to true,
+        ).forEach { (decisions, asked) ->
+            val kinds = suggestions(summary(one, two), decisions = decisions, gap = 20 * gb).kinds()
+            (SuggestionKind.REPEATED in kinds) shouldBe asked
+        }
+    }
+
+    @Test
     fun `the name of a repeated download loses only the browser's number`() {
         mapOf(
             "a/report (1).pdf" to "report.pdf",
