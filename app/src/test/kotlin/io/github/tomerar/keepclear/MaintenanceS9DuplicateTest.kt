@@ -31,6 +31,8 @@ class MaintenanceS9DuplicateTest {
     private val sent = "${MaintenancePhone.ROOT}/Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Video/Sent"
     private val camera = "${MaintenancePhone.ROOT}/DCIM/Camera"
 
+    private fun HomeViewModel.items() = state.value.summary?.groups.orEmpty().flatMap { it.items }
+
     private fun bytes(n: Int) = ByteArray(50_000) { ((it + n) % 101).toByte() }
 
     @Test
@@ -73,6 +75,38 @@ class MaintenanceS9DuplicateTest {
             for (n in 1..2) assertTrue(p.files.exists("$camera/$n.mp4"))
             assertTrue(read.containsAll(copies.map { it.item.path }))
             assertEquals(0, onMain.get())
+        } finally {
+            p.close()
+        }
+    }
+
+    @Test
+    fun `a messenger copy confirmed before a scan that no longer finds the original stays (E-CP-10)`() {
+        val p = MaintenancePhone(tmp.newFolder("phone"))
+        try {
+            assumeTrue(p.walks)
+            p.app.testMode.turnOff()
+            for (path in listOf("$sent/1.mp4", "$camera/1.mp4")) {
+                p.add(path, size = 50_000, mime = "video/mp4")
+                p.files.modify(path, FakeStorageGateway.Content.Bytes(bytes(1)), MaintenancePhone.OLD)
+            }
+            val vm = p.home()
+            vm.refresh()
+            p.awaitShown(vm)
+            // What the confirmation shows, from this scan.
+            val copy = vm.items().single { it.item.path == "$sent/1.mp4" }
+            assertEquals(Category.SAFE, copy.category)
+
+            // While it is open, the original goes, and another scan ends.
+            p.remove("$camera/1.mp4")
+            p.scan(vm)
+            assertTrue(vm.items().none { it.item.path == "$camera/1.mp4" })
+            vm.clean(listOf(copy), userConfirmed(listOf(copy.item.path)))
+            TestApp.awaitMain("cleaned") { vm.state.value.cleanResult != null && !vm.state.value.busy }
+
+            assertEquals(0, vm.state.value.cleanResult!!.done.files)
+            assertEquals(1, vm.state.value.cleanResult!!.skipped)
+            assertTrue("the last copy is still there", p.files.exists("$sent/1.mp4"))
         } finally {
             p.close()
         }

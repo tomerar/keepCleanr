@@ -1054,9 +1054,13 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             // Files KeepClear can reach by path go to its folder trash (ADR 0010); MediaStore-only items (`play`, or
             // no All files access) go to Android's own trash after Android's confirmation (M12). SAF items: later.
             // Owner decision 2026-11-02: a row already in Android's trash is deleted for good, with Android's consent.
-            val (local, unsupported) = items.partition { it.item.ref is KPath.Local || it.item.ref is KPath.Media }
+            val proof = copies ?: evidence
+            // SAFETY-6/8: confirmed from an earlier scan, and the copy it relied on is no longer known. It stays.
+            val unproven = CleanPlanner.withoutProof(items, proof, copies != null).toSet()
+            val (local, unsupported) = (items - unproven)
+                .partition { it.item.ref is KPath.Local || it.item.ref is KPath.Media }
             // SAFETY-6/8, H2: built from the scan snapshot with duplicate groups and witnesses (CleanPlanner).
-            val unconfirmed = CleanPlanner.plan(UUID.randomUUID().toString(), local, copies ?: evidence, "clean")
+            val unconfirmed = CleanPlanner.plan(UUID.randomUUID().toString(), local, proof, "clean")
             val ops = unconfirmed.ops
             var done = emptyList<PlannedOp>()
             var forGood = emptyList<PlannedOp>()
@@ -1065,7 +1069,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             // Owner decision 2026-11-02: what is deleted for good is measured (StatFs before and after, off the main
             // thread); what goes to the trash frees nothing until the trash is emptied.
             val before = freeNow()
-            var skipped = unsupported.size
+            var skipped = unsupported.size + unproven.size
             var protectedSkipped = 0
             var failed = 0
             var trashedIds = emptySet<String>()

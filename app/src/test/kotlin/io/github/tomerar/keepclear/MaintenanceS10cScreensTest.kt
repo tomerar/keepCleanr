@@ -38,6 +38,7 @@ import io.github.tomerar.keepclear.engine.enrich.ExactCopy
 import io.github.tomerar.keepclear.engine.enrich.ExactCopySearch
 import io.github.tomerar.keepclear.engine.scan.ScanItem
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -233,6 +234,49 @@ class MaintenanceS10cScreensTest {
         // And nothing is left selected.
         box(film[1]).assertIsOff()
         compose.onAllNodesWithTag("deleteSelected").assertCountEquals(0)
+    }
+
+    @Test
+    fun `the confirmation follows a scan that ends under it (E-CP-10)`() {
+        show()
+        box(film[1]).performClick()
+        box(film[2]).performClick()
+        compose.onNodeWithTag("deleteSelected").performClick()
+        compose.onAllNodesWithTag("confirmRow").assertCountEquals(2)
+        // One of the two is gone: the sheet is about the other one, and it still has its proof.
+        val two = CopiesPhone.film.copy(copies = CopiesPhone.film.copies.dropLast(1))
+        ui = CopiesPhone.done.copy(groups = listOf(two))
+        compose.waitForIdle()
+        compose.onAllNodesWithTag("confirmRow").assertCountEquals(1)
+        // The copy that should stay is gone too: nothing can go, and the screen says why the sheet closed.
+        ui = CopiesPhone.done.copy(groups = emptyList())
+        compose.waitForIdle()
+        compose.onAllNodesWithTag("reviewConfirm").assertCountEquals(0)
+        compose.onNodeWithTag("copiesChanged").assertExists()
+        // It doesn't come back by itself with the next scan.
+        ui = CopiesPhone.done
+        compose.waitForIdle()
+        compose.onAllNodesWithTag("reviewConfirm").assertCountEquals(0)
+        box(film[1]).assertIsOff().performClick()
+        compose.onAllNodesWithTag("copiesChanged").assertCountEquals(0)
+        assertTrue(removed.isEmpty())
+    }
+
+    @Test
+    fun `leaving the screen ends the comparison, turning the phone doesn't (E-CP-7)`() {
+        show(CopiesPhone.running)
+        compose.waitForIdle()
+        assertEquals(listOf("open"), asked)
+        // A file's own page, another tab, Back: the screen is no longer there.
+        state = state.copy(screens = state.screens + Screen.Trash)
+        compose.waitForIdle()
+        assertEquals(listOf("open", "stop"), asked)
+        state = CopiesPhone.state()
+        compose.waitForIdle()
+        asked.clear()
+        compose.activityRule.scenario.recreate()
+        compose.waitForIdle()
+        assertFalse("stop" in asked)
     }
 
     @Test

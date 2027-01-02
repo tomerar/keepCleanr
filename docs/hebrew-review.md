@@ -11,7 +11,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 **new** and **changed** strings are new since the last review; `reviewed` ones are unchanged. After a review,
 `python3 scripts/hebrew-review.py --mark-reviewed` makes the current texts the new baseline.
 
-1155 Hebrew strings; 783 new since the last review (667 new, 116 changed).
+1156 Hebrew strings; 784 new since the last review (668 new, 116 changed).
 
 ## Contents
 
@@ -32,7 +32,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 - [Notifications](#notifications) (7, 5 new since last review)
 - [Device check (test builds)](#device-check-test-builds) (9, 1 new since last review)
 - [Launcher shortcuts](#launcher-shortcuts) (6, 6 new since last review)
-- [Other](#other) (183, 183 new since last review)
+- [Other](#other) (184, 184 new since last review)
 - [Explanations (why / if deleted)](#explanations-why--if-deleted) (96, 16 new since last review)
 - [Not used in code](#not-used-in-code) (2, 2 new since last review)
 
@@ -1010,6 +1010,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `battery_steps_vivo` | Settings › Battery › Background power consumption management › KeepClear: choose "Allow". ⏎ In Recents, lock KeepClear's card so it isn't closed. | הגדרות › סוללה › ניהול צריכת חשמל ברקע › KeepClear: לבחור „לאפשר”. ⏎ במסך האפליקציות האחרונות: לנעול את הכרטיס של KeepClear כדי שלא ייסגר. |  | **new** (new since last review) |
 | `battery_steps_xiaomi` | Settings › Apps › Manage apps › KeepClear › Battery saver: choose "No restrictions". ⏎ In the same place, turn on "Autostart". ⏎ In Recents, lock KeepClear's card so it isn't closed. | הגדרות › אפליקציות › ניהול אפליקציות › KeepClear › חיסכון בסוללה: לבחור „ללא הגבלות”. ⏎ באותו מקום: להפעיל את „הפעלה אוטומטית”. ⏎ במסך האפליקציות האחרונות: לנעול את הכרטיס של KeepClear כדי שלא ייסגר. |  | **new** (new since last review) |
 | `check_reminder_text` | 3 months since the last check — connect the USB drive for another check | עברו 3 חודשים מהבדיקה האחרונה — לחבר את הדיסק און קי לבדיקה חוזרת |  | **new** (new since last review) |
+| `copies_changed` | Something changed on the phone since you chose. Please look again. | משהו השתנה בטלפון מאז שבחרתם. כדאי לבדוק שוב. |  | **new** (new since last review) |
 | `copies_confirm_note` | Right before that, KeepClear reads each file and the copy that stays once more. If one of them changed, nothing happens to it. | רגע לפני כן KeepClear קורא שוב כל קובץ ואת העותק שנשאר. אם אחד מהם השתנה, לא קורה לו כלום. |  | **new** (new since last review) |
 | `copies_done_none` | No exact copies were found. Files compared: %1$s. | לא נמצאו עותקים זהים. קבצים שהושוו: %1$s. |  | **new** (new since last review) |
 | `copies_each` | %1$s each | כל אחד %1$s |  | **new** (new since last review) |

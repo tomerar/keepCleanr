@@ -316,5 +316,6 @@
     <string name="copies_stays_favourite">A favourite, so it stays</string>
     <string name="copies_stays_not_sure">KeepClear isn\'t sure about it, so it stays</string>
     <string name="copies_stays_last">This copy stays</string>
+    <string name="copies_changed">Something changed on the phone since you chose. Please look again.</string>
     <string name="copies_confirm_note">Right before that, KeepClear reads each file and the copy that stays once more. If one of them changed, nothing happens to it.</string>
 </resources>

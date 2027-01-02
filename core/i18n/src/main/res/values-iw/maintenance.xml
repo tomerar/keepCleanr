@@ -328,5 +328,6 @@
     <string name="copies_stays_favourite">מועדף, ולכן נשאר</string>
     <string name="copies_stays_not_sure">‏KeepClear לא בטוח לגביו, ולכן הוא נשאר</string>
     <string name="copies_stays_last">העותק הזה נשאר</string>
+    <string name="copies_changed">משהו השתנה בטלפון מאז שבחרתם. כדאי לבדוק שוב.</string>
     <string name="copies_confirm_note">רגע לפני כן KeepClear קורא שוב כל קובץ ואת העותק שנשאר. אם אחד מהם השתנה, לא קורה לו כלום.</string>
 </resources>

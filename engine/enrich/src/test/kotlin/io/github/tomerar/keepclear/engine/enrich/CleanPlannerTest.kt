@@ -7,6 +7,7 @@ import io.github.tomerar.keepclear.core.safety.SafetyGuard
 import io.github.tomerar.keepclear.core.storage.FakeStorageGateway
 import io.github.tomerar.keepclear.core.storage.KPath
 import io.github.tomerar.keepclear.engine.classify.Classifier
+import io.github.tomerar.keepclear.engine.classify.Fact
 import io.github.tomerar.keepclear.engine.scan.ScanEvent
 import io.github.tomerar.keepclear.engine.scan.Scanner
 import io.github.tomerar.keepclear.testing.fixtures.OwnerDevice
@@ -74,6 +75,32 @@ class CleanPlannerTest {
         SafetyGuard(ProtectedPaths()).check(plan.confirm(1, "s"), "s") shouldBe SafetyGuard.Verdict.Accepted
         SafetyGuard(ProtectedPaths()).check(CleanPlanner.plan("q", classified, e.evidence, "c").confirm(1, "s"), "s")
             .shouldBeInstanceOf<SafetyGuard.Verdict.Rejected>()
+    }
+
+    @Test
+    fun `what was offered because of another file doesn't go without it (SAFETY-8, E-CP-10)`() {
+        val now = OwnerDevice.NOW
+        val sent = "$root/Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Images/Sent/a.jpg"
+        val zip = "$root/Download/trip.zip"
+        val shot = "$root/Pictures/Screenshots/s.png"
+
+        fun item(path: String, vararg facts: Fact) = Classifier().classify(
+            io.github.tomerar.keepclear.engine.scan.ScanItem(KPath.Local(path), path, 10, now - 90L * 24 * 3_600_000),
+            facts.toSet(),
+            now,
+        )
+        val items = listOf(
+            item(sent, Fact.HAS_TWIN_OUTSIDE_MESSENGER),
+            item(zip, Fact.ARCHIVE_FULLY_EXTRACTED),
+            item(shot),
+        )
+        // Every rule that reads one of these facts is known to the planner.
+        items.take(2).map { it.ruleId }.toSet() shouldBe CleanPlanner.RELY_ON_ANOTHER_FILE
+        CleanPlanner.withoutProof(items, emptyMap()).map { it.item.path } shouldBe listOf(sent, zip)
+        val proof = mapOf(sent to Evidence("dup:1", emptyList()))
+        CleanPlanner.withoutProof(items, proof).map { it.item.path } shouldBe listOf(zip)
+        // Chosen among exact copies, nothing goes without its proof.
+        CleanPlanner.withoutProof(items, proof, copies = true).map { it.item.path } shouldBe listOf(zip, shot)
     }
 
     @Test

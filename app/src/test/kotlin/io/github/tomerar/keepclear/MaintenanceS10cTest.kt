@@ -272,6 +272,12 @@ class MaintenanceS10cTest {
             assertTrue(p.files.exists(one))
             assertTrue(p.files.exists(two))
 
+            // E-CP-10: nothing is known about a second copy any more. What was confirmed doesn't go without one.
+            vm.clean(listOf(chosen), userConfirmed(listOf(one)), emptyMap())
+            TestApp.awaitMain("nothing to rely on") { vm.state.value.cleanResult != null && !vm.state.value.busy }
+            assertEquals(1, vm.state.value.cleanResult!!.skipped)
+            assertTrue(p.files.exists(one))
+
             p.files.modify(two, FakeStorageGateway.Content.Bytes(content), MaintenancePhone.OLD)
             remove()
             assertEquals(1, vm.state.value.cleanResult!!.done.files)

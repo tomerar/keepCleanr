@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.tomerar.keepclear
 
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -22,10 +23,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -94,6 +97,12 @@ internal fun CopiesScreen(
     selection: GroupSelection? = null,
 ) {
     LaunchedEffect(Unit) { actions.onOpen() }
+    // REV-15, E-CP-7: leaving the screen ends the comparison. Turning the phone isn't leaving.
+    val activity = LocalActivity.current
+    val stop by rememberUpdatedState(actions.onStop)
+    DisposableEffect(activity) {
+        onDispose { if (activity?.isChangingConfigurations != true) stop() }
+    }
     var localSelected by remember { mutableStateOf(setOf<String>()) }
     val selected = selection?.selected ?: localSelected
     val select: (Set<String>) -> Unit = selection?.onSelect ?: { localSelected = it }
@@ -103,14 +112,27 @@ internal fun CopiesScreen(
         if (running) emptyList() else ui.groups.flatMap { chosenOf(it, selected) }
     }
     val chosenPaths = remember(chosen) { chosen.mapTo(LinkedHashSet()) { it.item.path } }
-    LaunchedEffect(selected, chosenPaths) { if (selected.size != chosenPaths.size) select(chosenPaths) }
-    var confirming by remember { mutableStateOf<List<ClassifiedItem>?>(null) }
+    // Said when a choice ended because the phone changed, not because of the user.
+    var changed by remember { mutableStateOf(false) }
+    val choose: (Set<String>) -> Unit = {
+        changed = false
+        select(it)
+    }
+    LaunchedEffect(selected, chosenPaths) {
+        if (selected.size != chosenPaths.size) {
+            changed = !running
+            select(chosenPaths)
+        }
+    }
+    // The sheet always shows what can go by the latest scan (E-CP-10), and closes when nothing of it can.
+    var confirm by remember { mutableStateOf(false) }
+    LaunchedEffect(chosen.isEmpty()) { if (chosen.isEmpty()) confirm = false }
     val list = rememberLazyListState()
     LaunchedEffect(result) { if (result != null) list.scrollToItem(0) }
     PredictiveBackHandler(enabled = chosen.isNotEmpty()) { progress ->
         // A cancelled gesture ends the collection with a CancellationException: the selection stays.
         progress.collect { }
-        select(emptySet())
+        choose(emptySet())
     }
     Scaffold(
         topBar = { SubScreenTopBar(stringResource(R.string.copies_title), onBack) },
@@ -119,8 +141,8 @@ internal fun CopiesScreen(
                 SelectionBottomBar(
                     total = chosen.fold(Total()) { t, i -> t + i },
                     hidden = 0,
-                    onClear = { select(emptySet()) },
-                    onDelete = { confirming = chosen },
+                    onClear = { choose(emptySet()) },
+                    onDelete = { confirm = true },
                 )
             }
         },
@@ -142,6 +164,16 @@ internal fun CopiesScreen(
                 }
             }
             item(key = "status") { Status(ui, state, actions, onBackUp) }
+            if (changed) {
+                item(key = "changed") {
+                    Text(
+                        stringResource(R.string.copies_changed),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.testTag("copiesChanged")
+                            .semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
+            }
             items(ui.groups, key = { it.sha256 }) { group ->
                 GroupCard(
                     group,
@@ -150,27 +182,23 @@ internal fun CopiesScreen(
                     onSelect = if (running) {
                         null
                     } else {
-                        { path, on -> select(if (on) chosenPaths + path else chosenPaths - path) }
+                        { path, on -> choose(if (on) chosenPaths + path else chosenPaths - path) }
                     },
                     onOpen = onOpenFile,
                 )
             }
         }
     }
-    confirming?.let { items ->
+    if (confirm && chosen.isNotEmpty()) {
         EditableConfirm(
-            items = items,
-            onRemove = { removed ->
-                confirming = (items - removed).ifEmpty { null }
-                select(chosenPaths - removed.item.path)
-            },
+            items = chosen,
+            onRemove = { removed -> choose(chosenPaths - removed.item.path) },
             onConfirm = {
-                val paths = items.mapTo(LinkedHashSet()) { it.item.path }
-                confirming = null
-                actions.onRemove(items, userConfirmed(items.map { it.item.path }), ui.evidence(paths))
-                select(emptySet())
+                confirm = false
+                actions.onRemove(chosen, userConfirmed(chosenPaths.toList()), ui.evidence(chosenPaths))
+                choose(emptySet())
             },
-            onDismiss = { confirming = null },
+            onDismiss = { confirm = false },
             more = stringResource(R.string.copies_confirm_note),
         )
     }

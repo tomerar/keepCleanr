@@ -10,6 +10,7 @@ All notable changes to KeepClear are documented here. Format: [Keep a Changelog]
 - Adopt the owner's 2026-11-08 gallery scope: zero additional payment, on-device-only similar/duplicate grouping, deterministic-first selective local AI, incremental reuse and reasoned keeper advice. Add requirements/architecture/accepted ADR policies, edge/threat/test/benchmark/phase annexes, source evidence and a complete builder handoff; link them from the main specs and record G1a as the next unimplemented milestone. No application feature, ML dependency, runtime approval or measured device result is included in this documentation change.
 
 ### Fixed
+- A copy confirmed for the trash stays when a scan that ends at that moment no longer finds the other one. This goes for exact copies, a messenger's "Sent" files and unpacked archives (maintenance S10c).
 - A second name of the same file no longer counts as the copy that stays when a duplicate is removed (maintenance S10c).
 - On a narrow screen with the largest text, the Trash button could cut its size ("258M" for 258 MB). It now shows the word alone there; TalkBack still says the size.
 - "Continue" tapped right after Pause no longer leaves the backup paused again: the run that was ending could stop the new one (maintenance S9).

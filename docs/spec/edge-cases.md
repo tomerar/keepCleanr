@@ -195,6 +195,7 @@ Test kinds: **U** = JVM unit/property with `FakeStorageGateway`, **I** = instrum
 | E-CP-7 | The user stops, leaves the screen or the app, or a clean or a backup starts | The comparison ends inside the file it reads. What was compared to the end stays, with "there may be more". Continuing reads only what is missing while the app is open. | U, I |
 | E-CP-8 | Access is taken back during or after the comparison | Names, pictures, groups and the selection leave the screen; a late answer changes nothing. | I |
 | E-CP-9 | After the next scan a file of a group changed, was kept, went away or came back from the trash | The groups follow the latest scan. A group of one is no group. | I |
+| E-CP-10 | A scan ends, or access changes, while the confirmation is open, and the copy that stays is gone | The sheet follows the latest scan: a file without a second copy leaves it, and with nothing left it closes and the screen says that something changed. The same for a messenger's copy and an unpacked archive confirmed in "Clean now" or a review group: without the other file they aren't moved, and they are counted as skipped. | U, I, UI |
 
 ### The user's own groups (maintenance S8b)
 
