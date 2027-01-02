@@ -129,13 +129,15 @@ class H3HelpTest {
         }
         assertTrue(MaintenanceWork.look().workSpec.constraints.requiresCharging())
         assertFalse(MaintenanceSwitches(context.getSharedPreferences("help", 0)).lookInBackground)
-        // G4a: the similar-photos topic quotes the real entry, lane and marker labels.
+        // G4a/G4b: the similar-photos topic quotes the real entry, lane, marker, confirm and Undo labels.
         for (res in listOf(en, he)) {
             val body = res.getString(R.string.help_similar_body)
             for (label in listOf(
                 R.string.gallery_entry_title,
                 R.string.gallery_suggested,
                 R.string.home_card_review_title,
+                R.string.clean_confirm_yes,
+                R.string.clean_undo,
             )) {
                 assertTrue(res.getString(label), res.getString(label) in body)
             }

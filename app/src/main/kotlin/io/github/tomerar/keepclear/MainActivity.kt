@@ -86,6 +86,8 @@ class MainActivity : ComponentActivity() {
                 val groupsVm: FileGroupsViewModel = viewModel()
                 val fileGroups by groupsVm.state.collectAsStateWithLifecycle()
                 LaunchedEffect(state.summary, state.decisionsVersion) { groupsVm.show(state.summary) }
+                // G4b (GAL-21, E-G09): every scan (also the one after a clean) updates what the groups may show.
+                LaunchedEffect(state.summary) { galleryVm.controller.sync(state.summary) }
                 var notificationsOff by remember { mutableStateOf(!MoveNotifications.allowed(this)) }
                 var explainNotifications by remember { mutableStateOf(false) }
                 // ONB-1: the intro on first launch, or when Settings asks for it again.
@@ -315,7 +317,20 @@ class MainActivity : ComponentActivity() {
                                     vm.keep(path)
                                     galleryVm.controller.dontOffer(path)
                                 },
+                                onToggleChoice = galleryVm.controller::toggleChoice,
                             ),
+                            disposal = galleryVm.controller::disposal,
+                            onUnchoose = galleryVm.controller::unchoose,
+                            onChoicesDone = galleryVm.controller::clearChoices,
+                        ),
+                        // G4b: the comparison's REVIEW choices use Home's clean path, its Undo and the Trash.
+                        galleryReview = GalleryReviewActions(
+                            onDispose = vm::cleanGallery,
+                            onUndo = vm::undo,
+                            onOpenTrash = {
+                                vm.loadTrash()
+                                vm.open(Screen.Trash)
+                            },
                         ),
                         settingsActions = SettingsActions(
                             networkHost = networkHost,
