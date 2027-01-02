@@ -1,0 +1,30 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+# Screens before and after
+
+Every pair shows the same made-up data, drawn by the same tests. "Before" is main at [`6004274`](https://github.com/tomerar/keepCleanr/commit/60042740411f6b1d39bf7c33e66b9178ce0b310c). These are pictures of tests on a computer, not of a phone. No user session was run; what a change is meant to achieve is a reasoned expectation.
+
+## S11a · Home
+
+| State | Before | After |
+|---|---|---|
+| Usual | [he](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/home_iw_light_api36.png) · [en, dark](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/home_en_dark_api36.png) | [he](../../app/src/test/screenshots/home_iw_light_api36.png) · [en, dark](../../app/src/test/screenshots/home_en_dark_api36.png) |
+| With a goal | [he](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/space_home_iw_light_api36.png) | [he](../../app/src/test/screenshots/space_home_iw_light_api36.png) |
+| New downloads | [he](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/downloads_home_iw_light_api36.png) | [he](../../app/src/test/screenshots/downloads_home_iw_light_api36.png), [top of the screen](../../app/src/test/screenshots/home_step_downloads_iw_light_api36.png) |
+| No access yet | [he](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/home_access_iw_light_api36.png) | [he](../../app/src/test/screenshots/home_access_iw_light_api36.png) |
+| Nothing left to clean | [he](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/home_all_clean_iw_light_api36.png) | [he](../../app/src/test/screenshots/home_all_clean_iw_light_api36.png) |
+| Largest text, narrowest screen | [he](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/home_largest_iw_light_font200_api36.png) | [he](../../app/src/test/screenshots/home_largest_iw_light_font200_api36.png) |
+| Tablet | [he](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/tablet_home_iw_light_api36.png) | [he](../../app/src/test/screenshots/tablet_home_iw_light_api36.png) |
+| High contrast | [he](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/home_high_contrast_iw_light_api36.png) | [he](../../app/src/test/screenshots/home_high_contrast_iw_light_api36.png) |
+
+States that had no picture before: [first scan](../../app/src/test/screenshots/home_step_first_scan_iw_light_api36.png), [never scanned](../../app/src/test/screenshots/home_step_never_scanned_iw_light_api36.png), [scanning again](../../app/src/test/screenshots/home_step_rescan_iw_light_api36.png), [scan stopped](../../app/src/test/screenshots/home_step_stopped_iw_light_api36.png), [partial access](../../app/src/test/screenshots/home_step_partial_iw_light_api36.png), [goal reached](../../app/src/test/screenshots/home_step_goal_reached_iw_light_api36.png), [backup stopped](../../app/src/test/screenshots/home_step_backup_stopped_iw_light_api36.png), [quiet](../../app/src/test/screenshots/home_step_quiet_iw_light_api36.png).
+
+| Question | Before | After |
+|---|---|---|
+| How much is free, out of how much? | Free space only; the total was in no place on Home | Both, first on the screen |
+| How far is my goal? | In a panel below the fold | In the same card as the free space |
+| When was the last scan, and what could it see? | How many files were scanned and their size | The time, the number of files, and the access in words |
+| What should I do next? | A button, plus up to eight panels of the same weight | One step with a reason; the rest are rows |
+| I stopped the scan. What am I looking at? | Nothing said so | "The scan was stopped", and the time of the last full one |
+| How much of it is a promise? | "Most space comes from…" | The size is called a total, never space that will be freed |
+
+**What was given up.** The strip's legend and the picture strips of the lanes left Home. The legend is on the free-space screen, one tap away; each lane's row still has its own count and size. The picture strip stays where photos are the next step.

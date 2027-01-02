@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Storage maintenance: implementation status
 
-The record of the S0–S8 program and of S9, the hardening after it ([backlog](04-delivery.md), [verification plan](05-verification.md)). One section per milestone, updated in the pull request that changes it. Statuses: `NOT_STARTED`, `IN_PROGRESS`, `IMPLEMENTED`, `TESTED` (automated tests pass), `BLOCKED`, `MERGED`, `DEVICE_VERIFIED` (checked on a physical phone). Nothing here is a claim about a phone unless it says `DEVICE_VERIFIED`.
+The record of the S0–S8 program, of S9, the hardening after it ([backlog](04-delivery.md), [verification plan](05-verification.md)), and of S10–S14 ([backlog](PRODUCT_COMPLETION.md)). One section per milestone, updated in the pull request that changes it. Statuses: `NOT_STARTED`, `IN_PROGRESS`, `IMPLEMENTED`, `TESTED` (automated tests pass), `BLOCKED`, `MERGED`, `DEVICE_VERIFIED` (checked on a physical phone). Nothing here is a claim about a phone unless it says `DEVICE_VERIFIED`.
 
 | ID | Milestone | Status | Pull request | Merge commit on main |
 |---|---|---|---|---|
@@ -24,6 +24,22 @@ The record of the S0–S8 program and of S9, the hardening after it ([backlog](0
 | S9.4 | Both builds, and the gallery integration plan | MERGED | [#95](https://github.com/tomerar/keepCleanr/pull/95) | [`d3f9e69`](https://github.com/tomerar/keepCleanr/commit/d3f9e695111b123a91a6b03b16f1c9397b77faa5) |
 | S9 | A backup continued while the last run ends | MERGED | [#98](https://github.com/tomerar/keepCleanr/pull/98) | [`58b49df`](https://github.com/tomerar/keepCleanr/commit/58b49df62a86536aec90576ab1f4f3810a008e80) |
 | S9 CI | Android images kept between runs | MERGED | [#93](https://github.com/tomerar/keepCleanr/pull/93) | [`09111d3`](https://github.com/tomerar/keepCleanr/commit/09111d3030f0ba223adefabf9dac9b837c5421ed) |
+
+### S10–S14
+
+Nothing here is merged without the owner's approval. The pull requests build on each other in the order S11a → S11b → S10c → S11c → S12 → S13 → S14; the gallery's (S10a, S10b) stay on their own branch.
+
+| ID | Milestone | Status | Pull request | Phone |
+|---|---|---|---|---|
+| S11a | Home: storage summary and one next step | IN_PROGRESS | – | not run |
+| S11b | Downloads: list, filters, search, sort, details | NOT_STARTED | – | – |
+| S10a | Gallery test build from #96 on current main | NOT_STARTED | – | – |
+| S10b | Gallery with All files access, read-only | NOT_STARTED | – | – |
+| S10c | More exact duplicates, read-only first | NOT_STARTED | – | – |
+| S11c | The other journeys | NOT_STARTED | – | – |
+| S12 | Recommendations, changes by category | NOT_STARTED | – | – |
+| S13 | Play documents and restore, SMB #36, Google Photos | NOT_STARTED | – | – |
+| S14 | Release-readiness audit | NOT_STARTED | – | – |
 
 ## S0: baseline
 
@@ -282,3 +298,17 @@ Later findings, each confirmed in the code. Those of #86 and #87 were reproduced
 | #88 | The form of a group went on showing what matched before the last scan | It follows every scan while it is open |
 
 CI found two more: the gallery said a stopped comparison could continue although a file action was running (a race in the existing code, C237), and a settings file of S8a was opened outside the allowance for the main thread.
+
+## S11a: Home
+
+- **User problem**: Home had up to nine panels of the same weight. The free-space goal was below the fold, the scan line didn't say when or with which access the scan ran, and the most useful action moved around. Before and after: [UX_BEFORE_AFTER.md](UX_BEFORE_AFTER.md).
+- **Requirements**: UI-8 (new), SCAN-1, SCAN-2, SCAN-7, SCAN-8, SCAN-9, ONB-3, E-PERM-1 (amended in this pull request); [S11-UX](S11-UX.md), part S11a.
+- **Code**: `app/NextStep.kt` (the order of the recommendations, a pure function), `app/NextStepCard.kt`, `app/HomeSummary.kt`, `app/HomeScreen.kt`, `HomeViewModel` (`starting`, `scanStopped`, the time of the finished scan), `core/designsystem` `KcListCard`. `DownloadsReview` also counts what came back after "Remind me later". The strip's legend moved to the free-space screen.
+- **What decides the next step** (the first that applies): a backup that stopped by itself → access → first scan → a scan that was stopped → new downloads (50 MB or more, or nothing else to do) → "Clean now" → back up → choose → quiet. With the goal reached nothing is pushed; what waits stays in the rows. During a repeated scan the step doesn't change.
+- **No new authority**: a step only opens a screen, starts a scan, or opens the confirmation that existed before. Nothing is selected.
+- **Defects found while building it**: cancelling a scan left Home as if nothing had happened (now "The scan was stopped. Files may be missing", and what is shown is called older); on a narrow screen with the largest text the Trash chip showed "258M" for 258 MB (now the word alone; TalkBack still says the size).
+- **Database**: no change. **Permissions**: no change.
+- **Tests**: `MaintenanceS11aTest` (the order, as a table, in every state), `MaintenanceS11aScreensTest` (what each state says, one tap to Downloads, no jump during a scan, touch targets, 320 dp at 200%), `MaintenanceS11aScreenshotTest` (11 states). Tests that looked for moved parts now look where they are; no assertion was dropped.
+- **Limits**: the thresholds (50 MB) are reasoned, not tuned. No usability session was run; the five tasks of S11-UX stay unverified.
+- **Needs a phone**: TalkBack's order on a real reader, one-handed reach, the look of the progress line on OxygenOS.
+- **Rollback**: revert; nothing stored.
