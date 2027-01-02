@@ -2,6 +2,10 @@
 # Opus full implementation assignment
 
 ```text
+OWNER UPDATE 2027-01-02. Read docs/maintenance/MAIN_DELIVERY.md first.
+The existing S0–S8 stack is ready for integration review. Continue from the live state.
+Execute S9-HARDENING.md and maintain RESEARCH_TRACKER.md. Deliver to main.
+
 You own end-to-end implementation of KeepClear Android in tomerar/keepCleanr.
 Complete S0 through S8, including S8a–S8e. The owner supersedes the old S1-only instruction. Start now. Do not stop after planning, tests, one PR or one milestone. Continue through all feasible implementation, integration, verification, fixes and documentation. Do not ask for routine phase approval.
 
@@ -27,7 +31,7 @@ A patch is never a complete inventory. Absence is not proof of deletion. Revalid
 
 5. Verification and continuous delivery
 Use the repository wrapper and declared JDK/SDK. Run focused tests, both flavors, architecture, migration, lint, string parity, UI and accessibility checks, ./gradlew ciCheck and applicable emulator tests serially. Execute U1–U7, T01–T16 and S8 failure drills. Measure cold, warm and sparse scans against comparable fixtures. Report SCAN-4 and SCAN-5 separately. Never invent results.
-Keep commits small. Follow repository PR policy. Use stacked branches if review is pending and safe to proceed. Fix regressions and review findings, verify CI at the exact head. Do not self-merge implementation PRs, publish releases or bypass required gates. Keep working on independent packages during external waits.
+Keep commits small. Follow repository PR policy. Use stacked branches if review is pending and safe to proceed. Fix regressions and review findings, verify CI at the exact head. Merge #80–#91 and scoped S9 PRs into main following MAIN_DELIVERY.md. Do not publish releases or bypass required gates. Keep working on independent packages during external waits.
 Maintain a durable progress record under docs/maintenance with status per package, SHA, PR, changed files, tests, actual results, blockers, rollback and next action. Update relevant specs and ADRs as behavior changes. Resume from that record after context limits. Do not confuse implemented, tested, merged and device-verified.
 Finish with a Hebrew report covering all S0–S8 outcomes, PRs and commits, actual measurements, remaining risks, installable test artifact if available, rollback and a phone-only OnePlus 10T checklist. If blocked, state exactly what remains and why after exhausting safe alternatives. Never claim complete while mandatory work remains.
 ```
