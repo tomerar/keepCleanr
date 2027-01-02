@@ -43,16 +43,29 @@ object SmbTargets {
     private fun newMarkerId(): String =
         ByteArray(16).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
 
+    /** Instead of a marker id, which it can't be: a place opened only to restore from. */
+    const val READING = "reading"
+
     /**
      * Connects, makes sure the folder exists, reads or creates the marker file and returns a ready target.
      * Blocking network I/O; call off the main thread.
+     *
+     * [reading] (S13c): a restore. Nothing is made there, neither folder nor marker; every file is checked against
+     * the backup's list anyway.
      */
-    suspend fun open(location: SmbLocation, label: String, timeoutSeconds: Long = 30): SmbCheck {
+    suspend fun open(
+        location: SmbLocation,
+        label: String,
+        timeoutSeconds: Long = 30,
+        reading: Boolean = false,
+    ): SmbCheck {
         val probe = SmbBackupTarget(location, id = "probe", label = label, timeoutSeconds = timeoutSeconds)
         return try {
-            probe.mkdirs("")
+            if (!reading) probe.mkdirs("")
             val existing = probe.stat(MARKER)
-            val markerId = if (existing == null) {
+            val markerId = if (reading) {
+                READING
+            } else if (existing == null) {
                 val id = newMarkerId()
                 probe.create(MARKER).use { it.write(id.toByteArray()) }
                 id

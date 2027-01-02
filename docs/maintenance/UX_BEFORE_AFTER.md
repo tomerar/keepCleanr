@@ -143,3 +143,15 @@ Before: [Downloads in Play](https://github.com/tomerar/keepCleanr/blob/600427404
 | Can I delete it here? | Not said | No, why, and where |
 
 **What was given up.** It doesn't clean anything by itself: an honest look was possible, a deletion that can be undone was not.
+
+## S13c · The computer at home, and Google Photos
+
+Before: [the form](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/network_form_iw_light_api36.png). After: [the form](../../app/src/test/screenshots/network_form_iw_light_api36.png) ([dark, English](../../app/src/test/screenshots/network_form_en_dark_api36.png)), [a computer that can't be reached](../../app/src/test/screenshots/backup_unreachable_iw_light_api36.png) ([largest text](../../app/src/test/screenshots/backup_unreachable_iw_light_font200_api36.png)), [Google Photos and KeepClear](../../app/src/test/screenshots/help_google_photos_iw_light_api36.png) ([English](../../app/src/test/screenshots/help_google_photos_en_light_api36.png)).
+
+| Question | Before | After |
+|---|---|---|
+| What do I type? | Seven fields, two of them with words few people know | Four, or the address pasted as it is |
+| Why did the backup stop? | "The drive was disconnected. Plug it in", or an unexpected error and a USB drive | The computer's name, what is wrong, and what to check |
+| Does Google Photos have my pictures? | "Check there" | What KeepClear can't know, what to look for there, and which of the two comes first |
+
+**What was given up.** Port, domain and a folder inside need one more tap the first time.

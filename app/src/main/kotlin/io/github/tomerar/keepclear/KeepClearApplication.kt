@@ -251,13 +251,16 @@ class KeepClearApplication : Application() {
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { networkDrives.clear() }
         val running = moveController.running.value?.let { moveController.store.job(it) }
         if (OpenedTarget.usesNetworkDrive(running)) {
-            moveController.pause(io.github.tomerar.keepclear.engine.move.PauseReason.TARGET_DISCONNECTED)
+            moveController.pause(io.github.tomerar.keepclear.engine.move.PauseReason.ACCESS_LOST)
         }
     }
 
     /** Opens the network drive at [location] (M15). Network I/O; call off the main thread. */
-    suspend fun openNetworkDrive(location: io.github.tomerar.keepclear.backup.smb.SmbLocation, label: String) =
-        OpenedTarget.of(io.github.tomerar.keepclear.backup.smb.SmbTargets.open(location, label))
+    suspend fun openNetworkDrive(
+        location: io.github.tomerar.keepclear.backup.smb.SmbLocation,
+        label: String,
+        reading: Boolean = false,
+    ) = OpenedTarget.of(io.github.tomerar.keepclear.backup.smb.SmbTargets.open(location, label, reading = reading))
 
     /** Seals stored passwords; tests on Robolectric (which has no Android key store) put a stand-in here first. */
     internal var secretBox: (alias: String) -> SecretBox = ::KeystoreSecretBox
@@ -295,7 +298,7 @@ class KeepClearApplication : Application() {
     ): io.github.tomerar.keepclear.backup.webdav.NextcloudRevoke? {
         val running = moveController.running.value?.let { moveController.store.job(it) }
         if (OpenedTarget.usesNextcloud(running)) {
-            moveController.pause(io.github.tomerar.keepclear.engine.move.PauseReason.TARGET_DISCONNECTED)
+            moveController.pause(io.github.tomerar.keepclear.engine.move.PauseReason.ACCESS_LOST)
         }
         val clear = suspend { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { nextcloud.clear() } }
         if (nextcloud.host() == null) {
@@ -364,10 +367,17 @@ class KeepClearApplication : Application() {
     }
 
     /** Opens the Nextcloud backup place of [account] (M17b). Network I/O; call off the main thread. */
-    suspend fun openNextcloud(account: io.github.tomerar.keepclear.backup.webdav.NextcloudAccount, label: String) =
-        OpenedTarget.of(
-            io.github.tomerar.keepclear.backup.webdav.WebDavTargets.open(NextcloudStore.location(account), label),
-        )
+    suspend fun openNextcloud(
+        account: io.github.tomerar.keepclear.backup.webdav.NextcloudAccount,
+        label: String,
+        reading: Boolean = false,
+    ) = OpenedTarget.of(
+        io.github.tomerar.keepclear.backup.webdav.WebDavTargets.open(
+            NextcloudStore.location(account),
+            label,
+            reading = reading,
+        ),
+    )
 
     /**
      * Reopens a job's target from its stored reference: a picked tree URI, the saved network drive or the saved
@@ -388,6 +398,24 @@ class KeepClearApplication : Application() {
 
         else -> {
             OpenedTarget.of(openTarget(ref.toUri(), label))
+        }
+    }
+
+    /**
+     * S13c: false for a computer at home or a Nextcloud that was forgotten, or set up differently, since the backup
+     * began: no waiting brings it back, only setting it up again.
+     */
+    fun knowsPlace(ref: String): Boolean = when {
+        OpenedTarget.isNextcloud(ref) -> {
+            nextcloud.load()?.let { NextcloudStore.ref(it) } == ref
+        }
+
+        OpenedTarget.isSmb(ref) -> {
+            networkDrives.load()?.let { io.github.tomerar.keepclear.backup.smb.SmbTargets.ref(it) } == ref
+        }
+
+        else -> {
+            true
         }
     }
 

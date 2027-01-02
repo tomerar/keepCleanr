@@ -10,6 +10,10 @@ All notable changes to KeepClear are documented here. Format: [Keep a Changelog]
 - Adopt the owner's 2026-11-08 gallery scope: zero additional payment, on-device-only similar/duplicate grouping, deterministic-first selective local AI, incremental reuse and reasoned keeper advice. Add requirements/architecture/accepted ADR policies, edge/threat/test/benchmark/phase annexes, source evidence and a complete builder handoff; link them from the main specs and record G1a as the next unimplemented milestone. No application feature, ML dependency, runtime approval or measured device result is included in this documentation change.
 
 ### Fixed
+- Backup to a computer at home: after the Wi-Fi dropped in the middle of a file, "Continue" could stop again with an unexpected error for some minutes. It goes on at once now (maintenance S13c).
+- Backup to a computer at home: KeepClear could see an old list of a folder's files for a moment. It always asks the computer now (maintenance S13c).
+- A paused backup to a computer at home or a Nextcloud spoke of a USB drive. It now names the place and says what is wrong: it can't be reached, it is full, or it no longer lets KeepClear in (maintenance S13c).
+- Restoring from a computer at home or a Nextcloud no longer writes anything there (maintenance S13c).
 - A backup on a locked or read-only drive can be restored. KeepClear no longer writes anything to a drive that you only restore from (maintenance S13b).
 - Help said that on a new phone files go back to their old folders. They go to Pictures › KeepClear Restored, and it says so now. It also said that files left in the trash are lost when KeepClear is removed; installed again, KeepClear finds them (maintenance S13b).
 - "Allow access" and the switches for notifications no longer seem broken after Android stopped asking. KeepClear says what is missing and offers Android's settings (maintenance S11c).
@@ -28,6 +32,7 @@ All notable changes to KeepClear are documented here. Format: [Keep a Changelog]
 - Privacy: after you take a permission back, names, previews and selections found with it leave the screen as soon as you return to KeepClear. The same happens when you take single photos out of "Selected photos" (maintenance U7).
 
 ### Changed
+- Setting up a computer at home asks for four things instead of seven, and takes the whole address of the shared folder as the computer shows it (maintenance S13c).
 - "Free space goal" is called "Free space" now, and its suggestions show without a goal too (maintenance S12).
 - Settings is in groups, and a whole row is its switch. What is chosen in a row of chips has a check mark. Apps are shorter rows that open what each app keeps. The intro's buttons stay in one place. Places are written in words everywhere a file is shown or confirmed (maintenance S11c).
 - Free space: days without a check are said in the list of days (maintenance S11c).
@@ -44,6 +49,7 @@ All notable changes to KeepClear are documented here. Format: [Keep a Changelog]
 - Thumbnails, temp files, WhatsApp statuses older than 24 hours and OS junk now stay in "Clean now" even when they are recent (owner decision B1; rules v3). Favourites and everything else recent still go to Review.
 
 ### Added
+- Help: Google Photos and KeepClear. What KeepClear can't know about it, what its own way to free up space does, and which of the two comes first (maintenance S13c).
 - Restore from a backup without All files access, also in the Google Play build: into a folder you choose on the phone. Every file is checked, nothing is replaced, and KeepClear gives the access to the folder up afterwards (maintenance S13b).
 - Files you choose: where KeepClear can't see documents, installers and archives, as in the Google Play build, you can pick some in Android's file picker, see how much space each one takes and look for exact copies among them. KeepClear changes nothing, doesn't read files of other apps, and forgets the list when you leave the screen (maintenance S13a).
 - Suggestions: what could be done next, each with its reason, the files it is about, what to know and how much it could free. They are worked out on the phone from the last scan and from what you decided, every file counts once, and nothing is selected or deleted because of them (maintenance S12).

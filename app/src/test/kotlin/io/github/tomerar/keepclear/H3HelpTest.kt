@@ -56,6 +56,8 @@ class H3HelpTest {
                 // PR H4: its two topics come after the brief's eight.
                 "המקום של KeepClear והסרת ההתקנה",
                 "מרחב פרטי",
+                // S13c, after PR H4's two.
+                "Google Photos ו-KeepClear",
                 // Maintenance S8e.
                 "איך שומרים על מקום פנוי",
                 // S10c: the topic "Exact copies", before the similar photos.
@@ -72,7 +74,7 @@ class H3HelpTest {
         for (foss in listOf(true, false)) {
             val topics = HelpTopics.all(foss)
             // The brief's eight, PR H4's two, the maintenance one, G4a's similar photos and S10c's exact copies.
-            assertEquals(13, topics.size)
+            assertEquals(14, topics.size)
             assertEquals(topics.size, topics.map { it.id }.toSet().size)
             for (lang in listOf("en", "iw")) {
                 val c = inLanguage(lang)

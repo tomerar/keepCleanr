@@ -77,6 +77,8 @@ object HelpTopics {
             listOf(HelpLink.TRASH),
         ),
         HelpTopic("private_space", R.string.help_private_space_title, R.string.help_private_space_body),
+        // S13c, MOVE-16: what KeepClear can't know about Google Photos, and how the two go together.
+        HelpTopic(GOOGLE_PHOTOS, R.string.help_photos_title, R.string.help_photos_body),
         // Maintenance S8e: Downloads, the goal, the user's groups and the daily look.
         HelpTopic("upkeep", R.string.help_upkeep_title, R.string.help_upkeep_body),
         // S10c: files with the same content ("Find exact copies").
@@ -97,6 +99,7 @@ object HelpTopics {
 
     /** G4a: "Similar photos" (what the comparison does and does not do). */
     const val SIMILAR = "similar"
+    const val GOOGLE_PHOTOS = "google_photos"
 }
 
 /** A topic's body as its paragraphs. */

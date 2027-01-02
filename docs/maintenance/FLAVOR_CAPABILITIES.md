@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # What each build can see and do
 
-2027-01-02 · S9.4, updated in S10c, S12, S13a and S13b · [ADR 0005](../adr/0005-flavors-play-foss.md) decides the permissions, this page what follows from them. "Tested" means automated tests on a made-up phone in both flavors. **Nothing here was checked on a real phone yet** (M-1 to M-14).
+2027-01-02 · S9.4, updated in S10c, S12 and S13 · [ADR 0005](../adr/0005-flavors-play-foss.md) decides the permissions, this page what follows from them. "Tested" means automated tests on a made-up phone in both flavors. **Nothing here was checked on a real phone yet** (M-1 to M-14).
 
 - **FOSS** (F-Droid, GitHub): All files access, and the list of installed apps.
 - **Google Play**: photos, videos and audio, plus WhatsApp's own folder when the user picks it. No All files access: Google doesn't list cleaners among its permitted uses ([research 05](../research/05-play-policy-and-flavors.md)).
@@ -44,7 +44,7 @@ FOSS without All files access behaves like the Play column, and its screens offe
 |---|---|---|---|
 | SD card | Read as part of the phone | Its photos, videos and audio, through Android's library | `MediaReaderTest` (several volumes); on a phone: not run |
 | USB drive, folder on the phone or card, as a backup place | Yes, through Android's picker | Yes, the same | `backup:target-saf` |
-| SMB (home network), Nextcloud | Yes | Yes | real servers in CI |
+| SMB (home network), Nextcloud | Yes | Yes | real servers in CI, also with the network cut in the middle (S13c); with Windows or a store-bought network drive: not run (M-16) |
 | Dropbox | Engine only, no screen | Engine only | ADR 0011 |
 | Checking a backup, practice restore | Yes | Yes | `MaintenanceS8aTest` |
 | Restoring files from a backup | Yes, to where they were. Without All files access as in Play | Yes, since S13b: into `KeepClear Restored` inside a folder the user picks in the phone's own storage. Not back to where they were: Android gives Play no way to write there | `RestoreEngineTest`, `FolderRestoreTest`, `MaintenanceS13bTest`; on a phone: not run (M-14) |

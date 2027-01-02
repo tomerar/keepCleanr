@@ -40,7 +40,7 @@ Nothing here is merged without the owner's approval. The pull requests build on 
 | S12 | Suggestions that explain themselves, changes by kind | TESTED | [#106](https://github.com/tomerar/keepCleanr/pull/106) | not run |
 | S13b | Restore without All files access, recovery guide | TESTED | [#107](https://github.com/tomerar/keepCleanr/pull/107) | not run |
 | S13a | Files the user chooses, in Play | TESTED | [#108](https://github.com/tomerar/keepCleanr/pull/108) | not run |
-| S13c | Home backup, SMB #36, Google Photos | NOT_STARTED | – | – |
+| S13c | Home backup, SMB #36, Google Photos | TESTED | [#109](https://github.com/tomerar/keepCleanr/pull/109) | not run |
 | S14 | Release-readiness audit | NOT_STARTED | – | – |
 
 ## S0: baseline
@@ -390,7 +390,7 @@ CI found two more: the gallery said a stopped comparison could continue although
 - **Help was wrong in two places** and is corrected: on a new phone files don't go back to their old folders, and files left in the trash are not lost when KeepClear is removed (`TrashManagerTest`, "signed with another key").
 - **Guide**: [Getting files back](../RECOVERY.md), by build, and by hand where KeepClear can't.
 - **Tests**: `FolderRestoreTest`, `RestoreEngineTest` (unchanged), `MaintenanceS13bTest` (the whole way with a stand-in for Android's provider, both flavors), `MaintenanceS13bScreensTest`, `MaintenanceS13bScreenshotTest`.
-- **Limits**: only the phone's own storage is accepted. Restored files get the day of the restore as their date. Opening SMB or Nextcloud to restore still writes the marker file there. Android ends the access when the restore screen closes, so a second restore asks again, on purpose.
+- **Limits**: only the phone's own storage is accepted. Restored files get the day of the restore as their date. Opening SMB or Nextcloud to restore still wrote the marker file there until S13c. Android ends the access when the restore screen closes, so a second restore asks again, on purpose.
 - **Needs a phone**: M-14. The provider of a real phone, its speed with hundreds of files and OxygenOS's picker are not known.
 - **Rollback**: revert; no stored format changed.
 
@@ -408,3 +408,20 @@ CI found two more: the gallery said a stopped comparison could continue although
 - **Limits**: a provider that never answers keeps "Looking at the files…" on the screen until the user leaves. Not in totals, suggestions or groups, on purpose.
 - **Needs a phone**: M-15. OxygenOS's picker, and what its providers say about size and date, are not known.
 - **Rollback**: revert; nothing is stored.
+
+## S13c: the computer at home, and Google Photos
+
+- **User problem**: a backup over the home network stopped again right after a Wi-Fi drop, with "an unexpected error" and advice about a USB drive. Setting the computer up asked for seven things, three of which hardly anybody needs. What Google Photos means for a backup was one sentence.
+- **Requirements**: MOVE-3, MOVE-16 (both extended), E-NET-1…9 (new), SEC-3, D3; backlog S13c; P06, P07.
+- **Two faults in the network drive** (`SmbBackupTarget`), both found by new drills against a real Samba server and both on `main` since M15:
+  1. **After a drop, "Continue" paused again.** The computer still held the unfinished file open for the connection that was gone, so deleting or creating it ended in a sharing violation until the computer noticed, which takes minutes. KeepClear opens its files so that they can be renamed and removed meanwhile, and takes such a file out of the way first.
+  2. **An old list of a folder.** The library ([smbj 0.15.0](../research/06-backup-targets-and-verification.md)) remembers folders when the server grants it, which Samba does from 4.22 on. Right after a deletion the deleted file was still listed. This memory is off now, and the same test takes 11 seconds instead of 37.
+- **Issue [#36](https://github.com/tomerar/keepCleanr/issues/36)**: the second fault shows exactly what #36 describes, on Samba 4.22. CI runs Samba 4.19.5, which grants no such memory, and 20,000 turns with 8 clients at once showed nothing there. So the cause of that one CI failure is **not proven**; the issue stays open with its diagnostics.
+- **What a pause says** (`pauseNextStep`, `pauseText`): the place by name, and what to do: it can't be reached, it is full and by how much, or it no longer lets KeepClear in. The last one is new as a reason of its own: waiting for a computer whose password changed wouldn't help. `TargetProblem.of` picks the words for restoring and freeing too.
+- **Setting up**: four fields, "More settings" for the rest, and the whole address as the computer shows it. What is split off passes the same rules as what is typed.
+- **Restoring reads only**: `SmbTargets.open` and `WebDavTargets.open` have the mode that S13b gave to drives. Nothing is made there, and a damaged marker no longer stands between people and their photos.
+- **Google Photos**: a Help topic next to the photos. Its facts are from Google's own pages, read on 2027-01-02: [free up space](https://support.google.com/photos/answer/6128843), [delete](https://support.google.com/photos/answer/6128858), [backup status](https://support.google.com/photos/answer/6193313), [quality](https://support.google.com/photos/answer/6220791). A test keeps the app from using Google Photos for anything but opening it.
+- **Tests**: `SmbDrillTest` (a backup cut four times and continued, a restore cut and repeated, over a wire that only the phone's side loses), `SmbBackupTargetTest`, `SmbSecurityTest`, `SmbTargetsTest`, `SmbFieldsTest`, `WebDavTargetsTest`, `MaintenanceS13cTest`, `MaintenanceS13cResumeTest`, `MaintenanceS13cScreenshotTest`. One test changed its meaning: an `smb://` address typed as the computer's name used to be refused and is now split into the fields.
+- **Limits**: a folder that another program holds open can't be removed, which is said. No search for computers on the network. The form can't tell which of the address, the folder or the name is wrong when the computer only says no.
+- **Needs a phone and a computer**: M-16. Nothing was tried with Windows or a store-bought network drive.
+- **Rollback**: revert; no stored format changed.

@@ -33,6 +33,7 @@ import java.io.FilterOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.net.URLDecoder
 import java.util.EnumSet
 import java.util.UUID
 import java.util.concurrent.TimeUnit
@@ -106,6 +107,35 @@ object SmbFields {
         if (t.length > 5 || !t.all { it in '0'..'9' }) return null
         return t.toInt().takeIf { it in 1..65535 }
     }
+
+    /** What [address] found; only split, not checked: every part goes through the same rules as if it was typed. */
+    data class Address(val host: String, val share: String, val folder: String, val port: String)
+
+    /**
+     * S13c: a shared folder's address the way computers show it (`\\my-pc\Photos\Phone`, `smb://nas/photos`), split
+     * into the form's fields; null for anything else. A name or password inside the address isn't taken from it.
+     */
+    fun address(text: String): Address? {
+        // Windows puts quotes around it in "Copy as path".
+        val t = text.trim().trim('"')
+        val url = t.startsWith("smb://", ignoreCase = true)
+        val rest = when {
+            url -> t.substring("smb://".length)
+            t.startsWith("\\\\") || t.startsWith("//") -> t.substring(2)
+            else -> return null
+        }
+        val parts = rest.split('/', '\\').filter { it.isNotEmpty() }.map { if (url) decoded(it) else it }
+        val server = parts.firstOrNull()?.takeIf { '@' !in it } ?: return null
+        return Address(
+            host = server.substringBefore(':'),
+            share = parts.getOrElse(1) { "" },
+            folder = parts.drop(2).joinToString("/"),
+            port = server.substringAfter(':', ""),
+        )
+    }
+
+    private fun decoded(part: String): String =
+        runCatching { URLDecoder.decode(part.replace("+", "%2B"), "UTF-8") }.getOrDefault(part)
 
     /** Empty, or a Windows/NetBIOS or DNS-style name: letters, digits, `.`, `-`, `_`, no `..`. */
     fun isDomain(text: String): Boolean = text.isEmpty() || (domainName.matches(text) && ".." !in text)

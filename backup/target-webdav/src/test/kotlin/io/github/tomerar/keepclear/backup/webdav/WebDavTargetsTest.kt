@@ -45,6 +45,27 @@ class WebDavTargetsTest {
     }
 
     @Test
+    fun `a place opened to restore from is only read (S13c)`(): Unit = runBlocking {
+        val folder = "KeepClear-${UUID.randomUUID()}"
+        val place = server.location(folder)
+        // Nothing there yet: nothing is made, and the restore finds no backup.
+        val empty = WebDavTargets.open(place, "Cloud", timeoutSeconds = 5, reading = true)
+            .shouldBeInstanceOf<WebDavCheck.Ok>()
+        empty.target.stat("") shouldBe null
+        empty.target.id shouldBe WebDavTargets.ref(place) + "|" + WebDavTargets.READING
+        WebDavTargets.parseMarker(WebDavTargets.READING.toByteArray()) shouldBe null
+
+        // A backup whose marker is damaged can still be read: every file is checked against its list.
+        WebDavBackupTarget(place, "raw", "raw", timeoutSeconds = 5).mkdirs("")
+        server.putFile("$folder/photo.jpg", "photo".toByteArray())
+        server.putFile("$folder/${WebDavTargets.MARKER}", "not a marker".toByteArray())
+        val damaged = WebDavTargets.open(place, "Cloud", timeoutSeconds = 5, reading = true)
+            .shouldBeInstanceOf<WebDavCheck.Ok>()
+        damaged.target.openRead("photo.jpg").use { String(it.readBytes()) } shouldBe "photo"
+        server.bytes("$folder/${WebDavTargets.MARKER}")!!.toString(Charsets.UTF_8) shouldBe "not a marker"
+    }
+
+    @Test
     fun `a wrong password is Refused, a dead address Unreachable`(): Unit = runBlocking {
         WebDavTargets.open(server.location("x", password = "wrong"), "Cloud", timeoutSeconds = 5) shouldBe
             WebDavCheck.Refused

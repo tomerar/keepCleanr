@@ -431,7 +431,9 @@ Cards:
 - **Network drive on your Wi-Fi** (v1, greyed "Coming soon"): "A shared folder on a home network drive or router. No computer needed." (MOVE-3)
 - **Google Drive** (v1, greyed "Coming soon"): "Sign in to your Google account. Google tells us a fingerprint of every file it stored, so KeepClear can check each copy before freeing space." (MOVE-4, MOVE-20; the word "checksum" appears only under Details.)
 - **Other cloud apps** (OneDrive, Dropbox, Nextcloud): added only where the service can prove each copy (MOVE-4). Through the system folder picker today: "You can copy there, but KeepClear can't check the copy, so it won't free space on the phone." (MOVE-14)
-- Info line: "Using Google Photos? KeepClear can't see what's in it. Check there, or use its Free up space." `[Open Google Photos]` (MOVE-16)
+- Info line: "Using Google Photos? KeepClear can't see what's in it. Check there, or use its Free up space." `[How they go together]` `[Open Google Photos]` (MOVE-16; the first opens the Help topic, S13c)
+- **Setting up the computer at home (S13c):** address, shared folder, user name, password. Port, a folder inside and the domain wait behind "More settings" and show by themselves when they have a value. The whole address as the computer shows it can be pasted into the first field.
+- **A pause of a network backup (S13c)** names the place and says what to do: can't reach (check the Wi-Fi and the computer), can't get in (Settings › Advanced), full (how much is missing). It never speaks of a USB drive.
 
 he for the first card: **כונן USB-C או כרטיס SD** — "מחברים כונן. מספיק מהיר, בלי אינטרנט, ואפשר לבדוק כל קובץ."
 

@@ -201,6 +201,20 @@ Test kinds: **U** = JVM unit/property with `FakeStorageGateway`, **I** = instrum
 | E-CF-8 | Android ends KeepClear behind the picker | The answer opens the screen with the files that were picked now. Earlier ones are forgotten. | phone |
 | E-CF-9 | The phone has no file picker | KeepClear says that it couldn't be opened. | shared with E-AP |
 
+### The computer at home and the Nextcloud (maintenance S13c)
+
+| ID | Trigger | Behaviour | Test |
+|---|---|---|---|
+| E-NET-1 | The Wi-Fi drops in the middle of a file, and "Continue" is tapped before the computer noticed | The computer still holds the unfinished file open for the connection that is gone. KeepClear takes it out of the way under another temporary name and goes on at once. Every file already checked stays checked; nothing is copied twice. | I (Samba, `SmbDrillTest`) |
+| E-NET-2 | The network drops while a backup is being restored | The restore stops and says so. What was restored and checked stays, no unfinished file is left on the phone, and the next try brings only the rest. | I (`SmbDrillTest`) |
+| E-NET-3 | Another computer changes the folder while KeepClear looks at it, or KeepClear just deleted something there | The listing always comes from the computer. smbj's memory of folders (SMB3 directory leases) is off. | I (`SmbBackupTargetTest`, 2,400 turns; Samba 4.22) |
+| E-NET-4 | A file or an empty folder is open in another program on the computer | A file gives its name free at once and is removed when the other program lets go. A folder stays, and KeepClear says it couldn't be removed instead of counting it as gone. | I |
+| E-NET-5 | The computer is off, asleep, or the phone is on another network | Paused: "can't reach" with its name, and what to check. "Continue" goes on from the same file. | U, UI |
+| E-NET-6 | The name or password changed there, or the place was forgotten or set up differently in Settings | Paused: KeepClear can't get in any more, and where to set it up. Not "can't reach": waiting wouldn't help. | U, UI |
+| E-NET-7 | No space left there | The pause says how much is needed and how much is free, by the place's name. | UI |
+| E-NET-8 | The user pastes the whole address (`\\my-pc\Photos`, `smb://nas/photos`) | Split into the form's fields; each part passes the same rules as if it was typed, so this phone's own address and `..` are refused. A name or password inside the address isn't taken from it. | U, UI |
+| E-NET-9 | A restore from a place whose folder or marker is missing or damaged | Nothing is made or repaired there. Every file is checked against the backup's own list; without a list there is nothing to restore, which is said. | I (Samba), U (WebDAV) |
+
 ### Apps and Android's own screens (maintenance S8c)
 
 | ID | Trigger | Behaviour | Test |

@@ -31,6 +31,39 @@ class SmbFieldsTest {
     }
 
     @Test
+    fun `address - a shared folder's address is split into the fields (S13c)`() {
+        fun a(host: String, share: String = "", folder: String = "", port: String = "") =
+            SmbFields.Address(host, share, folder, port)
+        mapOf(
+            "\\\\my-pc\\Photos" to a("my-pc", "Photos"),
+            "  \"\\\\my-pc\\My Photos\\Phone\"  " to a("my-pc", "My Photos", "Phone"),
+            "//192.168.1.20/Photos/" to a("192.168.1.20", "Photos"),
+            "smb://nas/photos/a/b" to a("nas", "photos", "a/b"),
+            "SMB://nas:4455/my%20photos+1" to a("nas", "my photos+1", port = "4455"),
+            "smb://nas" to a("nas"),
+            "smb://nas/%D7%AA%D7%9E%D7%95%D7%A0%D7%95%D7%AA" to a("nas", "תמונות"),
+            // Windows writes a percent sign as it is.
+            "\\\\nas\\100%25" to a("nas", "100%25"),
+        ).forEach { (typed, parts) -> assertEquals(typed, parts, SmbFields.address(typed)) }
+        // A plain name stays one, and a name or password in the address is never taken from it.
+        listOf(
+            "",
+            "nas",
+            "192.168.1.20",
+            "nas/photos",
+            "C:\\Photos",
+            "https://nas/x",
+            "smb://",
+            "\\\\",
+            "smb://me:pw@nas/x",
+        )
+            .forEach { assertNull(it, SmbFields.address(it)) }
+        // What was split off still has to pass the fields' own rules.
+        assertNull(SmbFields.folder(SmbFields.address("smb://nas/photos/%2E%2E/up")!!.folder))
+        assertFalse(SmbPaths.isSafeSegment(SmbFields.address("smb://nas/a%2Fb")!!.share))
+    }
+
+    @Test
     fun `folder - inside the share only, made plain`() {
         mapOf(
             "" to "",

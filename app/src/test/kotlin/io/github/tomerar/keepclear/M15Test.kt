@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import io.github.tomerar.keepclear.backup.smb.SmbLocation
 import io.github.tomerar.keepclear.core.designsystem.KeepClearTheme
@@ -124,12 +125,16 @@ class M15Test {
     }
 
     @Test
-    fun `a URL or path in the address is refused, a plain address connects`() {
+    fun `a web address, a path or a name inside the address is refused`() {
         var connected: SmbLocation? = null
         openForm { connected = it }
-        compose.onNodeWithTag("networkHost").performTextInput("smb://nas/photos")
         compose.onNodeWithTag("networkShare").performTextInput("photos")
-        compose.onNodeWithTag("networkConnect").assertIsNotEnabled()
+        // S13c: a shared folder's own address (smb://nas/photos) is split into the fields; these are not that.
+        for (bad in listOf("https://nas/photos", "nas/photos", "ftp://nas", "smb://me:pw@nas/photos", "smb://")) {
+            compose.onNodeWithTag("networkHost").performTextClearance()
+            compose.onNodeWithTag("networkHost").performTextInput(bad)
+            compose.onNodeWithTag("networkConnect").assertIsNotEnabled()
+        }
         assertNull(connected)
     }
 
