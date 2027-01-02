@@ -371,7 +371,14 @@ class MoveService : Service() {
         val check = job.targetRef?.let { app.openTargetRef(it, job.targetLabel) }
         if (check !is OpenedTarget.Ok || check.target.id != job.targetId) {
             (check as? OpenedTarget.Ok)?.target?.useTarget { }
-            val reason = if (check is OpenedTarget.Ok) PauseReason.WRONG_TARGET else PauseReason.TARGET_DISCONNECTED
+            val reason = when {
+                check is OpenedTarget.Ok -> PauseReason.WRONG_TARGET
+
+                // S13c: refused, or no longer set up. Waiting for it wouldn't help.
+                check == OpenedTarget.Refused || !app.knowsPlace(job.targetRef.orEmpty()) -> PauseReason.ACCESS_LOST
+
+                else -> PauseReason.TARGET_DISCONNECTED
+            }
             store.putJob(job.copy(state = JobState.PAUSED, pauseReason = reason))
             MoveNotifications.result(this, store.job(jobId)!!, 0)
             return

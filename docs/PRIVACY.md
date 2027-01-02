@@ -58,7 +58,7 @@ When you move files to a drive or computer you choose, KeepClear copies them the
 
 ## Network
 
-KeepClear has the Android `INTERNET` permission only for backups to a network drive (SMB: a shared folder on your computer or NAS, ADR 0011). It connects only to the address you typed, only while a backup, a check of a backup, or freeing space after a backup runs, and it sends only the files you chose to back up. The password is stored on the phone, encrypted with a key kept in Android's secure key store; it is never logged or sent anywhere else. Nothing else in KeepClear can use the network (checked automatically in every build). Settings shows the address in use.
+KeepClear has the Android `INTERNET` permission only for backups to a network drive (SMB: a shared folder on your computer or NAS, ADR 0011). It connects only to the address you typed, only while you set it up, back up, check a backup, restore from it or free space after a backup, and it sends only the files you chose to back up. The password is stored on the phone, encrypted with a key kept in Android's secure key store; it is never logged or sent anywhere else. Nothing else in KeepClear can use the network (checked automatically in every build). Settings shows the address in use.
 
 The network drive form can also take a port (445 unless you change it), a domain and a folder inside the shared folder; they are stored with the address and change nothing about where KeepClear connects. KeepClear does not search the network for computers: you type the address.
 

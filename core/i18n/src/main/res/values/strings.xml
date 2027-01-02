@@ -159,7 +159,6 @@
     <string name="move_pause">Pause</string>
     <string name="move_stop">Stop</string>
     <string name="move_continue">Continue</string>
-    <string name="move_paused_disconnected">Paused: the drive was disconnected. Plug it in and tap Continue.</string>
     <string name="move_paused_full">Paused: the drive is full.</string>
     <string name="move_paused_access">Paused: KeepClear lost access to the drive. Choose it again.</string>
     <string name="move_paused_phone_space">Paused: the phone is almost full.</string>
@@ -411,18 +410,18 @@
     <string name="whatsapp_wrong_folder">That isn\'t the right folder. Choose: Android › media › com.whatsapp › WhatsApp</string>
     <string name="whatsapp_try_again">Try again</string>
     <string name="move_network_option">Back up to a computer at home (over Wi-Fi)</string>
-    <string name="move_network_title">Network drive</string>
-    <string name="move_network_intro">A computer at home with a shared folder. KeepClear connects only to the address typed here.</string>
+    <string name="move_network_title">A computer at home</string>
+    <string name="move_network_intro">It needs a shared folder. KeepClear connects only to the address typed here.</string>
     <string name="move_network_host">Address (for example 192.168.1.20 or my-pc)</string>
     <string name="move_network_share">Shared folder name</string>
     <string name="move_network_user">User name (leave empty for guest)</string>
     <string name="move_network_password">Password</string>
-    <string name="move_network_bad_host">Type only the computer\'s name or address, without \\\\ or smb://.</string>
+    <string name="move_network_bad_host">Type the computer\'s name or address, like my-pc or 192.168.1.20.</string>
     <string name="move_network_connect">Connect</string>
-    <string name="move_problem_refused">The network drive refused the user name or password. Check them and try again.</string>
+    <string name="move_problem_refused">The computer didn\'t accept the user name or password. Check them and try again.</string>
     <string name="move_problem_unreachable">Nothing answered at that address. Is the computer on and awake, and is the phone on the same Wi-Fi?</string>
-    <string name="settings_network_only">Network: only to %1$s (your network drive)</string>
-    <string name="settings_network_forget">Forget the network drive</string>
+    <string name="settings_network_only">Network: only to %1$s (your computer at home)</string>
+    <string name="settings_network_forget">Forget the computer at home</string>
     <string name="restore_start">Restore from a backup</string>
     <string name="restore_title">Restore from a backup</string>
     <string name="restore_pick_body">Choose the drive or folder that holds the backup (the folder named KeepClear, or the drive itself).</string>
@@ -953,4 +952,18 @@
     <string name="gallery_detail_limits">Some photos may have more similar ones than shown.</string>
     <string name="gallery_detail_method">KeepClear compares the pictures themselves with simple checks on this phone: size, sharpness and brightness. It doesn\'t use the internet.</string>
     <string name="gallery_close">Close</string>
+
+    <!-- S13c: the computer at home, and Google Photos. -->
+    <string name="move_network_paste">You can also paste the whole address of the shared folder here</string>
+    <string name="move_network_more">More settings</string>
+    <string name="pause_unreachable">KeepClear can\'t reach %1$s.</string>
+    <string name="pause_next_unreachable">Check that the phone is connected to the right Wi-Fi and that the computer or server is on and awake, then tap Continue. The backup goes on from the same file.</string>
+    <string name="pause_access_network">KeepClear can\'t get into %1$s any more: the name or password was refused, or the place was removed in Settings.</string>
+    <string name="pause_next_access_network">Set it up again in Settings › Advanced, then tap Continue.</string>
+    <string name="pause_wrong_network">The backup on %1$s isn\'t the one this job belongs to. KeepClear goes on only in the same place.</string>
+    <string name="pause_full_network_sizes">Not enough space on %1$s: %2$s needed, %3$s free</string>
+    <string name="pause_full_network_needed">Not enough space on %1$s: %2$s more needed</string>
+    <string name="pause_next_full_network">Make room there, or choose fewer photos this time, then tap Continue.</string>
+    <string name="pause_next_unexpected_network">Tap Continue. If it happens again, restart the computer or server, or the phone.</string>
+    <string name="move_photos_help">How they go together</string>
 </resources>

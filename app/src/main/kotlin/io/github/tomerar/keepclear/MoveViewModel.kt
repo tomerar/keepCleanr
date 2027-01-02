@@ -74,6 +74,33 @@ enum class TargetProblem {
 
     /** D3: the network address led to this phone itself (its own address); a backup there is no backup. */
     NETWORK_ON_THIS_PHONE,
+
+    ;
+
+    companion object {
+        /**
+         * Why [check] gave nothing to work with, in words that fit the place [ref]: a computer at home isn't plugged
+         * in, and a drive has no password (S13c).
+         */
+        fun of(check: OpenedTarget, ref: String?): TargetProblem = when (check) {
+            OpenedTarget.OnThisPhone -> if (OpenedTarget.isNetwork(ref)) NETWORK_ON_THIS_PHONE else ON_THIS_PHONE
+
+            OpenedTarget.DamagedMarker -> DAMAGED_MARKER
+
+            OpenedTarget.Refused -> if (OpenedTarget.isNextcloud(ref)) NEXTCLOUD_SIGN_IN else REFUSED
+
+            OpenedTarget.CertificateRejected -> CERTIFICATE
+
+            OpenedTarget.Unavailable -> when {
+                OpenedTarget.isNextcloud(ref) -> NEXTCLOUD_UNREACHABLE
+                OpenedTarget.isSmb(ref) -> UNREACHABLE
+                else -> UNAVAILABLE
+            }
+
+            // It opened, but it isn't the place that was asked for.
+            is OpenedTarget.Ok -> UNAVAILABLE
+        }
+    }
 }
 
 data class JobView(
@@ -394,9 +421,11 @@ class MoveViewModel(application: Application) : AndroidViewModel(application) {
         if (_state.value.restore == RestoreStep.Pick) {
             val load = restoreLoading()
             viewModelScope.launch {
-                val check = withContext(Dispatchers.IO) { app.openNetworkDrive(location, location.host) }
+                val check = withContext(Dispatchers.IO) {
+                    app.openNetworkDrive(location, location.host, reading = true)
+                }
                 if (check is OpenedTarget.Ok) withContext(Dispatchers.IO) { app.networkDrives.save(location) }
-                restoreFrom(load, check)
+                restoreFrom(load, check, io.github.tomerar.keepclear.backup.smb.SmbTargets.ref(location))
             }
             return
         }
@@ -435,9 +464,9 @@ class MoveViewModel(application: Application) : AndroidViewModel(application) {
                 return@launch
             }
             val label = account.server.host
-            val check = withContext(Dispatchers.IO) { app.openNextcloud(account, label) }
+            val check = withContext(Dispatchers.IO) { app.openNextcloud(account, label, reading = restoring) }
             if (restoring) {
-                restoreFrom(load, check, nextcloud = true)
+                restoreFrom(load, check, NextcloudStore.ref(account))
             } else {
                 opened(check, label, NextcloudStore.ref(account), items)
             }
@@ -472,39 +501,8 @@ class MoveViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
 
-            OpenedTarget.OnThisPhone -> {
-                fail(
-                    if (OpenedTarget.isNetwork(
-                            ref,
-                        )
-                    ) {
-                        TargetProblem.NETWORK_ON_THIS_PHONE
-                    } else {
-                        TargetProblem.ON_THIS_PHONE
-                    },
-                )
-            }
-
-            OpenedTarget.DamagedMarker -> {
-                fail(TargetProblem.DAMAGED_MARKER)
-            }
-
-            OpenedTarget.Refused -> {
-                fail(if (OpenedTarget.isNextcloud(ref)) TargetProblem.NEXTCLOUD_SIGN_IN else TargetProblem.REFUSED)
-            }
-
-            OpenedTarget.CertificateRejected -> {
-                fail(TargetProblem.CERTIFICATE)
-            }
-
-            OpenedTarget.Unavailable -> {
-                fail(
-                    when {
-                        OpenedTarget.isNextcloud(ref) -> TargetProblem.NEXTCLOUD_UNREACHABLE
-                        OpenedTarget.isSmb(ref) -> TargetProblem.UNREACHABLE
-                        else -> TargetProblem.UNAVAILABLE
-                    },
-                )
+            else -> {
+                fail(TargetProblem.of(check, ref))
             }
         }
     }
@@ -711,7 +709,7 @@ class MoveViewModel(application: Application) : AndroidViewModel(application) {
         if (restoreWaiting(load)) _state.update { it.copy(restore = step) }
     }
 
-    private suspend fun restoreFrom(load: Int, check: OpenedTarget, nextcloud: Boolean = false) {
+    private suspend fun restoreFrom(load: Int, check: OpenedTarget, ref: String? = null) {
         if (check is OpenedTarget.Ok && !restoreWaiting(load)) {
             // Cancelled while it opened: close the connection again, show nothing.
             withContext(Dispatchers.IO) { check.target.useTarget { } }
@@ -720,14 +718,9 @@ class MoveViewModel(application: Application) : AndroidViewModel(application) {
         if (!restoreWaiting(load)) return
         if (check !is OpenedTarget.Ok) {
             closeRestore()
-            fail(
-                when (check) {
-                    OpenedTarget.Refused -> if (nextcloud) TargetProblem.NEXTCLOUD_SIGN_IN else TargetProblem.REFUSED
-                    OpenedTarget.DamagedMarker -> TargetProblem.DAMAGED_MARKER
-                    OpenedTarget.CertificateRejected -> TargetProblem.CERTIFICATE
-                    else -> if (nextcloud) TargetProblem.NEXTCLOUD_UNREACHABLE else TargetProblem.UNAVAILABLE
-                },
-            )
+            // A folder of this phone isn't a drive that holds a backup; "plugged in?" is the better question there.
+            val onPhone = check == OpenedTarget.OnThisPhone && !OpenedTarget.isNetwork(ref)
+            fail(if (onPhone) TargetProblem.UNAVAILABLE else TargetProblem.of(check, ref))
             return
         }
         restoreTarget?.useTarget { }
@@ -900,7 +893,8 @@ class MoveViewModel(application: Application) : AndroidViewModel(application) {
             val check = job?.targetRef?.let { app.openTargetRef(it, job.targetLabel) }
             if (job == null || check !is OpenedTarget.Ok || check.target.id != job.targetId) {
                 (check as? OpenedTarget.Ok)?.target?.useTarget { }
-                withContext(Dispatchers.Main) { _state.update { it.copy(problem = TargetProblem.UNAVAILABLE) } }
+                val problem = check?.let { TargetProblem.of(it, job.targetRef) } ?: TargetProblem.UNAVAILABLE
+                withContext(Dispatchers.Main) { _state.update { it.copy(problem = problem) } }
                 return@runTask
             }
             val mode = when {

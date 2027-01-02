@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
@@ -531,6 +532,7 @@ class H5PowerUsersTest {
         }
         compose.onNodeWithTag("networkHost").performTextInput("192.168.1.20")
         compose.onNodeWithTag("networkShare").performTextInput("photos")
+        compose.onNodeWithTag("networkMore").performScrollTo().performClick()
         compose.onNodeWithTag("networkPort").performTextInput("4455")
         compose.onNodeWithTag("networkFolder").performTextInput("Backups/Phone/")
         compose.onNodeWithTag("networkUser").performTextInput("me")
@@ -555,6 +557,7 @@ class H5PowerUsersTest {
         }
         compose.onNodeWithTag("networkHost").performTextInput("nas")
         compose.onNodeWithTag("networkShare").performTextInput("photos")
+        compose.onNodeWithTag("networkMore").performScrollTo().performClick()
         compose.onNodeWithTag("networkPort").performTextInput("70000")
         compose.onNodeWithTag("networkConnect").performClick()
         assertNull(connected)

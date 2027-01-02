@@ -11,7 +11,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 **new** and **changed** strings are new since the last review; `reviewed` ones are unchanged. After a review,
 `python3 scripts/hebrew-review.py --mark-reviewed` makes the current texts the new baseline.
 
-1237 Hebrew strings; 865 new since the last review (749 new, 116 changed).
+1250 Hebrew strings; 884 new since the last review (763 new, 121 changed).
 
 ## Contents
 
@@ -23,11 +23,11 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 - [Swipe review](#swipe-review) (24, 17 new since last review)
 - [Similar photos](#similar-photos) (57, 57 new since last review)
 - [Downloads](#downloads) (65, 65 new since last review)
-- [Move to backup and restore](#move-to-backup-and-restore) (259, 157 new since last review)
+- [Move to backup and restore](#move-to-backup-and-restore) (270, 172 new since last review)
 - [Trash](#trash) (52, 25 new since last review)
 - [Apps](#apps) (44, 17 new since last review)
-- [Settings](#settings) (65, 43 new since last review)
-- [Help, history and About](#help-history-and-about) (75, 75 new since last review)
+- [Settings](#settings) (65, 45 new since last review)
+- [Help, history and About](#help-history-and-about) (77, 77 new since last review)
 - [Nextcloud set-up (Settings › Advanced)](#nextcloud-set-up-settings--advanced) (25, 11 new since last review)
 - [Notifications](#notifications) (7, 5 new since last review)
 - [Device check (test builds)](#device-check-test-builds) (9, 1 new since last review)
@@ -516,7 +516,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `move_issue_too_large` | [one] %1$s file is larger than 4 GB and can't go to this drive. It stays on the phone. / [other] %1$s files are larger than 4 GB and can't go to this drive. They stay on the phone. | [one] קובץ אחד גדול מ-4GB ולא יכול לעבור לכונן הזה. הוא נשאר בטלפון. / [two] שני קבצים גדולים מ-4GB ולא יכולים לעבור לכונן הזה. הם נשארים בטלפון. / [other] %1$s קבצים גדולים מ-4GB ולא יכולים לעבור לכונן הזה. הם נשארים בטלפון. |  | reviewed |
 | `move_issue_too_large_unknown` | [one] %1$s file is larger than 4 GB. KeepClear can't tell if this drive takes files that big, so to be safe it stays on the phone. / [other] %1$s files are larger than 4 GB. KeepClear can't tell if this drive takes files that big, so to be safe they stay on the phone. | [one] קובץ אחד גדול מ-4GB. ‏KeepClear לא יכול לדעת אם הכונן הזה מקבל קבצים כאלה, ולכן ליתר ביטחון הוא נשאר בטלפון. / [two] שני קבצים גדולים מ-4GB. ‏KeepClear לא יכול לדעת אם הכונן הזה מקבל קבצים כאלה, ולכן ליתר ביטחון הם נשארים בטלפון. / [other] %1$s קבצים גדולים מ-4GB. ‏KeepClear לא יכול לדעת אם הכונן הזה מקבל קבצים כאלה, ולכן ליתר ביטחון הם נשארים בטלפון. |  | reviewed |
 | `move_keep_going` | Keep going | להמשיך לגבות |  | reviewed |
-| `move_network_bad_host` | Type only the computer's name or address, without \\\\ or smb://. | יש להקליד רק את שם המחשב או את הכתובת, בלי \\\\ ובלי smb://. |  | reviewed |
+| `move_network_bad_host` | Type the computer's name or address, like my-pc or 192.168.1.20. | יש להקליד את שם המחשב או את הכתובת שלו, למשל my-pc או 192.168.1.20. |  | **changed** (new since last review) |
 | `move_network_bad_share` | Type only the shared folder's name (no \\, / or :, and not ..). | צריך להקליד רק את השם של התיקייה המשותפת (בלי \\, / או :, ולא ..). |  | **new** (new since last review) |
 | `move_network_connect` | Connect | להתחבר |  | **changed** (new since last review) |
 | `move_network_domain` | Domain | דומיין |  | **new** (new since last review) |
@@ -526,18 +526,20 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `move_network_folder_hint` | Backups/Phone | Backups/Phone |  | **new** (new since last review) |
 | `move_network_guest_copy_only` | Without a name and password, KeepClear only copies to this computer and never frees space on the phone. | בלי שם משתמש וסיסמה, KeepClear רק מעתיק למחשב הזה ואף פעם לא מפנה מקום בטלפון. |  | **new** (new since last review) |
 | `move_network_host` | Address (for example 192.168.1.20 or my-pc) | כתובת (למשל 192.168.1.20 או my-pc) |  | reviewed |
-| `move_network_intro` | A computer at home with a shared folder. KeepClear connects only to the address typed here. | מחשב בבית עם תיקייה משותפת. KeepClear מתחבר רק לכתובת שמקלידים כאן. |  | **changed** (new since last review) |
+| `move_network_intro` | It needs a shared folder. KeepClear connects only to the address typed here. | צריכה להיות בו תיקייה משותפת. KeepClear מתחבר רק לכתובת שמקלידים כאן. |  | **changed** (new since last review) |
+| `move_network_more` | More settings | עוד הגדרות |  | **new** (new since last review) |
 | `move_network_not_accepted` | KeepClear can't use these details. Check the address and the folder name. | KeepClear לא יכול להשתמש בפרטים האלה. כדאי לבדוק את הכתובת ואת שם התיקייה. |  | **new** (new since last review) |
 | `move_network_option` | Back up to a computer at home (over Wi-Fi) | לגבות למחשב בבית (דרך ה-Wi-Fi) | Settings | **changed** (new since last review) |
 | `move_network_optional` | You can leave this empty | אפשר להשאיר ריק |  | **new** (new since last review) |
 | `move_network_password` | Password | סיסמה |  | reviewed |
+| `move_network_paste` | You can also paste the whole address of the shared folder here | אפשר גם להדביק כאן את כל הכתובת של התיקייה המשותפת |  | **new** (new since last review) |
 | `move_network_port` | Port | פורט |  | **new** (new since last review) |
 | `move_network_port_bad` | A number from 1 to 65535 | מספר מ-1 עד 65535 |  | **new** (new since last review) |
 | `move_network_port_hint` | 445 | 445 |  | **new** (new since last review) |
 | `move_network_saved_option` | Use the computer at home: %1$s | להשתמש במחשב בבית: %1$s |  | **new** (new since last review) |
 | `move_network_share` | Shared folder name | שם התיקייה המשותפת |  | reviewed |
 | `move_network_this_phone` | That's this phone's own address. Type the address of the computer at home. | זו הכתובת של הטלפון הזה. צריך להקליד את הכתובת של המחשב בבית. |  | **new** (new since last review) |
-| `move_network_title` | Network drive | כונן רשת |  | reviewed |
+| `move_network_title` | A computer at home | מחשב בבית |  | **changed** (new since last review) |
 | `move_network_user` | User name (leave empty for guest) | שם משתמש (ריק לגישת אורח) |  | reviewed |
 | `move_nextcloud_option` | Use your Nextcloud: %1$s | להשתמש ב-Nextcloud: %1$s |  | **changed** (new since last review) |
 | `move_nothing` | No photos or videos to back up right now. | אין כרגע תמונות או סרטונים לגבות. |  | **new** (new since last review) |
@@ -555,7 +557,6 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `move_pause_stop_help` | Pause keeps your place and continues from the same file. Stop ends this backup; everything already checked stays on the drive. | השהיה שומרת את המקום וממשיכה מאותו קובץ. עצירה מסיימת את הגיבוי הזה; כל מה שכבר נבדק נשאר בכונן. |  | reviewed |
 | `move_paused_access` | Paused: KeepClear lost access to the drive. Choose it again. | הושהה: ל-KeepClear אין יותר גישה לכונן. צריך לבחור אותו שוב. |  | reviewed |
 | `move_paused_battery` | The backup paused by itself because the battery reached 10%. It goes on once the phone charges. | הגיבוי נעצר לבד כי הסוללה ירדה ל-10%. הוא ימשיך כשהטלפון ייטען. |  | **new** (new since last review) |
-| `move_paused_disconnected` | Paused: the drive was disconnected. Plug it in and tap Continue. | הושהה: הכונן נותק. צריך לחבר אותו וללחוץ על „להמשיך”. |  | reviewed |
 | `move_paused_full` | Paused: the drive is full. | הושהה: הכונן מלא. |  | reviewed |
 | `move_paused_interrupted` | Paused because KeepClear was closed or updated. Tap Continue. | הושהה כי KeepClear נסגר או עודכן. אפשר ללחוץ על „להמשיך”. |  | reviewed |
 | `move_paused_phone_space` | Paused: the phone is almost full. | הושהה: הטלפון כמעט מלא. |  | reviewed |
@@ -566,6 +567,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `move_paused_wrong` | A different drive is connected. Plug in %1$s. | מחובר כונן אחר. צריך לחבר את %1$s. |  | reviewed |
 | `move_phase_checking` | Checking | בודקים |  | reviewed |
 | `move_phase_copying` | Copying | מעתיקים |  | reviewed |
+| `move_photos_help` | How they go together | איך זה עובד יחד |  | **new** (new since last review) |
 | `move_photos_note` | KeepClear can't see what's in Google Photos. If you use it, check there or use its own "Free up space". | ‏KeepClear לא רואה מה יש ב-Google Photos. אם משתמשים בו, כדאי לבדוק שם או להשתמש ב„פינוי מקום” שלו. |  | reviewed |
 | `move_preflight_blocks` | Can't start | אי אפשר להתחיל |  | reviewed |
 | `move_preflight_note` | Note | לשים לב |  | reviewed |
@@ -575,7 +577,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `move_problem_nextcloud_sign_in` | Your Nextcloud no longer accepts KeepClear's sign-in. Sign in again in Settings › Advanced. | ה-Nextcloud כבר לא מקבל את הכניסה של KeepClear. יש להיכנס שוב בהגדרות › מתקדם. |  | reviewed |
 | `move_problem_nextcloud_unreachable` | Your Nextcloud didn't answer. Check the internet connection and try again. | ה-Nextcloud לא ענה. כדאי לבדוק את החיבור לאינטרנט ולנסות שוב. |  | reviewed |
 | `move_problem_phone` | This folder is on the phone itself. Choose a USB drive or memory card. | התיקייה הזו נמצאת בטלפון עצמו. צריך לבחור דיסק און קי או כרטיס זיכרון. |  | reviewed |
-| `move_problem_refused` | The network drive refused the user name or password. Check them and try again. | כונן הרשת דחה את שם המשתמש או את הסיסמה. כדאי לבדוק אותם ולנסות שוב. | Settings | reviewed |
+| `move_problem_refused` | The computer didn't accept the user name or password. Check them and try again. | המחשב לא קיבל את שם המשתמש או את הסיסמה. כדאי לבדוק אותם ולנסות שוב. | Settings | **changed** (new since last review) |
 | `move_problem_selection_lost` | KeepClear was closed while you were choosing the drive, so the selection was lost. Choose what to back up again. | ‏KeepClear נסגר בזמן בחירת הכונן, ולכן הבחירה אבדה. צריך לבחור שוב מה לגבות. |  | **changed** (new since last review) |
 | `move_problem_unavailable` | KeepClear can't open this drive. Check that it's plugged in and try again. | ‏KeepClear לא מצליח לפתוח את הכונן. כדאי לבדוק שהוא מחובר ולנסות שוב. |  | reviewed |
 | `move_problem_unreachable` | Nothing answered at that address. Is the computer on and awake, and is the phone on the same Wi-Fi? | אף מכשיר לא ענה בכתובת הזו. האם המחשב דלוק וער, והטלפון מחובר לאותה רשת Wi-Fi? | Settings | reviewed |
@@ -608,15 +610,24 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `move_title` | Backup | גיבוי |  | **changed** (new since last review) |
 | `move_view` | Show | להציג |  | reviewed |
 | `move_what` | What to back up | מה לגבות |  | **changed** (new since last review) |
+| `pause_access_network` | KeepClear can't get into %1$s any more: the name or password was refused, or the place was removed in Settings. | ‏KeepClear כבר לא יכול להיכנס אל %1$s: השם או הסיסמה לא התקבלו, או שהמקום הוסר בהגדרות. |  | **new** (new since last review) |
 | `pause_free_phone` | Free up space on the phone | לפנות מקום בטלפון |  | **new** (new since last review) |
 | `pause_full_needed` | Not enough space on the USB drive: %1$s more needed | אין מספיק מקום בדיסק און קי: צריך עוד %1$s |  | **new** (new since last review) |
+| `pause_full_network_needed` | Not enough space on %1$s: %2$s more needed | אין מספיק מקום אצל %1$s: צריך עוד %2$s |  | **new** (new since last review) |
+| `pause_full_network_sizes` | Not enough space on %1$s: %2$s needed, %3$s free | אין מספיק מקום אצל %1$s: צריך %2$s, פנויים %3$s |  | **new** (new since last review) |
 | `pause_full_sizes` | Not enough space on the USB drive: %1$s needed, %2$s free | אין מספיק מקום בדיסק און קי: צריך %1$s, פנויים %2$s |  | **new** (new since last review) |
+| `pause_next_access_network` | Set it up again in Settings › Advanced, then tap Continue. | אפשר להגדיר אותו מחדש בהגדרות › מתקדם, ואז ללחוץ על „להמשיך”. |  | **new** (new since last review) |
 | `pause_next_full` | Delete what you don't need from the USB drive, or choose fewer photos this time, then tap Continue. | אפשר למחוק מהדיסק און קי דברים שלא צריך, או לבחור פחות תמונות הפעם, ואז ללחוץ על „להמשיך”. |  | **new** (new since last review) |
+| `pause_next_full_network` | Make room there, or choose fewer photos this time, then tap Continue. | אפשר לפנות שם מקום, או לבחור פחות תמונות הפעם, ואז ללחוץ על „להמשיך”. |  | **new** (new since last review) |
 | `pause_next_phone_space` | Free some space on the phone first, then tap Continue. | כדאי קודם לפנות קצת מקום בטלפון, ואז ללחוץ על „להמשיך”. |  | **new** (new since last review) |
 | `pause_next_unexpected` | Tap Continue. If it happens again, unplug the USB drive and plug it back in, or restart the phone. | אפשר ללחוץ על „להמשיך”. אם זה קורה שוב, לנתק את הדיסק און קי ולחבר שוב, או להפעיל מחדש את הטלפון. |  | **new** (new since last review) |
+| `pause_next_unexpected_network` | Tap Continue. If it happens again, restart the computer or server, or the phone. | אפשר ללחוץ על „להמשיך”. אם זה קורה שוב, להפעיל מחדש את המחשב או השרת, או את הטלפון. |  | **new** (new since last review) |
+| `pause_next_unreachable` | Check that the phone is connected to the right Wi-Fi and that the computer or server is on and awake, then tap Continue. The backup goes on from the same file. | כדאי לבדוק שהטלפון מחובר לרשת ה-Wi-Fi הנכונה, ושהמחשב או השרת דלוק וער, ואז ללחוץ על „להמשיך”. הגיבוי ימשיך מאותו קובץ. |  | **new** (new since last review) |
 | `pause_phone_stopped` | The phone stopped the backup to save battery | הטלפון עצר את הגיבוי כדי לחסוך סוללה |  | **new** (new since last review) |
 | `pause_phone_stopped_next` | Android closes apps in the background to save battery. Allowing the backup to run in the background makes this happen less. | אנדרואיד סוגר אפליקציות ברקע כדי לחסוך סוללה. אם מאפשרים לגיבוי לרוץ ברקע, זה קורה פחות. |  | **new** (new since last review) |
 | `pause_unplugged` | The USB drive was unplugged — connect it and continue | הדיסק און קי נותק — לחבר ולהמשיך |  | **new** (new since last review) |
+| `pause_unreachable` | KeepClear can't reach %1$s. | ‏KeepClear לא מצליח להגיע אל %1$s. |  | **new** (new since last review) |
+| `pause_wrong_network` | The backup on %1$s isn't the one this job belongs to. KeepClear goes on only in the same place. | הגיבוי שנמצא עכשיו אצל %1$s הוא לא הגיבוי הזה. KeepClear ממשיך רק באותו מקום. |  | **new** (new since last review) |
 | `readme_open` | On a computer: connect the drive and open the folders inside (Camera, WhatsApp, Pictures). They are ordinary photos and videos and open in any viewer. Please don't change or delete files here: this is the backup. | במחשב: לחבר את הכונן ולפתוח את התיקיות שבתוכו (Camera, WhatsApp, Pictures). אלה תמונות וסרטונים רגילים, ואפשר לפתוח אותם בכל תוכנה. בבקשה לא לשנות ולא למחוק כאן קבצים: זה הגיבוי. |  | **new** (new since last review) |
 | `readme_restore` | To restore them to a phone: install KeepClear, open the Backup tab and tap "Restore from a backup", then choose this drive. | כדי לשחזר אותם לטלפון: להתקין את KeepClear, לפתוח את הלשונית „גיבוי”, להקיש על „לשחזר מגיבוי” ולבחור את הכונן הזה. |  | **new** (new since last review) |
 | `readme_title` | KeepClear backup | גיבוי של KeepClear |  | **new** (new since last review) |
@@ -830,8 +841,8 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `settings_network_body` | A computer at home with a shared folder, on the same Wi-Fi. Once it's set up, it appears as a place to back up to. | מחשב בבית עם תיקייה משותפת, באותה רשת Wi-Fi. אחרי ההגדרה הוא יופיע כמקום לגבות אליו. |  | **new** (new since last review) |
 | `settings_network_button` | Set up a computer at home | להגדיר מחשב בבית |  | **new** (new since last review) |
 | `settings_network_checking` | KeepClear is connecting… | KeepClear מתחבר… |  | **new** (new since last review) |
-| `settings_network_forget` | Forget the network drive | לשכוח את כונן הרשת |  | reviewed |
-| `settings_network_only` | Network: only to %1$s (your network drive) | רשת: רק אל %1$s (כונן הרשת) |  | reviewed |
+| `settings_network_forget` | Forget the computer at home | לשכוח את המחשב בבית |  | **changed** (new since last review) |
+| `settings_network_only` | Network: only to %1$s (your computer at home) | רשת: רק אל %1$s (המחשב בבית) |  | **changed** (new since last review) |
 | `settings_network_saved` | Ready: KeepClear can back up to %1$s. | מוכן: KeepClear יכול לגבות אל %1$s. |  | **new** (new since last review) |
 | `settings_nextcloud_forget` | Forget your Nextcloud | לשכוח את ה-Nextcloud |  | reviewed |
 | `settings_nextcloud_forgot_not_revoked` | KeepClear forgot your Nextcloud on this phone, but couldn't reach it to sign the phone out, so its app password may still work there. To be sure, remove it in your Nextcloud: Settings › Security. | KeepClear שכח את ה-Nextcloud שלכם בטלפון הזה, אבל לא הצליח להגיע אליו כדי להוציא את הטלפון מהחשבון, ולכן סיסמת האפליקציה עשויה עדיין לעבוד שם. כדי להיות בטוחים, אפשר למחוק אותה ב-Nextcloud שלכם: הגדרות › אבטחה. |  | **new** (new since last review) |
@@ -905,6 +916,8 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `help_new_phone_title` | New phone | טלפון חדש |  | **new** (new since last review) |
 | `help_permanent_body` | To the trash, for 30 days: duplicates, files you chose to delete, unpacked archives and everything else you clean. You can restore them from the trash. After 30 days KeepClear deletes them for good. ⏎  ⏎ Deleted for good right away: files that rebuild themselves (thumbnails, temporary files, system leftovers, WhatsApp statuses older than a day) and files that were already in another app's bin, like the gallery's bin. There is nothing to restore: the phone makes them again, or they were already deleted once. ⏎  ⏎ After a checked backup: "Free up space" deletes the originals from the phone for good. The copy on the USB drive, checked file by file, is how you restore them. If you prefer, turn on "Keep the original in the 30-day trash too (frees no space)" in Settings. ⏎  ⏎ Emptying the trash deletes what is in it for good. KeepClear asks first. | עובר לסל המחזור ל-30 יום: עותקים כפולים, קבצים שבחרתם למחוק, ארכיונים שחולצו וכל השאר שמנקים. אפשר לשחזר אותם מהסל. אחרי 30 יום KeepClear מוחק אותם לצמיתות. ⏎  ⏎ נמחק לצמיתות מיד: קבצים שנבנים מחדש לבד (תמונות ממוזערות, קבצים זמניים, שאריות מערכת, סטטוסים של וואטסאפ בני יותר מיום) וקבצים שכבר היו בסל של אפליקציה אחרת, כמו סל הגלריה. אין מה לשחזר: הטלפון יוצר אותם מחדש, או שהם כבר נמחקו פעם אחת. ⏎  ⏎ אחרי גיבוי שנבדק: „לפנות מקום” מוחק את המקור מהטלפון לצמיתות. העותק בדיסק און קי, שנבדק קובץ-קובץ, הוא הדרך לשחזר. מי שמעדיפים יכולים להפעיל בהגדרות את „לשמור את המקור גם בסל 30 יום (לא מפנה מקום)”. ⏎  ⏎ ריקון הסל מוחק לצמיתות את מה שבתוכו. KeepClear שואל קודם. |  | **new** (new since last review) |
 | `help_permanent_title` | What is deleted for good, and what goes to the trash | מה נמחק לצמיתות ומה עובר לסל |  | **new** (new since last review) |
+| `help_photos_body` | KeepClear can't see what's in Google Photos, and doesn't know whether it finished backing up. So it never counts a photo as backed up because Google Photos is installed or signed in. ⏎  ⏎ Google Photos has its own way to free up space: tap your picture there, then "Free up space on this device". It removes photos and videos from the phone that it has backed up. Check there first that it says "Backup complete", and that the folders that matter to you are included. ⏎  ⏎ Deleting a photo inside Google Photos is different: it can disappear from the phone, from your Google account and from your other devices. ⏎  ⏎ Depending on its settings, Google Photos keeps a slightly smaller version. A backup with KeepClear is an exact copy. ⏎  ⏎ You can use both. Back up with KeepClear first and free up space in Google Photos afterwards: KeepClear can only copy what is still on the phone. | ‏KeepClear לא רואה מה יש ב-Google Photos, ולא יודע אם הגיבוי שם הסתיים. לכן תמונה אף פעם לא נחשבת אצלו מגובה רק כי Google Photos מותקן או מחובר לחשבון. ⏎  ⏎ ל-Google Photos יש דרך משלו לפנות מקום: ללחוץ שם על תמונת הפרופיל, ואז על „פינוי מקום במכשיר”. הוא מסיר מהטלפון תמונות וסרטונים שכבר גיבה. כדאי לבדוק שם קודם שכתוב „הגיבוי הסתיים”, ושהתיקיות שחשובות לכם כלולות בו. ⏎  ⏎ מחיקה של תמונה בתוך Google Photos היא דבר אחר: היא יכולה להיעלם גם מהטלפון, גם מחשבון Google וגם מהמכשירים האחרים שלכם. ⏎  ⏎ לפי ההגדרות שלו, Google Photos שומר לפעמים גרסה קצת יותר קטנה. גיבוי עם KeepClear הוא עותק זהה. ⏎  ⏎ אפשר להשתמש בשניהם. כדאי לגבות קודם עם KeepClear, ורק אחר כך לפנות מקום ב-Google Photos, כי KeepClear יכול להעתיק רק מה שעדיין בטלפון. |  | **new** (new since last review) |
+| `help_photos_title` | Google Photos and KeepClear | Google Photos ו-KeepClear |  | **new** (new since last review) |
 | `help_private_space_body` | Android 15 and later can keep apps in a private space, locked separately from the rest of the phone. ⏎  ⏎ KeepClear can't see the apps and files inside the private space: they are not scanned, cleaned or backed up, and they are not counted in the sizes KeepClear shows. ⏎  ⏎ To clean or back up inside the private space, install KeepClear there too. Each copy sees only its own side. | מאנדרואיד 15 אפשר לשמור אפליקציות במרחב פרטי, שננעל בנפרד משאר הטלפון. ⏎  ⏎ KeepClear לא רואה את האפליקציות והקבצים שבמרחב הפרטי: הם לא נסרקים, לא מנוקים ולא מגובים, והם לא נספרים בגדלים ש-KeepClear מציג. ⏎  ⏎ כדי לנקות או לגבות בתוך המרחב הפרטי, אפשר להתקין גם שם את KeepClear. כל עותק רואה רק את הצד שלו. |  | **new** (new since last review) |
 | `help_private_space_title` | Private space | מרחב פרטי |  | **new** (new since last review) |
 | `help_safe_body` | KeepClear never deletes anything without your tap, and never in the background. ⏎  ⏎ Most of what you clean waits 30 days in the trash, so you can restore it. Files that rebuild themselves are deleted right away. ⏎  ⏎ KeepClear never touches WhatsApp chats and their backups, the drive you back up to, or files you chose to keep. ⏎  ⏎ Right before it deletes anything, KeepClear checks each file again. A file that changed since the scan is left where it is, and you are told. ⏎  ⏎ Nothing leaves the phone except the copies you back up to a place you chose. There are no ads, no tracking and no account. ⏎  ⏎ Test mode: the test version starts in test mode. A line at the top of every screen says so, and nothing is deleted or moved; you only see what would happen. | KeepClear אף פעם לא מוחק בלי שתלחצו, ואף פעם לא ברקע. ⏎  ⏎ רוב מה שמנקים מחכה 30 יום בסל המחזור, ואפשר לשחזר אותו. קבצים שנבנים מחדש לבד נמחקים מיד. ⏎  ⏎ KeepClear לא נוגע אף פעם בצ'אטים של וואטסאפ ובגיבויים שלהם, בדיסק און קי שמגבים אליו ובקבצים שבחרתם לשמור. ⏎  ⏎ רגע לפני כל מחיקה KeepClear בודק כל קובץ שוב. קובץ שהשתנה מאז הסריקה נשאר במקומו, ומופיעה הודעה על כך. ⏎  ⏎ שום דבר לא יוצא מהטלפון, חוץ מהעותקים שמגבים למקום שבחרתם. אין פרסומות, אין מעקב ואין חשבון. ⏎  ⏎ מצב בדיקה: גרסת הבדיקה מתחילה במצב בדיקה. שורה בראש כל מסך אומרת את זה, ושום קובץ לא נמחק ולא מועבר; רק רואים מה היה קורה. |  | **new** (new since last review) |

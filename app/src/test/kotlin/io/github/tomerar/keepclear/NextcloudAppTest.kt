@@ -78,7 +78,8 @@ class NextcloudAppTest {
         app.nextcloud.save(account)
         var reasons = running("davs://cloud.example.com/remote.php/dav/files/dana")
         app.forgetNextcloud()
-        assertEquals(listOf(PauseReason.TARGET_DISCONNECTED), reasons)
+        // S13c: waiting for it wouldn't help; the pause says to set it up again.
+        assertEquals(listOf(PauseReason.ACCESS_LOST), reasons)
         assertNull(app.nextcloud.hostState.value)
         assertNull(app.nextcloud.load())
 

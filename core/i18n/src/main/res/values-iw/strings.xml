@@ -161,7 +161,6 @@
     <string name="move_pause">להשהות</string>
     <string name="move_stop">לעצור</string>
     <string name="move_continue">להמשיך</string>
-    <string name="move_paused_disconnected">הושהה: הכונן נותק. צריך לחבר אותו וללחוץ על „להמשיך”.</string>
     <string name="move_paused_full">הושהה: הכונן מלא.</string>
     <string name="move_paused_access">הושהה: ל-KeepClear אין יותר גישה לכונן. צריך לבחור אותו שוב.</string>
     <string name="move_paused_phone_space">הושהה: הטלפון כמעט מלא.</string>
@@ -433,18 +432,18 @@
     <string name="whatsapp_wrong_folder">זו לא התיקייה הנכונה. צריך לבחור: Android › media › com.whatsapp › WhatsApp</string>
     <string name="whatsapp_try_again">לנסות שוב</string>
     <string name="move_network_option">לגבות למחשב בבית (דרך ה-Wi-Fi)</string>
-    <string name="move_network_title">כונן רשת</string>
-    <string name="move_network_intro">מחשב בבית עם תיקייה משותפת. KeepClear מתחבר רק לכתובת שמקלידים כאן.</string>
+    <string name="move_network_title">מחשב בבית</string>
+    <string name="move_network_intro">צריכה להיות בו תיקייה משותפת. KeepClear מתחבר רק לכתובת שמקלידים כאן.</string>
     <string name="move_network_host">כתובת (למשל 192.168.1.20 או my-pc)</string>
     <string name="move_network_share">שם התיקייה המשותפת</string>
     <string name="move_network_user">שם משתמש (ריק לגישת אורח)</string>
     <string name="move_network_password">סיסמה</string>
-    <string name="move_network_bad_host">יש להקליד רק את שם המחשב או את הכתובת, בלי \\\\ ובלי smb://.</string>
+    <string name="move_network_bad_host">יש להקליד את שם המחשב או את הכתובת שלו, למשל my-pc או 192.168.1.20.</string>
     <string name="move_network_connect">להתחבר</string>
-    <string name="move_problem_refused">כונן הרשת דחה את שם המשתמש או את הסיסמה. כדאי לבדוק אותם ולנסות שוב.</string>
+    <string name="move_problem_refused">המחשב לא קיבל את שם המשתמש או את הסיסמה. כדאי לבדוק אותם ולנסות שוב.</string>
     <string name="move_problem_unreachable">אף מכשיר לא ענה בכתובת הזו. האם המחשב דלוק וער, והטלפון מחובר לאותה רשת Wi-Fi?</string>
-    <string name="settings_network_only">רשת: רק אל %1$s (כונן הרשת)</string>
-    <string name="settings_network_forget">לשכוח את כונן הרשת</string>
+    <string name="settings_network_only">רשת: רק אל %1$s (המחשב בבית)</string>
+    <string name="settings_network_forget">לשכוח את המחשב בבית</string>
     <string name="restore_start">לשחזר מגיבוי</string>
     <string name="restore_title">שחזור מגיבוי</string>
     <string name="restore_pick_body">יש לבחור את הכונן או את התיקייה שבהם נמצא הגיבוי (התיקייה בשם KeepClear, או הכונן עצמו).</string>
@@ -995,4 +994,18 @@
     <string name="gallery_detail_limits">ייתכן שלחלק מהתמונות יש עוד תמונות דומות שלא מוצגות.</string>
     <string name="gallery_detail_method">KeepClear משווה את התמונות עצמן בבדיקות פשוטות בטלפון: גודל, חדות ובהירות. הוא לא משתמש באינטרנט.</string>
     <string name="gallery_close">לסגור</string>
+
+    <!-- S13c: the computer at home, and Google Photos. -->
+    <string name="move_network_paste">אפשר גם להדביק כאן את כל הכתובת של התיקייה המשותפת</string>
+    <string name="move_network_more">עוד הגדרות</string>
+    <string name="pause_unreachable">‏KeepClear לא מצליח להגיע אל %1$s.</string>
+    <string name="pause_next_unreachable">כדאי לבדוק שהטלפון מחובר לרשת ה-Wi-Fi הנכונה, ושהמחשב או השרת דלוק וער, ואז ללחוץ על „להמשיך”. הגיבוי ימשיך מאותו קובץ.</string>
+    <string name="pause_access_network">‏KeepClear כבר לא יכול להיכנס אל %1$s: השם או הסיסמה לא התקבלו, או שהמקום הוסר בהגדרות.</string>
+    <string name="pause_next_access_network">אפשר להגדיר אותו מחדש בהגדרות › מתקדם, ואז ללחוץ על „להמשיך”.</string>
+    <string name="pause_wrong_network">הגיבוי שנמצא עכשיו אצל %1$s הוא לא הגיבוי הזה. KeepClear ממשיך רק באותו מקום.</string>
+    <string name="pause_full_network_sizes">אין מספיק מקום אצל %1$s: צריך %2$s, פנויים %3$s</string>
+    <string name="pause_full_network_needed">אין מספיק מקום אצל %1$s: צריך עוד %2$s</string>
+    <string name="pause_next_full_network">אפשר לפנות שם מקום, או לבחור פחות תמונות הפעם, ואז ללחוץ על „להמשיך”.</string>
+    <string name="pause_next_unexpected_network">אפשר ללחוץ על „להמשיך”. אם זה קורה שוב, להפעיל מחדש את המחשב או השרת, או את הטלפון.</string>
+    <string name="move_photos_help">איך זה עובד יחד</string>
 </resources>

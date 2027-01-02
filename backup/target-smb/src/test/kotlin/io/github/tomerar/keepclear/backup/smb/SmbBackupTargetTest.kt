@@ -3,6 +3,12 @@
 
 package io.github.tomerar.keepclear.backup.smb
 
+import com.hierynomus.msdtyp.AccessMask
+import com.hierynomus.mssmb2.SMB2CreateDisposition
+import com.hierynomus.mssmb2.SMB2ShareAccess
+import com.hierynomus.smbj.SMBClient
+import com.hierynomus.smbj.auth.AuthenticationContext
+import com.hierynomus.smbj.share.DiskShare
 import io.github.tomerar.keepclear.backup.net.TestsOnThisDevice
 import io.github.tomerar.keepclear.backup.net.ThisDeviceInTests
 import io.github.tomerar.keepclear.core.storage.StorageException
@@ -18,6 +24,7 @@ import org.junit.Assert.fail
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
+import java.util.EnumSet
 import java.util.UUID
 
 /**
@@ -110,6 +117,72 @@ class SmbBackupTargetTest {
         target.delete("$run/d")
         assertGone(run, "d")
         expect<StorageException.NotFound> { target.delete("$run/d") }
+    }
+
+    @Test
+    fun `a listing is never older than the last change (issue 36)`(): Unit = runBlocking {
+        // On a server with SMB3 directory leases (Samba 4.22) this failed within the first few turns before S13c.
+        repeat(40) {
+            target.mkdirs("$run/d")
+            target.create("$run/d/f").use { it.write(1) }
+            assertEquals(listOf("d"), target.list(run).map { it.name })
+            target.delete("$run/d/f")
+            target.delete("$run/d")
+            assertGone(run, "d")
+        }
+    }
+
+    /** A file or folder somebody on the computer has open, by their own connection. */
+    private fun held(rel: String, folder: Boolean, letsDelete: Boolean, block: suspend () -> Unit) {
+        val env = env!!
+        SMBClient(target.config()).use { client ->
+            val session = client.connect(env.host, env.port)
+                .authenticate(AuthenticationContext(env.user, env.password.toCharArray(), null))
+            val share = session.connectShare(env.share) as DiskShare
+            val shared = if (letsDelete) SMB2ShareAccess.ALL else EnumSet.of(SMB2ShareAccess.FILE_SHARE_READ)
+            val path = rel.replace('/', '\\')
+            val read = EnumSet.of(AccessMask.GENERIC_READ)
+            val open = if (folder) {
+                share.openDirectory(path, read, null, shared, SMB2CreateDisposition.FILE_OPEN, null)
+            } else {
+                share.openFile(path, read, null, shared, SMB2CreateDisposition.FILE_OPEN, null)
+            }
+            open.use { runBlocking { block() } }
+        }
+    }
+
+    @Test
+    fun `a file that is open elsewhere gives its name free at once (S13c)`(): Unit = runBlocking {
+        target.create("$run/a").use { it.write(1) }
+        held("$run/a", folder = false, letsDelete = true) {
+            target.delete("$run/a")
+            assertNull(target.stat("$run/a"))
+            target.create("$run/a").use { it.write(2) }
+            assertEquals(2, target.openRead("$run/a").use { it.read() })
+        }
+        assertEquals("the old one went when it was let go", listOf("a"), target.list(run).map { it.name })
+        held("$run/a", folder = false, letsDelete = false) {
+            expect<StorageException.Io> { target.delete("$run/a") }
+        }
+        assertEquals("not deleted, and it says so", 2, target.openRead("$run/a").use { it.read() })
+    }
+
+    @Test
+    fun `a folder that is open elsewhere is never called deleted while it is there (issue 36)`(): Unit = runBlocking {
+        target.mkdirs("$run/d")
+        held("$run/d", folder = true, letsDelete = true) {
+            expect<StorageException.Io> { target.delete("$run/d") }
+            assertEquals(listOf("d"), target.list(run).map { it.name })
+        }
+        target.delete("$run/d")
+        assertGone(run, "d")
+    }
+
+    @Test
+    fun `a new file can get its name while something on the computer reads it (S13c)`(): Unit = runBlocking {
+        target.create("$run/new").use { it.write(7) }
+        held("$run/new", folder = false, letsDelete = true) { target.rename("$run/new", "$run/named") }
+        assertEquals(7, target.openRead("$run/named").use { it.read() })
     }
 
     @Test

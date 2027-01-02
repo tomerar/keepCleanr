@@ -32,6 +32,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -96,6 +97,8 @@ class MoveActions(
     val onCancelCheck: () -> Unit = {},
     val onShare: (String) -> Unit = {},
     val onOpenGooglePhotos: () -> Unit = {},
+    /** S13c: the Help topic about Google Photos. */
+    val onGooglePhotosHelp: () -> Unit = {},
     val onOpenGroup: (String) -> Unit = {},
     val onOpenTrash: () -> Unit = {},
     /** MOVE-17: "Restore from a backup". */
@@ -126,6 +129,7 @@ class MoveActions(
         onCancelCheck = onCancelCheck,
         onShare = onShare,
         onOpenGooglePhotos = onOpenGooglePhotos,
+        onGooglePhotosHelp = onGooglePhotosHelp,
         onOpenGroup = open,
         onOpenTrash = onOpenTrash,
         restore = restore,
@@ -261,7 +265,7 @@ fun MoveScreen(
                 item { EmptyNext(R.string.move_nothing, R.string.tab_free, "moveNothing", actions.onOpenFreeTab) }
             } else if (!jobActive) {
                 moveSources(summary, groups, selected, { selected = it }, age, { chosenAge = it }, now, actions)
-                item { PhotosNote(actions.onOpenGooglePhotos) }
+                item { PhotosNote(actions.onOpenGooglePhotos, actions.onGooglePhotosHelp) }
             }
             // Not while something else runs (its own card says what happens); a practice shows and stops here.
             places?.takeIf { !jobActive || state.trial is TrialUi.Running }?.let { p ->
@@ -650,9 +654,15 @@ private fun ageLabel(age: MoveAge) = when (age) {
 }
 
 @Composable
-private fun PhotosNote(onOpen: () -> Unit) {
+private fun PhotosNote(onOpen: () -> Unit, onHelp: () -> Unit) {
     KcCard(Modifier.testTag("photosNote")) {
         Text(stringResource(R.string.move_photos_note), style = MaterialTheme.typography.bodyMedium)
+        KcButton(
+            stringResource(R.string.move_photos_help),
+            onClick = onHelp,
+            style = KcButtonStyle.Text,
+            modifier = Modifier.testTag("photosHelp"),
+        )
         KcButton(stringResource(R.string.move_open_photos), onClick = onOpen, style = KcButtonStyle.Text)
     }
 }
@@ -854,7 +864,7 @@ private fun JobCard(
                     // Owner brief H1 item 8: a specific message and one button (Signal's pattern).
                     Text(pauseText(view), modifier = Modifier.testTag("pauseText"))
                     // Owner brief H2 item 11: every error says what to do next.
-                    pauseNextStep(view.job.pauseReason)?.let { next ->
+                    pauseNextStep(view.job.pauseReason, view.network)?.let { next ->
                         Text(
                             stringResource(next),
                             style = MaterialTheme.typography.bodyMedium,
@@ -888,12 +898,34 @@ private fun JobCard(
 }
 
 /** Owner brief H2 item 11: what to do about a pause whose message alone isn't enough; null when it is. */
-internal fun pauseNextStep(reason: PauseReason?): Int? = when (reason) {
-    PauseReason.TARGET_FULL -> R.string.pause_next_full
-    PauseReason.PHONE_LOW_SPACE -> R.string.pause_next_phone_space
-    PauseReason.UNEXPECTED_ERROR -> R.string.pause_next_unexpected
-    PauseReason.STOPPED_BY_PHONE -> R.string.pause_phone_stopped_next
-    else -> null
+internal fun pauseNextStep(reason: PauseReason?, network: Boolean = false): Int? = when (reason) {
+    PauseReason.TARGET_FULL -> {
+        if (network) R.string.pause_next_full_network else R.string.pause_next_full
+    }
+
+    PauseReason.PHONE_LOW_SPACE -> {
+        R.string.pause_next_phone_space
+    }
+
+    PauseReason.TARGET_DISCONNECTED -> {
+        if (network) R.string.pause_next_unreachable else null
+    }
+
+    PauseReason.ACCESS_LOST -> {
+        if (network) R.string.pause_next_access_network else null
+    }
+
+    PauseReason.UNEXPECTED_ERROR -> {
+        if (network) R.string.pause_next_unexpected_network else R.string.pause_next_unexpected
+    }
+
+    PauseReason.STOPPED_BY_PHONE -> {
+        R.string.pause_phone_stopped_next
+    }
+
+    else -> {
+        null
+    }
 }
 
 /** Owner brief H2 item 11: an empty list's one line and its one next step. */
@@ -920,41 +952,88 @@ private fun pauseText(view: JobView): String {
     fun size(b: Long) = Bidi.isolate(ByteSize.format(b, locale))
     return when (view.job.pauseReason) {
         // "Not enough space on the USB drive: 4.1 GB needed, 2.3 GB free".
-        PauseReason.TARGET_FULL -> view.targetFreeBytes?.let { free ->
-            stringResource(R.string.pause_full_sizes, size(view.remainingBytes), size(free))
-        } ?: stringResource(R.string.pause_full_needed, size(view.remainingBytes))
+        PauseReason.TARGET_FULL -> {
+            val needed = size(view.remainingBytes)
+            val free = view.targetFreeBytes?.let(::size)
+            val place = Bidi.name(view.job.targetLabel)
+            when {
+                // S13c: a computer at home or a Nextcloud isn't a USB drive.
+                view.network && free != null -> stringResource(R.string.pause_full_network_sizes, place, needed, free)
 
-        else -> pauseText(view.job.pauseReason, view.job.targetLabel, view.network)
+                view.network -> stringResource(R.string.pause_full_network_needed, place, needed)
+
+                free != null -> stringResource(R.string.pause_full_sizes, needed, free)
+
+                else -> stringResource(R.string.pause_full_needed, needed)
+            }
+        }
+
+        else -> {
+            pauseText(view.job.pauseReason, view.job.targetLabel, view.network)
+        }
     }
 }
 
 @Composable
 private fun pauseText(reason: PauseReason?, label: String, network: Boolean): String = when (reason) {
-    PauseReason.TARGET_DISCONNECTED -> stringResource(
-        if (network) R.string.move_paused_disconnected else R.string.pause_unplugged,
-    )
+    PauseReason.TARGET_DISCONNECTED -> {
+        if (network) {
+            stringResource(R.string.pause_unreachable, Bidi.name(label))
+        } else {
+            stringResource(R.string.pause_unplugged)
+        }
+    }
 
-    PauseReason.STOPPED_BY_PHONE -> stringResource(R.string.pause_phone_stopped)
+    PauseReason.STOPPED_BY_PHONE -> {
+        stringResource(R.string.pause_phone_stopped)
+    }
 
-    PauseReason.TARGET_FULL -> stringResource(R.string.move_paused_full)
+    PauseReason.TARGET_FULL -> {
+        stringResource(R.string.move_paused_full)
+    }
 
-    PauseReason.ACCESS_LOST -> stringResource(R.string.move_paused_access)
+    PauseReason.ACCESS_LOST -> {
+        if (network) {
+            stringResource(R.string.pause_access_network, Bidi.name(label))
+        } else {
+            stringResource(R.string.move_paused_access)
+        }
+    }
 
-    PauseReason.PHONE_LOW_SPACE -> stringResource(R.string.move_paused_phone_space)
+    PauseReason.PHONE_LOW_SPACE -> {
+        stringResource(R.string.move_paused_phone_space)
+    }
 
-    PauseReason.CANCELLED -> stringResource(R.string.move_paused_stopped)
+    PauseReason.CANCELLED -> {
+        stringResource(R.string.move_paused_stopped)
+    }
 
-    PauseReason.SYSTEM_TIME_LIMIT -> stringResource(R.string.move_paused_time)
+    PauseReason.SYSTEM_TIME_LIMIT -> {
+        stringResource(R.string.move_paused_time)
+    }
 
-    PauseReason.INTERRUPTED -> stringResource(R.string.move_paused_interrupted)
+    PauseReason.INTERRUPTED -> {
+        stringResource(R.string.move_paused_interrupted)
+    }
 
-    PauseReason.WRONG_TARGET -> stringResource(R.string.move_paused_wrong, Bidi.name(label))
+    PauseReason.WRONG_TARGET -> {
+        stringResource(
+            if (network) R.string.pause_wrong_network else R.string.move_paused_wrong,
+            Bidi.name(label),
+        )
+    }
 
-    PauseReason.UNEXPECTED_ERROR -> stringResource(R.string.move_paused_unexpected)
+    PauseReason.UNEXPECTED_ERROR -> {
+        stringResource(R.string.move_paused_unexpected)
+    }
 
-    PauseReason.BATTERY_LOW -> stringResource(R.string.move_paused_battery)
+    PauseReason.BATTERY_LOW -> {
+        stringResource(R.string.move_paused_battery)
+    }
 
-    PauseReason.PAUSED_BY_USER, null -> stringResource(R.string.move_paused_user)
+    PauseReason.PAUSED_BY_USER, null -> {
+        stringResource(R.string.move_paused_user)
+    }
 }
 
 /** MOVE-9 / MOVE-18 / Q12: what was copied and checked, what wasn't and why, and how to get files back. */
@@ -1500,18 +1579,34 @@ internal fun NetworkDriveDialog(
     }
     var domain by rememberSaveable { mutableStateOf(saved?.domain.orEmpty()) }
     var folderText by rememberSaveable { mutableStateOf(saved?.folder.orEmpty()) }
-    val port = SmbFields.port(portText)
+    // S13c: the three that hardly anybody needs wait behind "More settings", unless one of them has a value.
+    var more by rememberSaveable { mutableStateOf(listOf(portText, domain, folderText).any { it.isNotEmpty() }) }
+    // S13c: a pasted address of the whole folder (`\\my-pc\Photos`) counts as its parts at once, and is split into
+    // the fields when the user goes on to the next one.
+    val whole = SmbFields.address(host)
+    val hostName = whole?.host ?: host.trim()
+    val shareName = whole?.share?.ifEmpty { null } ?: share.trim()
+    val port = SmbFields.port(whole?.port?.ifEmpty { null } ?: portText)
     val domainOk = SmbFields.isDomain(domain.trim())
-    val folder = SmbFields.folder(folderText)
+    val folder = SmbFields.folder(whole?.folder?.ifEmpty { null } ?: folderText)
+
+    fun split() {
+        val w = SmbFields.address(host) ?: return
+        host = w.host
+        if (w.share.isNotEmpty()) share = w.share
+        if (w.folder.isNotEmpty()) folderText = w.folder
+        if (w.port.isNotEmpty()) portText = w.port
+        more = more || w.folder.isNotEmpty() || w.port.isNotEmpty()
+    }
     // The password is never kept in saved instance state.
     var password by remember { mutableStateOf(saved?.password.orEmpty()) }
-    val plainHost = io.github.tomerar.keepclear.backup.smb.SmbHosts.isPlainHost(host.trim())
+    val plainHost = io.github.tomerar.keepclear.backup.smb.SmbHosts.isPlainHost(hostName)
     // D3: never the phone itself (its own addresses are refused when connecting, with the same plain line).
-    val thisPhone = plainHost && io.github.tomerar.keepclear.backup.smb.SmbHosts.isThisPhone(host.trim())
+    val thisPhone = plainHost && io.github.tomerar.keepclear.backup.smb.SmbHosts.isThisPhone(hostName)
     val hostOk = plainHost && !thisPhone
     // D3 / PR #44 review: the same rule the drive applies (no `..`, `:`, separators or control characters).
-    val shareOk = io.github.tomerar.keepclear.backup.smb.SmbPaths.isSafeSegment(share.trim())
-    val shareBad = share.isNotBlank() && !shareOk
+    val shareOk = io.github.tomerar.keepclear.backup.smb.SmbPaths.isSafeSegment(shareName)
+    val shareBad = shareName.isNotBlank() && !shareOk
     // Anything else the drive refuses is shown as a plain line, never a crash.
     var refused by remember { mutableStateOf(false) }
     val textSlot: @Composable () -> Unit = {
@@ -1522,14 +1617,6 @@ internal fun NetworkDriveDialog(
             Text(stringResource(R.string.move_network_intro), style = MaterialTheme.typography.bodyMedium)
             // L6: test builds signed with the public test key: anyone can make an update that reads this.
             if (testAccountNotice) TestAccountNotice()
-            if (user.isBlank()) {
-                // D3: without a name and password the session can't be signed: copies only.
-                Text(
-                    stringResource(R.string.move_network_guest_copy_only),
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.testTag("networkGuestNote"),
-                )
-            }
             androidx.compose.material3.OutlinedTextField(
                 value = host,
                 onValueChange = { host = it },
@@ -1546,32 +1633,10 @@ internal fun NetworkDriveDialog(
                     }
 
                     else -> {
-                        null
+                        { Text(stringResource(R.string.move_network_paste)) }
                     }
                 },
-                modifier = Modifier.fillMaxWidth().testTag("networkHost"),
-            )
-            androidx.compose.material3.OutlinedTextField(
-                value = portText,
-                onValueChange = {
-                    portText = it
-                    refused = false
-                },
-                label = { Text(stringResource(R.string.move_network_port)) },
-                placeholder = { Text(Bidi.isolateLtr(stringResource(R.string.move_network_port_hint))) },
-                singleLine = true,
-                isError = port == null,
-                supportingText = {
-                    Text(
-                        stringResource(
-                            if (port == null) R.string.move_network_port_bad else R.string.move_network_optional,
-                        ),
-                    )
-                },
-                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                    keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
-                ),
-                modifier = Modifier.fillMaxWidth().testTag("networkPort"),
+                modifier = Modifier.fillMaxWidth().onFocusChanged { if (!it.isFocused) split() }.testTag("networkHost"),
             )
             androidx.compose.material3.OutlinedTextField(
                 value = share,
@@ -1588,31 +1653,6 @@ internal fun NetworkDriveDialog(
                     null
                 },
                 modifier = Modifier.fillMaxWidth().testTag("networkShare"),
-            )
-            androidx.compose.material3.OutlinedTextField(
-                value = folderText,
-                onValueChange = {
-                    folderText = it
-                    refused = false
-                },
-                label = { Text(stringResource(R.string.move_network_folder)) },
-                placeholder = { Text(Bidi.isolateLtr(stringResource(R.string.move_network_folder_hint))) },
-                singleLine = true,
-                isError = folder == null,
-                supportingText = {
-                    Text(
-                        stringResource(
-                            if (folder ==
-                                null
-                            ) {
-                                R.string.move_network_folder_bad
-                            } else {
-                                R.string.move_network_optional
-                            },
-                        ),
-                    )
-                },
-                modifier = Modifier.fillMaxWidth().testTag("networkFolder"),
             )
             androidx.compose.material3.OutlinedTextField(
                 value = user,
@@ -1632,24 +1672,88 @@ internal fun NetworkDriveDialog(
                 ),
                 modifier = Modifier.fillMaxWidth().testTag("networkPassword"),
             )
-            androidx.compose.material3.OutlinedTextField(
-                value = domain,
-                onValueChange = {
-                    domain = it
-                    refused = false
-                },
-                label = { Text(stringResource(R.string.move_network_domain)) },
-                singleLine = true,
-                isError = !domainOk,
-                supportingText = {
-                    Text(
-                        stringResource(
-                            if (domainOk) R.string.move_network_optional else R.string.move_network_domain_bad,
-                        ),
-                    )
-                },
-                modifier = Modifier.fillMaxWidth().testTag("networkDomain"),
-            )
+            if (user.isBlank()) {
+                // D3: without a name and password the session can't be signed: copies only.
+                Text(
+                    stringResource(R.string.move_network_guest_copy_only),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.testTag("networkGuestNote"),
+                )
+            }
+            if (more) {
+                androidx.compose.material3.OutlinedTextField(
+                    value = folderText,
+                    onValueChange = {
+                        folderText = it
+                        refused = false
+                    },
+                    label = { Text(stringResource(R.string.move_network_folder)) },
+                    placeholder = { Text(Bidi.isolateLtr(stringResource(R.string.move_network_folder_hint))) },
+                    singleLine = true,
+                    isError = folder == null,
+                    supportingText = {
+                        Text(
+                            stringResource(
+                                if (folder ==
+                                    null
+                                ) {
+                                    R.string.move_network_folder_bad
+                                } else {
+                                    R.string.move_network_optional
+                                },
+                            ),
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth().testTag("networkFolder"),
+                )
+                androidx.compose.material3.OutlinedTextField(
+                    value = portText,
+                    onValueChange = {
+                        portText = it
+                        refused = false
+                    },
+                    label = { Text(stringResource(R.string.move_network_port)) },
+                    placeholder = { Text(Bidi.isolateLtr(stringResource(R.string.move_network_port_hint))) },
+                    singleLine = true,
+                    isError = port == null,
+                    supportingText = {
+                        Text(
+                            stringResource(
+                                if (port == null) R.string.move_network_port_bad else R.string.move_network_optional,
+                            ),
+                        )
+                    },
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                        keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
+                    ),
+                    modifier = Modifier.fillMaxWidth().testTag("networkPort"),
+                )
+                androidx.compose.material3.OutlinedTextField(
+                    value = domain,
+                    onValueChange = {
+                        domain = it
+                        refused = false
+                    },
+                    label = { Text(stringResource(R.string.move_network_domain)) },
+                    singleLine = true,
+                    isError = !domainOk,
+                    supportingText = {
+                        Text(
+                            stringResource(
+                                if (domainOk) R.string.move_network_optional else R.string.move_network_domain_bad,
+                            ),
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth().testTag("networkDomain"),
+                )
+            } else {
+                KcButton(
+                    stringResource(R.string.move_network_more),
+                    onClick = { more = true },
+                    style = KcButtonStyle.Text,
+                    modifier = Modifier.testTag("networkMore"),
+                )
+            }
             if (refused) {
                 Text(
                     stringResource(R.string.move_network_not_accepted),
@@ -1665,8 +1769,8 @@ internal fun NetworkDriveDialog(
             onClick = {
                 val location = try {
                     io.github.tomerar.keepclear.backup.smb.SmbLocation(
-                        host = host.trim(),
-                        share = share.trim(),
+                        host = hostName,
+                        share = shareName,
                         folder = requireNotNull(folder),
                         user = user.trim(),
                         password = password,

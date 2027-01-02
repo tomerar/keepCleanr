@@ -41,6 +41,40 @@ class SmbTargetsTest {
     }
 
     @Test
+    fun `a place opened to restore from is only read (S13c)`(): Unit = runBlocking {
+        assumeTrue(env != null)
+
+        suspend fun reading(place: SmbLocation) =
+            (SmbTargets.open(place, "NAS", timeoutSeconds = 10, reading = true) as SmbCheck.Ok).target
+
+        suspend fun SmbBackupTarget.text(rel: String) = openRead(rel).use { String(it.readBytes()) }
+
+        // Nothing there yet: nothing is made, and the restore finds no backup.
+        val place = fresh()
+        val empty = reading(place)
+        assertNull(empty.stat(""))
+        assertEquals(SmbTargets.ref(place) + "|" + SmbTargets.READING, empty.id)
+        assertNull("no id of a real backup", SmbTargets.parseMarker(SmbTargets.READING.toByteArray()))
+        empty.close()
+
+        // A backup whose marker is gone or damaged can still be read: every file is checked against its list.
+        val raw = SmbBackupTarget(place, id = "raw", label = "raw", timeoutSeconds = 10)
+        raw.mkdirs("")
+        raw.create("photo.jpg").use { it.write("photo".toByteArray()) }
+        val without = reading(place)
+        assertEquals("photo", without.text("photo.jpg"))
+        without.close()
+        assertEquals(listOf("photo.jpg"), raw.list("").map { it.name })
+
+        raw.create(SmbTargets.MARKER).use { it.write("not a marker".toByteArray()) }
+        val damaged = reading(place)
+        assertEquals("photo", damaged.text("photo.jpg"))
+        damaged.close()
+        assertEquals("not a marker", raw.text(SmbTargets.MARKER))
+        raw.close()
+    }
+
+    @Test
     fun `a wrong password is Refused, a dead address Unreachable`(): Unit = runBlocking {
         assumeTrue(env != null)
         assertEquals(SmbCheck.Refused, SmbTargets.open(fresh().copy(password = "wrong"), "NAS", timeoutSeconds = 10))

@@ -662,6 +662,7 @@ class MainActivity : ComponentActivity() {
                                 moveVm.state.value.jobs.firstOrNull { it.job.id == id }?.let(::shareReceipt)
                             },
                             onOpenGooglePhotos = ::openGooglePhotos,
+                            onGooglePhotosHelp = { vm.open(Screen.HelpTopic(HelpTopics.GOOGLE_PHOTOS)) },
                             battery = battery,
                             onOpenTrash = {
                                 vm.loadTrash()
