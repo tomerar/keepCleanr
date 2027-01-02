@@ -17,7 +17,12 @@ import io.github.tomerar.keepclear.engine.move.PauseReason
 import io.github.tomerar.keepclear.engine.move.Receipt
 import io.github.tomerar.keepclear.engine.scan.ScanItem
 import io.github.tomerar.keepclear.testing.usb.FakeUsbProvider
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
@@ -87,24 +92,20 @@ class MoveJobOnDeviceTest {
         return id
     }
 
-    private var startTick = 0L
+    private lateinit var began: Deferred<String?>
 
     /** Starts the service; [awaitEnd] then waits for this run to end, not for a state left by an earlier run. */
     private fun start(id: String) {
-        startTick = app.moveController.ticks.value
+        // Listening before the start, on the service's own thread, so even a short run is seen. The ticks don't tell
+        // the runs apart: the last one of a run that just ended can arrive after this start.
+        began = CoroutineScope(Dispatchers.Unconfined).async { app.moveController.running.first { it == id } }
         app.moveController.start(context, id)
     }
 
     private suspend fun awaitEnd(id: String): MoveJob = withTimeout(120_000) {
-        while (true) {
-            val job = app.moveController.store.job(id)!!
-            // The service bumps `ticks` after clearing `running` when it ends.
-            val ended = app.moveController.ticks.value > startTick && app.moveController.running.value == null
-            if (ended && job.state != JobState.RUNNING && job.state != JobState.READY) return@withTimeout job
-            delay(200)
-        }
-        @Suppress("UNREACHABLE_CODE")
-        error("unreachable")
+        began.await()
+        app.moveController.running.first { it == null }
+        app.moveController.store.job(id)!!
     }
 
     private suspend fun assertAllVerifiedAndOriginalsKept(id: String) {
