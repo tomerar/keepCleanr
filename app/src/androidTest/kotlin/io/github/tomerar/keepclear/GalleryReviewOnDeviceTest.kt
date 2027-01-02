@@ -3,6 +3,7 @@ package io.github.tomerar.keepclear
 
 import android.content.ContentValues
 import android.net.Uri
+import android.os.SystemClock
 import android.provider.MediaStore
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -29,6 +30,7 @@ import io.github.tomerar.keepclear.engine.gallery.SourceKey
 import io.github.tomerar.keepclear.engine.gallery.SourceVersion
 import io.github.tomerar.keepclear.engine.scan.ScanItem
 import io.github.tomerar.keepclear.engine.scan.Source
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
@@ -78,6 +80,18 @@ class GalleryReviewOnDeviceTest {
         }
         val values = ContentValues().apply { put(MediaStore.MediaColumns.IS_TRASHED, if (trashed) 1 else 0) }
         resolver.update(uri, values, args)
+    }
+
+    /**
+     * MediaStore looks at an edited file on a thread of its own after the file was closed. Until then its row still
+     * says what it said before, and nobody who reads rows can tell.
+     */
+    private suspend fun awaitNoticed(uri: Uri, before: String?) {
+        val end = SystemClock.elapsedRealtime() + 10_000
+        while (gateway.stat(row(uri))!!.identity == before) {
+            assertTrue("MediaStore never noticed the edit: $before", SystemClock.elapsedRealtime() < end)
+            delay(20)
+        }
     }
 
     private fun row(uri: Uri) = KPath.Media(MediaStore.VOLUME_EXTERNAL_PRIMARY, uri.lastPathSegment!!.toLong())
@@ -172,7 +186,9 @@ class GalleryReviewOnDeviceTest {
         val chosen = member(b)
 
         // Another app edits a (same size): MediaStore gives it a new generation.
+        val before = gateway.stat(row(a))!!.identity
         resolver.openOutputStream(a, "wt")!!.use { it.write(ByteArray(2048) { 9 }) }
+        awaitNoticed(a, before)
         val edited = ran(executor().run(plan(keep, chosen)))
         assertEquals(SkipReason.RETAINED_MEMBER_GONE, edited.skipped.single().reason)
         assertFalse(MediaGateway.isTrashed(gateway.stat(row(b))!!.identity!!))
