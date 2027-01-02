@@ -48,6 +48,7 @@ data class PlannedOp(
     val expectedSize: Long,
     val expectedMtime: Long,
     val expectedIdentity: String? = null,
+    /** What the file held when it was compared (a duplicate) or backed up; it is read again right before it goes. */
     val expectedSha256: String? = null,
     /** Duplicate group id when this op deletes one copy of a duplicate (SAFETY-8). */
     val duplicateGroup: String? = null,

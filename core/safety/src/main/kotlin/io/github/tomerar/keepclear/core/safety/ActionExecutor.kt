@@ -262,6 +262,10 @@ class ActionExecutor(
         if (op.kind == OpKind.MOVE_DELETE_ORIGINAL && strictRehash) {
             val actual = gateway.openRead(op.ref).use { Sha256.of(it) }
             if (actual != op.expectedSha256) return OpResult.Skipped(op, SkipReason.HASH_MISMATCH)
+        } else if (op.kind != OpKind.MOVE_DELETE_ORIGINAL && op.expectedSha256 != null) {
+            // S9: a duplicate goes only while it still holds what was compared; its size and date don't tell.
+            val actual = gateway.openRead(op.ref).use { Sha256.of(it, op.expectedSize) }
+            if (actual != op.expectedSha256) return OpResult.Skipped(op, SkipReason.CHANGED)
         }
         return null
     }
