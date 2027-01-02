@@ -57,6 +57,8 @@ class H3HelpTest {
                 "מרחב פרטי",
                 // Maintenance S8e.
                 "איך שומרים על מקום פנוי",
+                // S10c: the topic "Exact copies", before the similar photos.
+                "עותקים זהים",
                 // G4a: after PR H4's two.
                 "תמונות דומות",
             ),
@@ -68,7 +70,7 @@ class H3HelpTest {
     fun `every topic has a body of paragraphs in English and Hebrew, and the ids are unique`() {
         for (foss in listOf(true, false)) {
             val topics = HelpTopics.all(foss)
-            // The brief's eight, PR H4's two, the maintenance one and G4a's similar photos.
+            // The brief's eight, PR H4's two, the maintenance one, G4a's similar photos and S10c's exact copies.
             assertEquals(13, topics.size)
             assertEquals(topics.size, topics.map { it.id }.toSet().size)
             for (lang in listOf("en", "iw")) {
