@@ -3,6 +3,8 @@
 
 2027-01-01 · Owner-directed S0–S8 implementation plan · Android only · Documentation only
 
+**After S14** — [Opus brief](OPUS_AFTER_S14.md) · [Research](S15-RESEARCH.md) · [Design and QA](S15-DESIGN.md) · [OnePlus pilot gates](S16-DEVICE.md). Planned only. No personal device build has been cleared by this plan.
+
 **Builder start** — [Opus assignment](OPUS_NEXT.md) · [Source study](OSS_IMPLEMENTATION.md) · [Safety cases P01–P15](SAFETY_CASES.md) · [Hebrew layout concept](home-downloads-he.svg)
 
 **Next work** — [Product completion S10–S14](PRODUCT_COMPLETION.md) · [Home, Downloads and UX acceptance](S11-UX.md). S0–S9 landed on main. Start with S11a/b and prepare S10a separately.
