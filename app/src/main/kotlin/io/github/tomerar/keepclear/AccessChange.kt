@@ -23,6 +23,7 @@ internal object AccessChange {
         swipes = emptyMap(),
         keepNotice = null,
         downloads = null,
+        kindChange = null,
         downloadsNotice = null,
         lastCopy = null,
         trash = state.trash.copy(android = emptyList()),

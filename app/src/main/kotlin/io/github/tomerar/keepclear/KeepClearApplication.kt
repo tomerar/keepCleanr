@@ -493,6 +493,14 @@ class KeepClearApplication : Application() {
         SpaceStore(spaceBackend ?: AtomicFileBackend(java.io.File(filesDir, "space/space-v1.txt")))
     }
 
+    /** Maintenance S12b: what the files take by kind, one line a day, in private storage. */
+    val kindStore by lazy {
+        KindStore(kindBackend ?: AtomicFileBackend(java.io.File(filesDir, "space/kinds-v1.txt")))
+    }
+
+    /** Tests only: an in-memory file of daily sizes by kind. */
+    internal var kindBackend: ActivityHistory.Backend? = null
+
     /** Tests only: an in-memory file of daily measurements. */
     internal var spaceBackend: ActivityHistory.Backend? = null
 

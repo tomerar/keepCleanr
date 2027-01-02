@@ -80,7 +80,7 @@
         <item quantity="other">‏%1$s שכבר לא מוצגים יצאו מהבחירה.</item>
     </plurals>
 
-    <string name="space_title">יעד למקום פנוי</string>
+    <string name="space_title">מקום פנוי</string>
     <string name="space_home_none">אפשר לבחור כמה מקום פנוי תרצו שיהיה, ולראות איך הוא משתנה.</string>
     <string name="space_goal_missing">חסרים %1$s ליעד של %2$s.</string>
     <string name="space_goal_reached">יש מספיק מקום לפי היעד שבחרתם: %1$s.</string>
@@ -93,11 +93,61 @@
     <string name="space_goal_field">מקום פנוי ב-GB</string>
     <string name="space_goal_invalid">צריך מספר שלם בין 1 ל-%1$s.</string>
     <string name="space_goal_save">לשמור את היעד</string>
-    <string name="space_help_title">מה יכול לעזור</string>
     <string name="space_help_note">זה המקסימום שיכול להתפנות. קבצים שעוברים לסל מפנים מקום רק כשמרוקנים את הסל.</string>
     <string name="space_help_trash">מחכה בסל המחזור</string>
-    <string name="space_help_uncovered">גם עם כל זה יחסרו %1$s. גיבוי של תמונות וסרטונים יכול לעזור: אחרי גיבוי שנבדק אפשר לבחור לפנות את המקום שלהם.</string>
-    <string name="space_help_after_scan">אחרי סריקה יופיע כאן מה יכול לעזור.</string>
+
+    <string name="suggest_title">הצעות</string>
+    <string name="suggest_after_scan">אחרי סריקה יופיעו כאן הצעות.</string>
+    <string name="suggest_working">מכינים את ההצעות…</string>
+    <string name="suggest_none">אין כרגע מה להציע.</string>
+    <string name="suggest_goal_reached">יש מספיק מקום לפי היעד שבחרתם, ולכן אין הצעות.</string>
+    <string name="suggest_cover">כל אלה יחד יכולים לפנות עד %1$s.</string>
+    <string name="suggest_enough">זה מספיק ליעד שבחרתם.</string>
+    <string name="suggest_missing">גם אז יחסרו %1$s ליעד. השאר נמצא בתמונות ובסרטונים, באפליקציות, ובקבצים ש-KeepClear לא מציע למחוק.</string>
+    <string name="suggest_due">הורדות שדחיתם</string>
+    <string name="suggest_due_why">ביקשתם לראות אותן שוב, והיום הגיע.</string>
+    <string name="suggest_downloads">הורדות שמחכות לכם</string>
+    <string name="suggest_downloads_why">הן חדשות או השתנו, ועוד לא החלטתם לגביהן.</string>
+    <string name="suggest_older">הורדות אחרות</string>
+    <string name="suggest_older_why">עוד לא החלטתם לגביהן. KeepClear לא יכול לדעת אם הן עדיין נחוצות לכם.</string>
+    <string name="suggest_downloads_limit">ייתכן שחלק מהן חשובות לכם: מסמך, כרטיס, קבלה. שום דבר לא נבחר בשבילכם, ומה שתמחקו נשאר בסל 30 יום.</string>
+    <string name="suggest_clean_short">קבצים שנוצרים מחדש כשצריך, שאריות ועותקים מיותרים.</string>
+    <string name="suggest_clean_why">קבצים שנוצרים מחדש כשצריך אותם, שאריות, עותקים של קבצים שעדיין יש לכם, ותיקיות שביקשתם להציע תמיד לנקות.</string>
+    <string name="suggest_clean_limit">רואים כל קובץ לפני הניקוי, ואפשר להשאיר כל אחד מהם. לפני שמתחילים KeepClear אומר מה עובר לסל ומה נמחק לצמיתות.</string>
+    <string name="suggest_trash_why">כבר העברתם את הקבצים האלה לשם. הם תופסים מקום עד שמרוקנים את הסל.</string>
+    <string name="suggest_trash_limit">אחרי שמרוקנים אי אפשר לשחזר אותם. אם לא עושים כלום, כל קובץ יוצא מהסל 30 יום אחרי שהועבר.</string>
+    <string name="suggest_repeated">אולי הורדו פעמיים</string>
+    <string name="suggest_repeated_why">יש להם אותו גודל ואותו שם, חוץ מהמספר שהדפדפן מוסיף.</string>
+    <string name="suggest_repeated_limit">זה רק רמז. „למצוא עותקים זהים” קורא את הקבצים מההתחלה עד הסוף ומראה אילו באמת זהים.</string>
+    <string name="suggest_backup_why">תמונות, סרטונים וזיכרונות אחרים. KeepClear לא מציע למחוק אותם.</string>
+    <string name="suggest_backup_grew">התמונות והסרטונים גדלו בערך ב-%1$s מ-%2$s עד %3$s.</string>
+    <string name="suggest_backup_limit">צריך מקום לעותק, למשל דיסק און קי או מחשב בבית. KeepClear לא יכול לדעת אם אפליקציה אחרת כבר מגבה אותם.</string>
+    <string name="suggest_which">אילו קבצים</string>
+    <string name="suggest_largest">הגדולים ביותר:</string>
+    <plurals name="suggest_elsewhere">
+        <item quantity="one">ברשימה שם יופיע עוד קובץ אחד · %2$s: הוא בהצעה אחרת, בכרטיס זיכרון, או שכבר החלטתם לגביו.</item>
+        <item quantity="two">ברשימה שם יופיעו עוד שני קבצים · %2$s: הם בהצעה אחרת, בכרטיס זיכרון, או שכבר החלטתם לגביהם.</item>
+        <item quantity="other">ברשימה שם יופיעו עוד %1$s קבצים · %2$s: הם בהצעה אחרת, בכרטיס זיכרון, או שכבר החלטתם לגביהם.</item>
+    </plurals>
+    <string name="suggest_know">כדאי לדעת</string>
+    <string name="suggest_effect">כמה מקום זה יכול לפנות</string>
+    <string name="suggest_effect_up_to">עד %1$s. מה שעובר לסל מפנה מקום רק כשמרוקנים את הסל.</string>
+    <string name="suggest_effect_copies">מקבצים זהים אחד תמיד נשאר, ולכן הוא לא נספר.</string>
+    <string name="suggest_effect_backup">עותק לבדו לא מפנה מקום. אחרי גיבוי שנבדק אפשר לבחור לפנות את המקום של מה שהועתק.</string>
+    <string name="suggest_effect_unknown">רק השוואה ביניהם יכולה לומר.</string>
+    <string name="suggest_open_downloads">לראות את ההורדות</string>
+    <string name="suggest_open_files">לראות את הקבצים</string>
+
+    <string name="changed_title">מה השתנה לפי סוג</string>
+    <string name="changed_early">כאן משווים שתי סריקות במרחק של שבוע לפחות. עדיין אין שתיים כאלה.</string>
+    <string name="changed_access">הגישה של KeepClear לקבצים השתנתה מאז הסריקות הקודמות, ולכן אי אפשר להשוות.</string>
+    <string name="changed_chosen">עם גישה רק לתמונות שבחרתם אין מה להשוות.</string>
+    <string name="changed_between">מ-%1$s עד %2$s:</string>
+    <string name="changed_little">אף סוג של קבצים לא השתנה ביותר מ-50MB.</string>
+    <string name="changed_more">‏%1$s יותר</string>
+    <string name="changed_less">‏%1$s פחות</string>
+    <string name="changed_note">רק קבצים ש-KeepClear היה יכול לראות בשני הימים. „פחות” לא תמיד אומר שנמחק: ייתכן שקבצים עברו לכרטיס זיכרון.</string>
+
     <string name="space_days_title">30 הימים האחרונים</string>
     <string name="space_days_start">לפני 30 יום</string>
     <string name="space_days_end">היום</string>
@@ -254,7 +304,7 @@
 
     <!-- S11a: Home: the storage summary, the scan and the one next step. -->
     <string name="home_free_of">פנויים מתוך %1$s</string>
-    <string name="home_goal_none">לבחור יעד או לראות את 30 הימים האחרונים</string>
+    <string name="home_goal_none">הצעות, יעד ו-30 הימים האחרונים</string>
     <string name="home_card_after_scan">יופיע אחרי סריקה</string>
     <string name="when_today">היום, %1$s</string>
     <string name="when_yesterday">אתמול, %1$s</string>

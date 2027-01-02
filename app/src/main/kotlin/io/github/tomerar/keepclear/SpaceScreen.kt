@@ -42,8 +42,7 @@ import io.github.tomerar.keepclear.core.designsystem.component.KcButton
 import io.github.tomerar.keepclear.core.designsystem.component.KcButtonStyle
 import io.github.tomerar.keepclear.core.designsystem.component.KcCard
 import io.github.tomerar.keepclear.core.i18n.R
-import io.github.tomerar.keepclear.core.model.Category
-import io.github.tomerar.keepclear.engine.classify.PhoneStorage
+import io.github.tomerar.keepclear.engine.classify.ClassificationSummary
 import io.github.tomerar.keepclear.engine.classify.SpaceGoal
 import io.github.tomerar.keepclear.engine.classify.SpaceHistory
 import io.github.tomerar.keepclear.engine.classify.SpaceSample
@@ -65,14 +64,15 @@ internal fun goalLine(state: HomeUiState): String {
 }
 
 /**
- * Maintenance S6: the goal, what could help to reach it, and the free space of the last 30 days. It only shows: every
- * way out of here is an existing screen with its own confirmation.
+ * Maintenance S6, S12: the goal, the suggestions, what changed by kind and the free space of the last 30 days. It only
+ * shows: every way out of here is an existing screen with its own confirmation.
  */
 @Composable
 internal fun SpaceScreen(state: HomeUiState, actions: SpaceActions, onOpen: (Screen) -> Unit, onBack: () -> Unit) {
     val space = state.space ?: SpaceUi()
     var askGoal by rememberSaveable { mutableStateOf(false) }
     var askClear by rememberSaveable { mutableStateOf(false) }
+    val reached = state.goalGap?.let { it <= 0 } == true
     Scaffold(topBar = { SubScreenTopBar(stringResource(R.string.space_title), onBack) }) { padding ->
         LazyColumn(
             modifier = Modifier.padding(padding).fillMaxSize().testTag("space"),
@@ -81,8 +81,10 @@ internal fun SpaceScreen(state: HomeUiState, actions: SpaceActions, onOpen: (Scr
         ) {
             item { Goal(state, space, onAsk = { askGoal = true }, onRemove = { actions.onGoal(null) }) }
             if (state.totalBytes > 0) item { Where(state) }
-            val gap = state.goalGap
-            if (gap != null && gap > 0) item { Help(state, gap, actions, onOpen) }
+            item { SuggestionsSection(state, actions, onOpen) }
+            // With the goal reached nothing more is pushed (S8d); both stay where files are chosen.
+            if (state.summary != null && !reached) item { Compare(state.summary, onOpen) }
+            if (state.summary != null && state.kindChange != null) item { WhatChanged(state.kindChange) }
             item { Days(space, onClear = { askClear = true }) }
             item {
                 KcButton(
@@ -165,90 +167,18 @@ private fun Where(state: HomeUiState) {
     }
 }
 
-/** What could close the gap, each row leading to where it is decided. Copies never count as space. */
+/** S10c, S8d: no size here. Only a comparison can tell what is the same, and only the user what would go. */
 @Composable
-private fun Help(state: HomeUiState, gap: Long, actions: SpaceActions, onOpen: (Screen) -> Unit) {
-    val summary = state.summary
+private fun Compare(summary: ClassificationSummary, onOpen: (Screen) -> Unit) {
+    val compare = remember(summary) { summary.hasPhotosToCompare() }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            stringResource(R.string.space_help_title),
-            style = MaterialTheme.typography.titleSmall,
-            modifier = Modifier.semantics { heading() },
-        )
-        if (summary == null) {
-            Text(
-                stringResource(R.string.space_help_after_scan),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.testTag("helpAfterScan"),
-            )
-            return@Column
-        }
-        // A card's trash sits on the card: emptying it frees nothing on the phone.
-        val trash = remember(state.trash) {
-            state.trash.entries.filter { PhoneStorage.contains(it.trashedPath) }.sumOf { it.size }
-        }
-        val options = remember(summary, trash, gap, state.copyGroups) {
-            SpaceGoal.options(summary, trash, gap, state.copyGroups)
-        }
-        KcCard {
-            if (options.trash > 0) {
-                HelpRow(
-                    stringResource(R.string.space_help_trash),
-                    sizeText(options.trash),
-                    "trash",
-                    actions.onOpenTrash,
-                )
-            }
-            if (options.safe.bytes > 0) {
-                HelpRow(categoryTitle(Category.SAFE), sizeText(options.safe.bytes), "SAFE") {
-                    onOpen(Screen.CategoryList(Category.SAFE))
-                }
-            }
-            for ((ruleId, total) in options.groups) {
-                HelpRow(stringResource(RuleText.of(ruleId).group), sizeText(total.bytes), ruleId) {
-                    onOpen(Screen.Group(ruleId, Category.REVIEW))
-                }
-            }
-            Text(
-                stringResource(R.string.space_help_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 8.dp),
-            )
-        }
-        if (options.uncovered > 0) {
-            Text(
-                stringResource(R.string.space_help_uncovered, sizeText(options.uncovered)),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.testTag("helpUncovered"),
-            )
-            KcButton(
-                stringResource(R.string.home_big_win_backup_button),
-                onClick = actions.onOpenBackup,
-                style = KcButtonStyle.Tonal,
-                modifier = Modifier.testTag("helpBackup"),
-            )
-        }
-        // S8d: no size here. What looks alike isn't junk, and only the user knows what would go.
-        val compare = remember(summary) { summary.hasPhotosToCompare() }
-        // S10c: copies don't say how much either, before they were compared.
         CopiesEntryCard { onOpen(Screen.Copies) }
         if (compare) GalleryEntryCard { onOpen(Screen.Gallery) }
     }
 }
 
 @Composable
-private fun HelpRow(name: String, size: String, tag: String, onClick: () -> Unit) {
-    KcButton(
-        countAndSize(name, size),
-        onClick = onClick,
-        style = KcButtonStyle.Text,
-        modifier = Modifier.testTag("help_$tag"),
-    )
-}
-
-@Composable
-private fun shortDay(day: Long): String = Bidi.isolate(
+internal fun shortDay(day: Long): String = Bidi.isolate(
     LocalDate.ofEpochDay(day)
         .format(
             DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(LocalConfiguration.current.locales[0]),

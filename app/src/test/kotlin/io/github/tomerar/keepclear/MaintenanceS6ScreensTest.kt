@@ -22,9 +22,14 @@ import io.github.tomerar.keepclear.core.storage.KPath
 import io.github.tomerar.keepclear.core.storage.media.MediaAccess
 import io.github.tomerar.keepclear.engine.classify.ClassificationSummary
 import io.github.tomerar.keepclear.engine.classify.Classifier
+import io.github.tomerar.keepclear.engine.classify.DownloadsReview
+import io.github.tomerar.keepclear.engine.classify.KindChange
 import io.github.tomerar.keepclear.engine.classify.SpaceGoal
 import io.github.tomerar.keepclear.engine.classify.SpaceSample
 import io.github.tomerar.keepclear.engine.scan.ScanItem
+import io.github.tomerar.keepclear.engine.scan.inventory.Arrival
+import io.github.tomerar.keepclear.engine.scan.inventory.ContentVersion
+import io.github.tomerar.keepclear.engine.scan.inventory.ReviewEntry
 import io.github.tomerar.keepclear.engine.trash.TrashEntry
 import io.github.tomerar.keepclear.engine.trash.TrashState
 import org.junit.Assert.assertEquals
@@ -46,13 +51,18 @@ internal object SpacePhone {
     private fun file(rel: String, size: Long) =
         "$ROOT/$rel".let { ScanItem(KPath.Local(it), it, size, NOW - 400 * DAY) }
 
+    private val app = file("Download/app.apk", 3_200_000_000)
     private val summary = ClassificationSummary.of(
         listOf(
             file("DCIM/.thumbnails/1.jpg", 2_100_000_000),
-            file("Download/app.apk", 3_200_000_000),
+            app,
             file("Download/old.zip", 1_400_000_000),
             file("DCIM/Camera/film.jpg", 50 * GB),
         ).map { Classifier().classify(it, now = NOW) },
+    )
+
+    private val seen = mapOf(
+        app.path to ReviewEntry(app.path, "walk", ContentVersion.of(app), Arrival.NEW, NOW - 9 * DAY, NOW - 9 * DAY),
     )
 
     private fun trashed(id: String, volume: String, size: Long) = TrashEntry(
@@ -84,6 +94,8 @@ internal object SpacePhone {
         allFiles = true,
         scan = ScanState.Done(4, 1, complete = true),
         summary = summary,
+        downloads = DownloadsUi(DownloadsReview.of(summary, seen, emptyMap(), NOW)),
+        kindChange = KindChange.TooEarly,
         totalBytes = TOTAL,
         freeBytes = samples.last().free,
         space = SpaceUi.of(samples, goal, NOW, ZoneId.of("UTC")),
@@ -153,19 +165,26 @@ class MaintenanceS6ScreensTest {
     }
 
     @Test
-    fun `what could help adds up, leads to the usual screens, and says what is still missing`() {
+    fun `the suggestions add up, lead to the usual screens, and say what is still missing`() {
         show()
         // 22.1 - 0.9 (the phone's trash, not the card's) - 2.1 - 3.2 - 1.4; the photos only count once backed up.
-        assertEquals(true, "14.5 GB would still be missing" in textOf("helpUncovered"))
-        on("help_trash").assertTextContains("900 MB", substring = true).performClick()
-        on("helpBackup").performClick()
+        val cover = textOf("suggestCover")
+        assertEquals(cover, true, "could free up to 7.6 GB. 14.5 GB would still be missing" in cover)
+
+        fun go(tag: String) {
+            on("suggest_$tag").performClick()
+            compose.onNodeWithTag("suggestOpen").performClick()
+        }
+        on("suggest_TRASH").assertTextContains("900 MB", substring = true)
+        go("TRASH")
+        go("BACK_UP")
         assertEquals(listOf("trash", "backup"), calls)
-        on("help_SAFE").performClick()
+        go("CLEAN")
         assertEquals(Screen.CategoryList(Category.SAFE), state.screens.last())
         assertEquals(emptyMap<String, Set<String>>(), state.selections)
         state = Nav.back(state)
-        on("help_apk_files").performClick()
-        assertEquals(Screen.Group("apk_files", Category.REVIEW), state.screens.last())
+        go("DOWNLOADS")
+        assertEquals(Screen.Downloads, state.screens.last())
     }
 
     @Test
@@ -173,8 +192,10 @@ class MaintenanceS6ScreensTest {
         state = SpacePhone.near
         show()
         assertEquals("[Enough space for your goal of 20.0 GB.]", textOf("goalLine"))
-        compose.onNodeWithTag("help_SAFE").assertDoesNotExist()
-        compose.onNodeWithTag("helpUncovered").assertDoesNotExist()
+        compose.onNodeWithTag("suggest_CLEAN").assertDoesNotExist()
+        compose.onNodeWithTag("suggestCover").assertDoesNotExist()
+        // Only what waits for a decision is still there.
+        on("suggest_DOWNLOADS")
         val trend = textOf("spaceTrend")
         assertEquals(trend, true, "This is an estimate." in trend && "Down by about" in trend)
     }
@@ -226,6 +247,6 @@ class MaintenanceS6ScreensTest {
         on("spaceFirstDay").assertTextEquals("The first measurement is from today. A line shows after another day.")
         compose.onNodeWithTag("spaceTrend").assertDoesNotExist()
         state = SpacePhone.short.copy(summary = null)
-        on("helpAfterScan").assertIsDisplayed()
+        on("suggestAfterScan").assertIsDisplayed()
     }
 }

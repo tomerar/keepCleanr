@@ -20,6 +20,9 @@ import io.github.tomerar.keepclear.engine.classify.ClassificationSummary
 import io.github.tomerar.keepclear.engine.classify.ClassifiedItem
 import io.github.tomerar.keepclear.engine.classify.Classifier
 import io.github.tomerar.keepclear.engine.classify.DownloadsReview
+import io.github.tomerar.keepclear.engine.classify.KindChange
+import io.github.tomerar.keepclear.engine.classify.KindHistory
+import io.github.tomerar.keepclear.engine.classify.PhoneStorage
 import io.github.tomerar.keepclear.engine.classify.SpaceGoal
 import io.github.tomerar.keepclear.engine.classify.Total
 import io.github.tomerar.keepclear.engine.enrich.CleanPlanner
@@ -122,6 +125,8 @@ data class HomeUiState(
     val keepNotice: String? = null,
     /** Maintenance S5: the downloads waiting for the user; null before a scan. */
     val downloads: DownloadsUi? = null,
+    /** S12b: what changed by kind since an earlier scan; null before a scan. */
+    val kindChange: KindChange? = null,
     val downloadsNotice: DownloadsNotice? = null,
     /** S8c: a screen of Android or another app couldn't be opened. */
     val screenMissing: Boolean = false,
@@ -595,6 +600,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             classifyRun(app.localGateway, classifier, items, System.currentTimeMillis(), app.hashCache)
         }
         val downloads = downloadsOf(summary)
+        val change = kindChangeOf(summary)
         if (!classifyRuns.isLatest(run)) return
         // U7: nothing may suspend between this check and showing the result, or access taken back meanwhile is missed.
         evidence = ev
@@ -606,6 +612,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 copyGroups = CleanPlanner.copies(ev).values.toList(),
                 trash = it.trash.copy(android = androidTrash),
                 downloads = downloads,
+                kindChange = change,
                 selections = SelectionVersions.stillSame(it.selections, it.summary, summary),
             )
             Downloads.closeGoneFile(next)
@@ -630,7 +637,30 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             ),
             upToDate = saved != null && Downloads.upToDate(report?.outcome, complete),
             firstLook = report?.startedBaseline == true,
+            decisions = saved?.second.orEmpty(),
         )
+    }
+
+    /**
+     * S12b: what the shown files take by kind against an earlier day. Only a scan that read everything is kept as a
+     * day's number, and with "Selected photos" none is: the selection can change without a sign.
+     */
+    private suspend fun kindChangeOf(summary: ClassificationSummary): KindChange? {
+        val (report, complete) = lastRefresh ?: return null
+        val scope = report?.scope ?: return null
+        if (scope == InventoryAccess.of(MediaAccess.PARTIAL, allFiles = false).tag) return KindChange.OnlyChosen
+        val s = _state.value
+        return withContext(Dispatchers.Default) {
+            val seen = s.cloned.readable + s.grantedFolders + backupScanExclusions(app).filter(PhoneStorage::contains)
+            val access = KindHistory.sign((listOf(scope) + seen.sorted()).joinToString("\n"))
+            val days = if (complete) {
+                val now = System.currentTimeMillis()
+                app.kindStore.record(KindHistory.totals(summary), access, now, java.time.ZoneId.systemDefault())
+            } else {
+                app.kindStore.load()
+            }
+            KindHistory.change(days, access)
+        }
     }
 
     /** S7: counts for the weekly summary; of a scan that didn't finish there is nothing to say. */
@@ -683,8 +713,15 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     /** S6: forgets the daily measurements (not the goal, and not what KeepClear did), and starts again from today. */
     fun clearSpaceHistory() {
         viewModelScope.launch {
-            withContext(Dispatchers.IO) { app.spaceStore.clear() }
+            withContext(Dispatchers.IO) {
+                app.spaceStore.clear()
+                app.kindStore.clear()
+            }
             refreshNow()
+            _state.value.summary?.let { summary ->
+                val change = kindChangeOf(summary)
+                _state.update { if (it.summary === summary) it.copy(kindChange = change) else it }
+            }
         }
     }
 

@@ -239,6 +239,18 @@ A scan still asks which files exist and walks every folder each time. That is ho
 - Times are medians; the files were in the computer's memory already, so a phone's storage will be slower. Megabytes read are what carries over.
 - Checksums are remembered while the app is open, after the size, the date and a sample are checked again. Looking a second time reads the samples only. Removing a copy never trusts that: it reads both files again.
 
+## Suggestions and sizes by kind (S12)
+
+100,000 made-up files in seven folders, the third to sixth run in one process on a development computer. It is arithmetic on a list in memory: no file and no provider is read.
+
+| Step | At first | Now |
+|---|---|---|
+| The suggestions | 340 to 425 ms | 102 to 140 ms |
+| Sizes by kind, once after a scan | 158 to 167 ms | 51 to 83 ms |
+
+- Most of the time went into asking for every file whether it is on the phone itself: each path was cleaned up first. Ordinary paths (every name starts with a letter or a number, no backslash) are now answered from their start. A test compares both ways on 84 paths.
+- A phone is slower than this, so above 2,000 files the suggestions are worked out off the main thread. The earlier list stays until the new one is ready. Sizes by kind never ran on the main thread.
+
 ## What was changed
 
 | Cost found | Change |

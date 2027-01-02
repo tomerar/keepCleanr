@@ -20,6 +20,8 @@ data class DownloadsUi(
     val upToDate: Boolean = true,
     /** This refresh looked at the folders for the first time, so nothing can be called new yet (U2). */
     val firstLook: Boolean = false,
+    /** Everything the user kept or put off, by path, also outside the download folders (S12a). */
+    val decisions: Map<String, ReviewDecision> = emptyMap(),
 )
 
 /** A decision just made, for the short notice with „חזרה”. [before] is what each file had: null for nothing. */

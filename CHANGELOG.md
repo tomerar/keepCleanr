@@ -26,6 +26,7 @@ All notable changes to KeepClear are documented here. Format: [Keep a Changelog]
 - Privacy: after you take a permission back, names, previews and selections found with it leave the screen as soon as you return to KeepClear. The same happens when you take single photos out of "Selected photos" (maintenance U7).
 
 ### Changed
+- "Free space goal" is called "Free space" now, and its suggestions show without a goal too (maintenance S12).
 - Settings is in groups, and a whole row is its switch. What is chosen in a row of chips has a check mark. Apps are shorter rows that open what each app keeps. The intro's buttons stay in one place. Places are written in words everywhere a file is shown or confirmed (maintenance S11c).
 - Free space: days without a check are said in the list of days (maintenance S11c).
 - Downloads is one list now. It opens on what is new; older files and what you put off are one tap away. You can search by name, show only large files or one type, and sort by date or size. Only what you see can be selected: what a filter hides leaves the selection (maintenance S11b).
@@ -41,6 +42,8 @@ All notable changes to KeepClear are documented here. Format: [Keep a Changelog]
 - Thumbnails, temp files, WhatsApp statuses older than 24 hours and OS junk now stay in "Clean now" even when they are recent (owner decision B1; rules v3). Favourites and everything else recent still go to Review.
 
 ### Added
+- Suggestions: what could be done next, each with its reason, the files it is about, what to know and how much it could free. They are worked out on the phone from the last scan and from what you decided, every file counts once, and nothing is selected or deleted because of them (maintenance S12).
+- What changed by kind: which kinds of files grew or shrank between two complete scans at least a week apart, only when KeepClear could see the same files on both days (maintenance S12).
 - Find exact copies: files with the same content, in any folder and under any name, when you ask for it. Nothing is selected for you, the last copy can't be chosen, and both files are read again before one goes to the trash (maintenance S10c).
 - Help: a topic about keeping space free: what's new in Downloads, the goal, your groups and the daily check (maintenance S8e).
 - Free space goal: "What could help" also leads to the comparison of similar photos, when there are photos to compare (maintenance S8d).

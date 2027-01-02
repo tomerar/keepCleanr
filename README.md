@@ -27,7 +27,7 @@ KeepClear scans the phone and sorts what it finds into three lanes:
 | **Choose what to delete** | Big videos, screenshots, AI images, duplicates, old downloads, WhatsApp and Telegram media | Each item says why it was found. Nothing is selected for you; nothing is deleted unless you choose it |
 | **Back up** | Your photos and videos | Copied to your USB drive, a folder you pick, or a shared folder on your computer or home server. Every copy is read back and checked, checked again after you unplug and re-plug the drive, and space is freed only when you tap **Free up** and confirm |
 
-Between cleanings: **what's new in Downloads**, a **free space goal** with the last 30 days, **groups of your own** over the files it found, and, only if you turn it on, a daily look at what's new while the phone charges. None of these deletes anything.
+Between cleanings: **what's new in Downloads**, **suggestions** that each say why, a **free space goal** with the last 30 days, **groups of your own** over the files it found, and, only if you turn it on, a daily look at what's new while the phone charges. None of these deletes anything.
 
 Also: an **Apps** tab (biggest and unused apps, uninstall through Android's own window), going through a group **one by one with a swipe**, **restore** from a KeepClear backup, offline **Help**, a **history** of what KeepClear did, English and Hebrew, light and dark.
 

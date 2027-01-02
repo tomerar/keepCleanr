@@ -103,3 +103,18 @@ Pictures that didn't exist before: [one file](../../app/src/test/screenshots/pre
 | I said no to Android. And now? | Nothing happened | What is missing, and the way to Android's settings |
 
 **What was given up.** Android's page of an app is one tap further away. The sizes of an app's parts show in its own sheet, no longer in every row.
+
+## S12 · Suggestions and what changed
+
+Before: the same commit as above, [with a goal](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/space_missing_iw_light_api36.png) ([dark, English](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/space_missing_en_dark_api36.png)). After: [with a goal](../../app/src/test/screenshots/space_missing_iw_light_api36.png) ([dark, English](../../app/src/test/screenshots/space_missing_en_dark_api36.png), [320 dp and the largest text](../../app/src/test/screenshots/space_missing_iw_light_font200_api36.png)), [the end of the list](../../app/src/test/screenshots/suggest_iw_light_api36.png), [one suggestion explained](../../app/src/test/screenshots/suggest_backup_iw_light_api36.png) ([largest text](../../app/src/test/screenshots/suggest_group_iw_light_font200_api36.png)), [what changed by kind](../../app/src/test/screenshots/space_changed_iw_light_api36.png).
+
+| Question | Before | After |
+|---|---|---|
+| Why is this suggested? | Not said | A sentence in the row, and the details one tap away |
+| Which files? | Open the group and look | The number, the size and the three largest by name |
+| What could go wrong? | On another screen | In the same sheet |
+| Is this all I need for my goal? | "Would still be missing" | The same, and where the rest is |
+| I have no goal. What now? | Nothing | The same suggestions |
+| What filled the phone? | Not said | What grew and shrank by kind, between two named days |
+
+**What was given up.** A suggestion is two taps from its screen instead of one: the first explains it. The list is longer than before.
