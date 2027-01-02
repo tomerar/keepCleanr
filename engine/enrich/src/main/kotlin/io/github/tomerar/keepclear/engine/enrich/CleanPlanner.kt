@@ -16,6 +16,21 @@ import io.github.tomerar.keepclear.engine.classify.ClassifiedItem
  * so the guard rejects a plan that would remove every copy (SAFETY-8).
  */
 object CleanPlanner {
+    /** Rules that offer a file only because of another one: the photo a messenger copied, the files of an archive. */
+    val RELY_ON_ANOTHER_FILE = setOf("wa_sent_copy", "zip_extracted")
+
+    /**
+     * SAFETY-8: what of [items] was offered because of another file that [evidence] doesn't name. A scan that ended
+     * while the user was confirming may have found that other file gone; planned as they are, these would go without
+     * anyone looking for it. [copies]: all of them were chosen among exact copies (S10c), so each needs a proof.
+     */
+    fun withoutProof(
+        items: List<ClassifiedItem>,
+        evidence: Map<String, Evidence>,
+        copies: Boolean = false,
+    ): List<ClassifiedItem> =
+        items.filter { it.item.path !in evidence && (copies || it.ruleId in RELY_ON_ANOTHER_FILE) }
+
     fun plan(id: String, items: List<ClassifiedItem>, evidence: Map<String, Evidence>, reason: String): ActionPlan {
         val groupOfWitness = HashMap<String, String>()
         for (item in items) {

@@ -32,10 +32,10 @@ Nothing here is merged without the owner's approval. The pull requests build on 
 | ID | Milestone | Status | Pull request | Phone |
 |---|---|---|---|---|
 | S11a | Home: storage summary and one next step | TESTED | [#102](https://github.com/tomerar/keepCleanr/pull/102) | not run |
-| S11b | Downloads: list, filters, search, sort, details | IMPLEMENTED | – | not run |
+| S11b | Downloads: list, filters, search, sort, details | TESTED | [#103](https://github.com/tomerar/keepCleanr/pull/103) | not run |
 | S10a | Gallery test build from #96 on current main | TESTED | [#96](https://github.com/tomerar/keepCleanr/pull/96) | not run |
 | S10b | Gallery with All files access, read-only | NOT_STARTED | – | – |
-| S10c | More exact duplicates, read-only first | NOT_STARTED | – | – |
+| S10c | More exact duplicates, read-only first | TESTED | [#104](https://github.com/tomerar/keepCleanr/pull/104) | not run |
 | S11c | The other journeys | NOT_STARTED | – | – |
 | S12 | Recommendations, changes by category | NOT_STARTED | – | – |
 | S13 | Play documents and restore, SMB #36, Google Photos | NOT_STARTED | – | – |
@@ -326,4 +326,22 @@ CI found two more: the gallery said a stopped comparison could continue although
 - **Performance**: the list is worked out once after a scan, a decision or a return, not while drawing; filtering and sorting run only when the filter or the list changes. No provider is asked while scrolling, except for the pictures, as before.
 - **Limits**: after Android ends the process the app starts on Home; the place in the list isn't kept then, on purpose, because nothing may be selected from an old result. In the Play flavor documents, installers and archives can't be listed (S13 looks at what the user can choose by hand).
 - **Needs a phone**: M-3 and M-4 again with this list, TalkBack on the boxes and the sideways chips, thumbnails of real videos.
+- **Rollback**: revert; nothing stored changed.
+
+## S10c: exact copies anywhere
+
+- **User problem**: the same film, document or photo takes space two and three times, under other names and in other folders. KeepClear found copies only between a messenger's "Sent" folder and the rest of the phone.
+- **Requirements**: REV-15 (new), SAFETY-8 (amended: another name of one file is no second copy), SAFETY-2, SAFETY-6, SAFETY-10, CLS-7, E-CP-1…10 (new); P01, P02, P05, P09, P15.
+- **Code**: `engine/enrich/ExactCopies.kt` (which files are worth comparing, size → a sample that can only rule out → whole SHA-256, groups, what may be chosen), `app/Copies.kt` (when it reads and when it ends), `app/CopiesScreen.kt`. `ActionExecutor` refuses a witness that is the target's own file. The confirmation, the selection bar and the picture of a file are the ones Downloads and the review already use.
+- **The same safe path**: the screen hands the chosen items, the paths confirmed and what each copy relies on to `HomeViewModel.clean`. `CleanPlanner`, `SafetyGuard` and `ActionExecutor` are unchanged otherwise: a plan with every copy of a group is refused, and both files are read again before one moves.
+- **What stays, and why it says so**: memories (camera photos and everything under `Pictures/`), favourites, and files without a rule or with an unknown favourite flag. KeepClear recommends no copy: which folder is the right one is the user's to know.
+- **Left out on purpose**: files under 100 KB (many, and little to gain), other apps' own folders, bins, kept and protected files, memory cards and backup folders (a copy on a card that can be pulled out is no safe witness, review H2), and a button that selects all extra copies at once.
+- **Ideas from other projects**: Czkawka compares sizes, then a part, then the whole file (`czkawka_core/src/tools/duplicate/mod.rs` at `a228f11`). Only the order of steps was taken; no code was copied or added as a dependency. Here a part of a file never confirms a copy.
+- **Measured, then decided**: with and without a sample on five sets of files ([performance](PERFORMANCE_REPORT.md)). The sample stays at 4 KB at each end; 64 KB was slower in most sets.
+- **Found on the way**: a hard link to a file passed as its own second copy at the choke point. Deleting one name of such a file keeps the content, so nothing was lost, but no space came back either and the next deletion would have had no copy behind it. Now it is refused, with a test.
+- **Found in review** (#104): a scan that ended while the confirmation was open, and no longer found the copy that stays, left the chosen file without anything to check against, so the last copy could go to the trash. The older confirmations of a messenger's "Sent" copies and of unpacked archives had the same gap since M7. Now nothing that was offered because of another file goes without naming it (`CleanPlanner.withoutProof`), the sheet follows the latest scan, and leaving the screen ends the comparison, as REV-15 says (E-CP-7, E-CP-10).
+- **Database**: no change; checksums are remembered only while the app is open. **Permissions**: no change.
+- **Tests**: `ExactCopySearchTest` (with a property test over random sets, the trash, and Android's library), `ActionExecutorTest` (hard link), `MaintenanceS10cTest` (the controller, and the whole app to the trash), `MaintenanceS10cScreensTest`, `MaintenanceS10cScreenshotTest` (six states), `H3HelpTest`.
+- **Limits**: it reads whole files, so a phone with many equally large videos needs minutes; the screen says how much there is before it starts. After Android ends the app it starts over. In Play only photos, videos and audio are seen.
+- **Needs a phone**: the time and the battery of a real comparison; Android's own dialog in Play; TalkBack on the boxes.
 - **Rollback**: revert; nothing stored changed.

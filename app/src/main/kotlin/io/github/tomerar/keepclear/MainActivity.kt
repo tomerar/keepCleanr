@@ -26,6 +26,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
@@ -82,6 +84,12 @@ class MainActivity : ComponentActivity() {
                 val nextcloudHost by app.nextcloud.hostState.collectAsStateWithLifecycle()
                 // G4a: the read-only gallery comparison; its coordinator is created only when a run starts (C220).
                 val galleryVm: GalleryViewModel = viewModel()
+                // S10c: exact copies; it reads files only after a tap and only while the app is in front.
+                val copiesVm: CopiesViewModel = viewModel()
+                LaunchedEffect(state.summary) { copiesVm.controller.show(state.summary) }
+                LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+                    if (!isChangingConfigurations) copiesVm.controller.stop()
+                }
                 // S8b: the user's own groups, worked out again with every scan and every reminder.
                 val groupsVm: FileGroupsViewModel = viewModel()
                 val fileGroups by groupsVm.state.collectAsStateWithLifecycle()
@@ -298,6 +306,15 @@ class MainActivity : ComponentActivity() {
                     ),
                 ) {
                     AppScreens(
+                        copies = CopiesHost(
+                            flow = copiesVm.controller.state,
+                            actions = CopiesActions(
+                                onOpen = copiesVm.controller::open,
+                                onStart = copiesVm.controller::start,
+                                onStop = copiesVm.controller::stop,
+                                onRemove = vm::clean,
+                            ),
+                        ),
                         gallery = GalleryHost(
                             flow = galleryVm.state,
                             actions = GalleryActions(

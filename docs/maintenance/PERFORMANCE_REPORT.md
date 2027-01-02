@@ -222,6 +222,23 @@ A scan still asks which files exist and walks every folder each time. That is ho
 - "Again" still opens each archive that has a folder, for its list of names, and looks at the beginning and the end of every photo that may be a copy. A first version of #94 skipped that and was wrong: see [implementation status](IMPLEMENTATION_STATUS.md).
 - What is remembered is in memory only. After Android ends the app, the first look is a first look again.
 
+## Exact copies anywhere (S10c)
+
+"Find exact copies" reads files of the same size. Does reading a small part of each first save work? Measured on real files of a development computer's disk, 21 runs each, in turns; every variant had to find the same groups. Raw numbers: [s10c-copies.csv](data/s10c-copies.csv).
+
+| Files | No sample | 4 KB at each end | 64 KB at each end |
+|---|---|---|---|
+| Mixed: 220 files, 41 groups | 340 MB, 281 ms | **173 MB, 144 ms** | 200 MB, 174 ms |
+| 200 files of one size, no copies | 473 MB, 404 ms | **2 MB, 5 ms** | 26 MB, 33 ms |
+| 200 files, every one has a copy | **473 MB, 403 ms** | 474 MB, 411 ms | 499 MB, 433 ms |
+| 600 small files, half of them copies | 78 MB, 73 ms | **44 MB, 49 ms** | 112 MB, 130 ms |
+| 4 long videos of two sizes | 162 MB, 117 ms | **80 MB, 58 ms** | 81 MB, 59 ms |
+
+- 4 KB at each end is used. It loses 2% where everything is a copy, and saves half or more elsewhere.
+- A sample only rules a copy out. Every group shown was read from the first byte to the last.
+- Times are medians; the files were in the computer's memory already, so a phone's storage will be slower. Megabytes read are what carries over.
+- Checksums are remembered while the app is open, after the size, the date and a sample are checked again. Looking a second time reads the samples only. Removing a copy never trusts that: it reads both files again.
+
 ## What was changed
 
 | Cost found | Change |

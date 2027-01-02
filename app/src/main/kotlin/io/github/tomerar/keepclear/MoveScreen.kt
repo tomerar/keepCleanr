@@ -1170,7 +1170,7 @@ internal fun progressLine(doneBytes: Long, totalBytes: Long, etaMillis: Long?): 
  * only at each step), never on every file.
  */
 @Composable
-private fun ProgressAnnouncer(doneBytes: Long, totalBytes: Long) {
+internal fun ProgressAnnouncer(doneBytes: Long, totalBytes: Long) {
     val locale = LocalConfiguration.current.locales[0]
     val step = announceStep(doneBytes, totalBytes)
     val text = stringResource(

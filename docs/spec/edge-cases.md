@@ -179,8 +179,23 @@ Test kinds: **U** = JVM unit/property with `FakeStorageGateway`, **I** = instrum
 | E-GC-1 | One photo is in a comparison group, in the user's own groups and among the files to back up | Each total counts it once, and a comparison changes none of them. | I |
 | E-GC-2 | A scan finds nothing changed and takes the photos from the saved list | They have the same MediaStore row and version, so the next comparison reads none of them again. | I |
 | E-GC-3 | A photo became a favourite, was replaced or went away since the comparison | It leaves its group after the next scan; one photo alone is no group. | I |
-| E-GC-4 | Photos were found by walking folders (All files access) | The comparison can't open them yet, so the free-space screen has no link to it. Exact copies are looked for only among such files, so no photo is ever in both. | I, UI |
+| E-GC-4 | Photos were found by walking folders (All files access) | The comparison can't open them yet, so the free-space screen has no link to it. | I, UI |
 | E-GC-5 | A new comparison is started at the very moment the last one ends | It starts. Before, it was lost without a word. | U |
+
+### Exact copies anywhere (maintenance S10c)
+
+| ID | Trigger | Behaviour | Test |
+|---|---|---|---|
+| E-CP-1 | Two files have the same name, size and date, and one byte differs | They are no copies, wherever that byte is: the whole content is compared. | U |
+| E-CP-2 | The same file is there under two names (a hard link, another way to one folder) | It is one file. It makes no group, adds nothing to the sum, and is refused as "the copy that stays". | U |
+| E-CP-3 | All copies of a group are memories, favourites or uncertain (two albums with the same photo) | The group is shown with the reasons and no box. A backup is offered instead. | U, UI |
+| E-CP-4 | The user selects every copy but one | The last one can't be selected; its row says "This copy stays". Another one can stay instead. A plan with all of them is refused anyway (SAFETY-8). | U, UI |
+| E-CP-5 | The copy that stays was deleted, or written over with the same size and date, after the comparison | The chosen copy stays: both are read again right before. In the Play build this happens before Android asks. | U, I |
+| E-CP-6 | A file changes, is removed or can't be opened while it is compared | It is skipped, in no group, and the screen says how many. | U |
+| E-CP-7 | The user stops, leaves the screen or the app, or a clean or a backup starts | The comparison ends inside the file it reads. What was compared to the end stays, with "there may be more". Continuing reads only what is missing while the app is open. | U, I |
+| E-CP-8 | Access is taken back during or after the comparison | Names, pictures, groups and the selection leave the screen; a late answer changes nothing. | I |
+| E-CP-9 | After the next scan a file of a group changed, was kept, went away or came back from the trash | The groups follow the latest scan. A group of one is no group. | I |
+| E-CP-10 | A scan ends, or access changes, while the confirmation is open, and the copy that stays is gone | The sheet follows the latest scan: a file without a second copy leaves it, and with nothing left it closes and the screen says that something changed. The same for a messenger's copy and an unpacked archive confirmed in "Clean now" or a review group: without the other file they aren't moved, and they are counted as skipped. | U, I, UI |
 
 ### The user's own groups (maintenance S8b)
 

@@ -57,6 +57,8 @@ class H3HelpTest {
                 "מרחב פרטי",
                 // Maintenance S8e.
                 "איך שומרים על מקום פנוי",
+                // S10c: the topic "Exact copies", before the similar photos.
+                "עותקים זהים",
                 // G4a: after PR H4's two.
                 "תמונות דומות",
             ),
@@ -68,8 +70,8 @@ class H3HelpTest {
     fun `every topic has a body of paragraphs in English and Hebrew, and the ids are unique`() {
         for (foss in listOf(true, false)) {
             val topics = HelpTopics.all(foss)
-            // The brief's eight, PR H4's two, the maintenance one and G4a's similar photos.
-            assertEquals(12, topics.size)
+            // The brief's eight, PR H4's two, the maintenance one, G4a's similar photos and S10c's exact copies.
+            assertEquals(13, topics.size)
             assertEquals(topics.size, topics.map { it.id }.toSet().size)
             for (lang in listOf("en", "iw")) {
                 val c = inLanguage(lang)
@@ -129,6 +131,18 @@ class H3HelpTest {
         }
         assertTrue(MaintenanceWork.look().workSpec.constraints.requiresCharging())
         assertFalse(MaintenanceSwitches(context.getSharedPreferences("help", 0)).lookInBackground)
+        // S10c: the exact-copies topic quotes the real entry and both places it is in.
+        for (res in listOf(en, he)) {
+            val body = res.getString(R.string.help_copies_body)
+            for (label in listOf(
+                R.string.copies_entry_title,
+                R.string.home_card_review_title,
+                R.string.space_title,
+                R.string.help_similar_title,
+            )) {
+                assertTrue(res.getString(label), res.getString(label) in body)
+            }
+        }
         // G4a: the similar-photos topic quotes the real entry, lane and marker labels.
         for (res in listOf(en, he)) {
             val body = res.getString(R.string.help_similar_body)

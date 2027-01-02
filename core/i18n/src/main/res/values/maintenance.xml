@@ -280,4 +280,42 @@
     <string name="step_goal_body">There is enough space for your goal. What shows below can wait.</string>
     <string name="step_quiet_body">There is nothing to clean, choose or back up right now.</string>
     <string name="space_where_title">What takes space</string>
+
+    <!-- S10c: files with exactly the same content, anywhere on the phone. -->
+    <string name="copies_entry_title">Find exact copies</string>
+    <string name="copies_entry_body">Files with exactly the same content, in any folder and under any name. Nothing is selected for you.</string>
+    <string name="copies_title">Exact copies</string>
+    <string name="copies_intro">KeepClear compares files of the same size from start to end. Names and dates don\'t matter. Nothing is deleted or selected.</string>
+    <string name="copies_limits">Files under %1$s, other apps\' own files and files on a memory card aren\'t included.</string>
+    <string name="copies_scope_media">Only the photos, videos and audio KeepClear can see are compared.</string>
+    <string name="copies_scope_selected">Only the photos and videos you chose are compared.</string>
+    <string name="copies_preparing">Looking at what there is to compare…</string>
+    <string name="copies_nothing_to_compare">No two files have the same size, so there are no exact copies here.</string>
+    <string name="copies_to_compare">To compare: %1$s</string>
+    <string name="copies_start">Look for exact copies</string>
+    <string name="copies_running">Comparing files…</string>
+    <string name="copies_progress">%1$s of %2$s files</string>
+    <string name="copies_running_note">Copies show here as they are found. You can choose once it ends, or when you stop it.</string>
+    <string name="copies_stopped">Stopped after %1$s of %2$s files. What shows here was compared to the end, but there may be more.</string>
+    <string name="copies_waits">Paused: KeepClear is working on other files right now. Tap Continue when that\'s done.</string>
+    <string name="copies_done_none">No exact copies were found. Files compared: %1$s.</string>
+    <string name="copies_extra_title">Extra copies</string>
+    <string name="copies_extra_note">That\'s with one copy left in each group. The space comes back only when the trash is emptied.</string>
+    <string name="copies_none_offered">Every copy here is a memory, a favourite or one KeepClear isn\'t sure about, so none is offered for removal. Memories leave the phone only after a backup.</string>
+    <plurals name="copies_skipped">
+        <item quantity="one">%1$s file couldn\'t be compared: it changed, or it can\'t be opened.</item>
+        <item quantity="other">%1$s files couldn\'t be compared: they changed, or they can\'t be opened.</item>
+    </plurals>
+    <string name="copies_start_again">Look again</string>
+    <plurals name="copies_group_title">
+        <item quantity="one">%1$s copy</item>
+        <item quantity="other">%1$s exact copies</item>
+    </plurals>
+    <string name="copies_each">%1$s each</string>
+    <string name="copies_stays_memory">A memory, so it stays</string>
+    <string name="copies_stays_favourite">A favourite, so it stays</string>
+    <string name="copies_stays_not_sure">KeepClear isn\'t sure about it, so it stays</string>
+    <string name="copies_stays_last">This copy stays</string>
+    <string name="copies_changed">Something changed on the phone since you chose. Please look again.</string>
+    <string name="copies_confirm_note">Right before that, KeepClear reads each file and the copy that stays once more. If one of them changed, nothing happens to it.</string>
 </resources>

@@ -98,13 +98,8 @@ class FactEnricher(
      * never on a removable volume (it can be unplugged), never in a KeepClear backup folder, and never something
      * that is itself SAFE to clean.
      */
-    private fun isRetained(item: ScanItem): Boolean {
-        val segs = item.path.split('/').filter { it.isNotEmpty() }
-        if (segs.size < 4 || segs[0] != "storage" || segs[1] != "emulated") return false
-        if (segs.any { it.equals(TRASH_DIR, ignoreCase = true) }) return false
-        if (segs[3].equals(BACKUP_DIR, ignoreCase = true)) return false
-        return classifier.classify(item, now = now).category != Category.SAFE
-    }
+    private fun isRetained(item: ScanItem): Boolean =
+        OnPhone.stays(item.path) && classifier.classify(item, now = now).category != Category.SAFE
 
     private suspend fun twins(items: Collection<ScanItem>): Map<String, Evidence> {
         val candidates = items.filter { it.size > 0 && !it.isTrashed && isSentCopy(it.path) }
@@ -218,12 +213,5 @@ class FactEnricher(
         }.also { hashCache?.putExtracted(file, it) }
     } catch (e: StorageException) {
         null
-    }
-
-    private companion object {
-        const val TRASH_DIR = ".KeepClearTrash"
-
-        /** Top-level folder KeepClear writes backups to (MOVE). */
-        const val BACKUP_DIR = "KeepClear"
     }
 }

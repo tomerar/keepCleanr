@@ -290,4 +290,44 @@
     <string name="step_goal_body">יש מספיק מקום ליעד שבחרתם. מה שמופיע למטה יכול לחכות.</string>
     <string name="step_quiet_body">אין כרגע מה לנקות, לבחור או לגבות.</string>
     <string name="space_where_title">מה תופס מקום</string>
+
+    <!-- S10c: files with exactly the same content, anywhere on the phone. -->
+    <string name="copies_entry_title">למצוא עותקים זהים</string>
+    <string name="copies_entry_body">קבצים עם תוכן זהה לגמרי, בכל תיקייה ובכל שם. שום דבר לא נבחר בשבילכם.</string>
+    <string name="copies_title">עותקים זהים</string>
+    <string name="copies_intro">‏KeepClear משווה קבצים באותו גודל מההתחלה ועד הסוף. השמות והתאריכים לא משנים. שום דבר לא נמחק ולא נבחר.</string>
+    <string name="copies_limits">קבצים קטנים מ־%1$s, קבצים של אפליקציות אחרות וקבצים בכרטיס זיכרון לא נכללים.</string>
+    <string name="copies_scope_media">מושווים רק התמונות, הסרטונים וקובצי השמע ש־KeepClear רואה.</string>
+    <string name="copies_scope_selected">מושווים רק התמונות והסרטונים שבחרתם.</string>
+    <string name="copies_preparing">בודקים מה יש להשוות…</string>
+    <string name="copies_nothing_to_compare">אין שני קבצים באותו גודל, ולכן אין כאן עותקים זהים.</string>
+    <string name="copies_to_compare">להשוואה: %1$s</string>
+    <string name="copies_start">לחפש עותקים זהים</string>
+    <string name="copies_running">משווים קבצים…</string>
+    <string name="copies_progress">%1$s מתוך %2$s קבצים</string>
+    <string name="copies_running_note">העותקים מופיעים כאן כשהם נמצאים. אפשר לבחור כשההשוואה נגמרת, או כשעוצרים אותה.</string>
+    <string name="copies_stopped">ההשוואה נעצרה אחרי %1$s מתוך %2$s קבצים. מה שמופיע כאן הושווה עד הסוף, אבל ייתכן שיש עוד.</string>
+    <string name="copies_waits">ההשוואה הושהתה: KeepClear עובד עכשיו על קבצים אחרים. אפשר ללחוץ על „להמשיך” כשזה נגמר.</string>
+    <string name="copies_done_none">לא נמצאו עותקים זהים. קבצים שהושוו: %1$s.</string>
+    <string name="copies_extra_title">עותקים נוספים</string>
+    <string name="copies_extra_note">זה אם בכל קבוצה נשאר עותק אחד. המקום מתפנה רק כשמרוקנים את סל המחזור.</string>
+    <string name="copies_none_offered">כל עותק כאן הוא זיכרון, מועדף או קובץ ש־KeepClear לא בטוח לגביו, ולכן אף אחד מהם לא מוצע למחיקה. זיכרונות יוצאים מהטלפון רק אחרי גיבוי.</string>
+    <plurals name="copies_skipped">
+        <item quantity="one">קובץ אחד לא הושווה: הוא השתנה, או שאי אפשר לפתוח אותו.</item>
+        <item quantity="two">שני קבצים לא הושוו: הם השתנו, או שאי אפשר לפתוח אותם.</item>
+        <item quantity="other">%1$s קבצים לא הושוו: הם השתנו, או שאי אפשר לפתוח אותם.</item>
+    </plurals>
+    <string name="copies_start_again">לחפש שוב</string>
+    <plurals name="copies_group_title">
+        <item quantity="one">עותק אחד</item>
+        <item quantity="two">שני עותקים זהים</item>
+        <item quantity="other">%1$s עותקים זהים</item>
+    </plurals>
+    <string name="copies_each">כל אחד %1$s</string>
+    <string name="copies_stays_memory">זיכרון, ולכן נשאר</string>
+    <string name="copies_stays_favourite">מועדף, ולכן נשאר</string>
+    <string name="copies_stays_not_sure">‏KeepClear לא בטוח לגביו, ולכן הוא נשאר</string>
+    <string name="copies_stays_last">העותק הזה נשאר</string>
+    <string name="copies_changed">משהו השתנה בטלפון מאז שבחרתם. כדאי לבדוק שוב.</string>
+    <string name="copies_confirm_note">רגע לפני כן KeepClear קורא שוב כל קובץ ואת העותק שנשאר. אם אחד מהם השתנה, לא קורה לו כלום.</string>
 </resources>

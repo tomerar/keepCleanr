@@ -349,7 +349,7 @@ private fun GroupHead(group: FileGroup, host: FileGroupsHost, onEdit: () -> Unit
 }
 
 @Composable
-private fun placeText(path: String): String = Bidi.isolate(
+internal fun placeText(path: String): String = Bidi.isolate(
     HumanLocation.phoneFolder(
         path,
         stringResource(R.string.location_phone),
