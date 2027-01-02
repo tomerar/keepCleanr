@@ -15,7 +15,7 @@ The record of the S0–S8 program ([backlog](04-delivery.md), [verification plan
 | S7 | Optional background maintenance | TESTED, off by default | [#86](https://github.com/tomerar/keepCleanr/pull/86), on top of #85 |
 | S8a | Guided backup and practice restore | TESTED | [#87](https://github.com/tomerar/keepCleanr/pull/87), on top of #86 |
 | S8b | Virtual groups | TESTED | [#88](https://github.com/tomerar/keepCleanr/pull/88), on top of #87 |
-| S8c | App guidance | NOT_STARTED | – |
+| S8c | App guidance | TESTED | [#89](https://github.com/tomerar/keepCleanr/pull/89), on top of #88 |
 | S8d | Gallery integration | NOT_STARTED | – |
 | S8e | Final regression and handoff | NOT_STARTED | – |
 
@@ -179,6 +179,15 @@ Defects reproduced by a test and fixed here:
   - No deletion from a group. That stays in the lists with their own explanations and checks.
 - **Limits**: a file that was renamed or moved counts as another file, so it can come back into a group it was taken out of. The `play` build sees only photos, videos and audio, as everywhere.
 - **Rollback**: revert this PR. There is no database change; the file with the groups is then simply not read.
+
+## S8c: what an app keeps
+
+- **Requirements**: REV-6 (changed), REV-12, REV-13 (new); E-AP-1…4. No new permission.
+- **Defect found in the existing Apps tab and fixed here**: an app installed long ago that Android has no usage record of was listed as "Not opened in about 6 months", with an Uninstall button. A missing record is not a sign of anything: Android keeps that history for a limited time and can lose it.
+- **Code**: `AppsReport.unknownUse` in `engine:classify`; `AppGuideSheet.kt` and `SystemScreens.kt` in the app. Opening another app no longer crashes when it was removed a moment before.
+- **Reused**: the sizes Android reports, the hints per app (SAFE-9), Android's own uninstall and archive windows, and the rule that test mode opens neither (SAFETY-9).
+- **Limits**: which screens a phone has differs by maker. What a OnePlus shows for "Open Android's storage screen" has to be looked at on the phone.
+- **Rollback**: revert this PR; nothing is stored.
 
 ## Automated review of #80–#82 (2027-01-01)
 

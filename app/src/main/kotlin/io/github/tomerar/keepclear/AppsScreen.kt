@@ -2,6 +2,7 @@
 package io.github.tomerar.keepclear
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,6 +43,11 @@ class AppsActions(
     val onAllowUsageAccess: () -> Unit = {},
     val onUninstall: (String) -> Unit = {},
     val onOpenAppInfo: (String) -> Unit = {},
+    val onOpenApp: (String) -> Unit = {},
+    /** The notice that a screen couldn't be opened was read. */
+    val onMissingSeen: () -> Unit = {},
+    /** Android's own storage screen. */
+    val onOpenStorage: () -> Unit = {},
     /** SAFETY-9: in trial mode Uninstall explains instead of opening Android's uninstall window. */
     val testModeOn: Boolean = false,
     /** Owner brief H4 item 8: Android 15+ and the app's store can bring it back ([AppArchive]). */
@@ -149,18 +155,40 @@ fun AppsScreen(
                 }
                 items(unused, key = { "unused_${it.pkg}" }) { app -> AppRow(app, now, actions, uninstall = true) }
             }
+            // S8c: no record is no proof, so nothing suggests removing these.
+            val unknown = AppsReport.unknownUse(apps, now)
+            if (unknown.isNotEmpty()) {
+                item {
+                    SectionHeading(stringResource(R.string.apps_never_used))
+                    Text(
+                        stringResource(R.string.apps_no_record_body),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.testTag("unknownUse"),
+                    )
+                }
+                items(unknown, key = { "unknown_${it.pkg}" }) { app -> AppRow(app, now, actions, uninstall = false) }
+            }
             // F2: an app is listed once: the unused ones above, every other app here.
-            val unusedPkgs = unused.mapTo(HashSet()) { it.pkg }
-            val others = AppsReport.bySize(apps).filter { it.pkg !in unusedPkgs }
+            val above = (unused + unknown).mapTo(HashSet()) { it.pkg }
+            val others = AppsReport.bySize(apps).filter { it.pkg !in above }
             if (others.isNotEmpty()) {
                 item {
-                    SectionHeading(stringResource(if (unused.isEmpty()) R.string.apps_all else R.string.apps_others))
+                    SectionHeading(stringResource(if (above.isEmpty()) R.string.apps_all else R.string.apps_others))
                 }
                 items(others, key = { it.pkg }) { app -> AppRow(app, now, actions, uninstall = false) }
             }
+            item { StorageLink(actions) }
         }
     }
 }
+
+@Composable
+private fun StorageLink(actions: AppsActions) = KcButton(
+    stringResource(R.string.apps_storage_button),
+    onClick = actions.onOpenStorage,
+    style = KcButtonStyle.Text,
+    modifier = Modifier.testTag("openStorage"),
+)
 
 /** F1b: what else the Apps tab holds besides the list of apps. */
 class AppsTabLinks(
@@ -247,10 +275,12 @@ private fun AppsLinks(links: AppsTabLinks) {
 @Composable
 private fun AppRow(app: AppInfo, now: Long, actions: AppsActions, uninstall: Boolean) {
     var blocked by rememberSaveable { mutableStateOf(false) }
+    var guide by rememberSaveable { mutableStateOf(false) }
     // One column: a lazy item with two root composables would draw them on top of each other.
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        AppRowContent(app, now, actions, uninstall, blocked) { blocked = true }
+        AppRowContent(app, now, actions, uninstall, blocked, { guide = true }) { blocked = true }
     }
+    if (guide) AppGuideSheet(app, actions) { guide = false }
 }
 
 @Composable
@@ -260,6 +290,7 @@ private fun AppRowContent(
     actions: AppsActions,
     uninstall: Boolean,
     blocked: Boolean,
+    onGuide: () -> Unit,
     onBlocked: () -> Unit,
 ) {
     val locale = LocalConfiguration.current.locales[0]
@@ -276,7 +307,9 @@ private fun AppRowContent(
     }
     // Owner brief H4 item 6: TalkBack reads an app's name, size and last use as one item (its button stays its own).
     Row(
-        Modifier.fillMaxWidth().testTag(if (uninstall) "unused_${app.pkg}" else "app_${app.pkg}")
+        Modifier.fillMaxWidth()
+            .clickable(onClickLabel = stringResource(R.string.home_see_details), onClick = onGuide)
+            .testTag(if (uninstall) "unused_${app.pkg}" else "app_${app.pkg}")
             .semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
     ) {

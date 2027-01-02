@@ -34,7 +34,7 @@ class AppsReportTest {
         AppsReport.isUnused(app("a", 1, at(2026, 5, 15)), now, zone) shouldBe true
         AppsReport.isUnused(app("b", 1, at(2026, 6, 1)), now, zone) shouldBe false
         // No usage record at all: unused only if installed long ago.
-        AppsReport.isUnused(app("c", 1, null), now, zone) shouldBe true
+        AppsReport.isUnused(app("c", 1, null), now, zone) shouldBe false
         AppsReport.isUnused(app("d", 1, null, installed = at(2026, 9, 1)), now, zone) shouldBe false
     }
 
@@ -44,5 +44,18 @@ class AppsReportTest {
         AppsReport.bySize(apps).map { it.pkg } shouldBe listOf("big", "small")
         AppsReport.byCache(apps).map { it.pkg } shouldBe listOf("small", "big")
         AppsReport.unused(apps, now, zone).map { it.pkg } shouldBe listOf("big")
+    }
+
+    @Test
+    fun `an app Android has no record of is unknown, never unused, and a new one is neither`() {
+        val apps = listOf(
+            app("old", 1, at(2026, 1, 1)),
+            app("unknown", 2, null),
+            app("bigger-unknown", 3, null, installed = at(2026, 5, 31)),
+            app("new", 4, null, installed = at(2026, 6, 1)),
+            app("daily", 5, now),
+        )
+        AppsReport.unused(apps, now, zone).map { it.pkg } shouldBe listOf("old")
+        AppsReport.unknownUse(apps, now, zone).map { it.pkg } shouldBe listOf("bigger-unknown", "unknown")
     }
 }

@@ -220,4 +220,15 @@
     <string name="groups_forget_reminder">להסיר את התזכורת</string>
     <string name="groups_notice_no_reminder">התזכורת הוסרה.</string>
     <string name="groups_exclude_full">הוצאו מהקבוצה 1,000 קבצים, וזה המספר הגבוה ביותר. אולי כדאי לשנות את הכללים שלה.</string>
+
+    <string name="apps_no_record_body">אנדרואיד לא יודע מתי האפליקציות האלה נפתחו לאחרונה. ייתכן מאוד שהן בשימוש.</string>
+    <string name="apps_storage_button">לפתוח את מסך האחסון של אנדרואיד</string>
+    <string name="apps_part">%1$s: %2$s</string>
+    <string name="apps_part_data">הנתונים של האפליקציה</string>
+    <string name="apps_part_data_body">אלה יכולים להיות צ׳אטים, הורדות והגדרות, ו-KeepClear לא רואה מה יש שם. כדאי להיזהר עם „ניקוי נפח האחסון” במסך של אנדרואיד: זה מוחק את הכול לצמיתות.</string>
+    <string name="apps_part_cache">קבצים זמניים</string>
+    <string name="apps_part_cache_body">האפליקציה יוצרת אותם מחדש. במסך פרטי האפליקציה של אנדרואיד: „אחסון” ואז „ניקוי מטמון”.</string>
+    <string name="apps_part_app">האפליקציה עצמה</string>
+    <string name="apps_part_app_body">המקום הזה מתפנה רק כשמסירים את האפליקציה.</string>
+    <string name="screen_missing">אין בטלפון הזה מסך כזה, או שהוא לא נותן ל-KeepClear לפתוח אותו.</string>
 </resources>

@@ -134,6 +134,7 @@ fun AppScreens(
             }
         }
         state.keepNotice?.let { path -> KeepNotice(path, previewActions) }
+        if (state.screenMissing) MissingScreenNotice(appsActions.onMissingSeen)
         state.downloadsNotice?.let { DownloadsNoticeBar(it, downloadsActions) }
     }
     state.lastCopy?.let { ops ->
