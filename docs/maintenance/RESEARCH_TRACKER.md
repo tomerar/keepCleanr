@@ -100,8 +100,8 @@ Details of every milestone: [implementation status](IMPLEMENTATION_STATUS.md). M
 ### 10. Hardening (S9)
 
 - **From**: [S9](S9-HARDENING.md).
-- **Where**: #86, [#94](https://github.com/tomerar/keepCleanr/pull/94), [#95](https://github.com/tomerar/keepCleanr/pull/95).
-- **Results**: two looks could read at the same time and a stale summary could stay; fixed in #86 before it was merged (S9.1). Scans cost less time and memory ([report](PERFORMANCE_REPORT.md)). A used version 8 app upgrades with everything in it. A duplicate is read completely again before it goes to the trash. Four faults around #77 are fixed on its integration branch.
+- **Where**: #86, [#94](https://github.com/tomerar/keepCleanr/pull/94), [#95](https://github.com/tomerar/keepCleanr/pull/95), [#98](https://github.com/tomerar/keepCleanr/pull/98).
+- **Results**: two looks could read at the same time and a stale summary could stay; fixed in #86 before it was merged (S9.1). Scans cost less time and memory ([report](PERFORMANCE_REPORT.md)). A used version 8 app upgrades with everything in it. A duplicate is read completely again before it goes to the trash. A backup that is continued while the last run ends goes on (#98). Four faults around #77 are fixed on its integration branch.
 - **Limits**: all numbers are from a development computer.
 - **Remaining**: the phone table of the performance report.
 
