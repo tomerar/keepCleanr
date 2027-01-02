@@ -13,7 +13,11 @@ The record of the S0–S8 program ([backlog](04-delivery.md), [verification plan
 | S5 | Downloads review | TESTED | [#84](https://github.com/tomerar/keepCleanr/pull/84), on top of #83 |
 | S6 | Goal, history and trend | TESTED | [#85](https://github.com/tomerar/keepCleanr/pull/85), on top of #84 |
 | S7 | Optional background maintenance | TESTED, off by default | [#86](https://github.com/tomerar/keepCleanr/pull/86), on top of #85 |
-| S8 | S8a–S8e | NOT_STARTED | – |
+| S8a | Guided backup and practice restore | TESTED | [#87](https://github.com/tomerar/keepCleanr/pull/87), on top of #86 |
+| S8b | Virtual groups | NOT_STARTED | – |
+| S8c | App guidance | NOT_STARTED | – |
+| S8d | Gallery integration | NOT_STARTED | – |
+| S8e | Final regression and handoff | NOT_STARTED | – |
 
 ## S0: baseline
 
@@ -148,6 +152,19 @@ Defects reproduced by a test and fixed here:
   - The summary doesn't keep a list or a hash of what it showed. It compares one time: when the newest waiting file came, and when the user last looked.
 - **Limits**: no physical phone was available. Not proven: battery cost, how often OxygenOS really runs the job, restarts and battery restrictions (E-BG-8). That is why both switches are off.
 - **Rollback**: turn the switches off, or revert this PR. After a revert, a job that was scheduled finds no worker class and WorkManager drops it as failed.
+
+## S8a: guided backup and a practice restore
+
+- **Requirements**: MOVE-25, MOVE-26 (new); E-PR-1…7. Safety rules unchanged: a passed practice is no proof for freeing originals (SAFETY-5), and nothing is deleted when a transfer ends.
+- **Code**: `RestoreDrill.kt` and `VerifiedCopy.kt` in `engine:restore`; `BackupGuide.kt` in the app (the four steps, the stored result, the card); `TaskKind.TRIAL`. `RestoreEngine` now reads files through the same `fetchVerified`, so the practice tests what a real restore does.
+- **Reused**: the backup places, the capacity check and resuming (MOVE-5), the name rules, the second check (MOVE-15), guest places as copy-only, and the task runner with its stop button. None of them was written again.
+- **Defect found in the existing restore and fixed here**: stopping a restore in the middle left an unfinished `.kc-restore-…` file in the photo folder. The clean-up ran in a coroutine that was already cancelled, and the phone's storage refuses such calls. The tests didn't see it because the fake storage accepted them; now it refuses them too, for every module.
+- **Changed wording of a result**: if the copy read from the place is right and the phone stores it wrongly, the file counts as "failed" and no longer as "damaged". The backup is fine in that case.
+- **Limits**
+  - Three files prove three files. The card says so.
+  - A practice that Android ends leaves at most one copy in KeepClear's cache, until the next practice or until Android clears it.
+  - Real Wi-Fi, a real router and a computer that goes to sleep were not available.
+- **Rollback**: revert this PR. It adds no database change; the last practice's result is a small private settings file nothing else reads.
 
 ## Automated review of #80–#82 (2027-01-01)
 

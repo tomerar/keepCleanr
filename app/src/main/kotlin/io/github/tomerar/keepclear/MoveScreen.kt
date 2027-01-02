@@ -104,6 +104,9 @@ class MoveActions(
     val onOpenFreeTab: () -> Unit = {},
     /** Owner brief H4 item 5: the phone stopped the backup: Android's battery list, and this phone maker's steps. */
     val battery: BatteryActions = BatteryActions(),
+    /** Maintenance S8a: the trial restore of the guide. */
+    val onTryRestore: (String) -> Unit = {},
+    val onStopTrial: () -> Unit = {},
 ) {
     /** The same actions with [open] for "Show group": nothing else can be lost on the way. */
     fun withOpenGroup(open: (String) -> Unit, openFreeTab: () -> Unit = onOpenFreeTab) = MoveActions(
@@ -128,6 +131,8 @@ class MoveActions(
         restore = restore,
         onOpenFreeTab = openFreeTab,
         battery = battery,
+        onTryRestore = onTryRestore,
+        onStopTrial = onStopTrial,
     )
 }
 
@@ -257,6 +262,21 @@ fun MoveScreen(
             } else if (!jobActive) {
                 moveSources(summary, groups, selected, { selected = it }, age, { chosenAge = it }, now, actions)
                 item { PhotosNote(actions.onOpenGooglePhotos) }
+            }
+            // Not while something else runs (its own card says what happens); a practice shows and stops here.
+            places?.takeIf { !jobActive || state.trial is TrialUi.Running }?.let { p ->
+                item {
+                    BackupGuideCard(
+                        BackupGuide.of(
+                            state.jobs.firstOrNull(),
+                            placeSetUp = p.networkHost != null || p.nextcloudHost != null || state.drive != null,
+                            last = state.lastTrial,
+                        ),
+                        state.trial,
+                        busy = state.busy || state.task != null || state.check != null,
+                        GuideActions(p.onSetUp, actions.onCheck, actions.onTryRestore, actions.onStopTrial),
+                    )
+                }
             }
             // MOVE-17: bring files back from a backup (a drive, folder or network drive), also before any scan.
             item {
@@ -1695,6 +1715,7 @@ internal fun TaskProgressText(task: TaskProgress) {
             TaskKind.FREE -> R.string.task_notification_free
             TaskKind.CHECK -> R.string.task_notification_check
             TaskKind.RESTORE -> R.string.task_notification_restore
+            TaskKind.TRIAL -> R.string.guide_trial_running
         },
     )
     val line = when {

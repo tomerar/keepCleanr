@@ -576,6 +576,8 @@ class MainActivity : ComponentActivity() {
                             onFree = moveVm::freeOriginals,
                             onCheck = moveVm::checkBackup,
                             onCancelCheck = moveVm::cancelCheck,
+                            onTryRestore = moveVm::tryRestore,
+                            onStopTrial = moveVm::stopTrial,
                             onShare = { id ->
                                 moveVm.state.value.jobs.firstOrNull { it.job.id == id }?.let(::shareReceipt)
                             },

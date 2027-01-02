@@ -174,6 +174,13 @@ Decisions C187–C193 in [progress.md](../progress.md). Nothing here is on the d
 - **The notification**: "6 new downloads wait for you · 1.3 GB." / „6 הורדות חדשות מחכות לכם · 1.3GB.”, and with a goal also what is missing. A tap opens the Downloads screen and nothing else.
 - Nothing on Home changes, except that "last checked" can be later than the user's last visit.
 
+### S8a (2027-01-01): "Can you rely on your backup?" (maintenance; MOVE-25, MOVE-26)
+
+- **Backup tab**, above "Restore from a backup": a card with four rows, each with an icon and its state in words for TalkBack: a place, files copied, copies checked a second time, a practice restore.
+- **One button** for the next step: "Set up a place at home" (opens Settings), "Check backup" or "Practise a restore" / „לתרגל שחזור”. Copying is started where it always was, above.
+- The words say what the step is worth: a passed practice "speaks for these files only".
+- Copying, checking, practising and freeing stay four separate decisions. Nothing leads from one into the next by itself.
+
 ## 1. First launch & onboarding (ONB-1…3)
 
 ### 1.1 Intro (3 pages, skippable)

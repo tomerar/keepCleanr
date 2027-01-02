@@ -11,7 +11,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 **new** and **changed** strings are new since the last review; `reviewed` ones are unchanged. After a review,
 `python3 scripts/hebrew-review.py --mark-reviewed` makes the current texts the new baseline.
 
-971 Hebrew strings; 596 new since the last review (481 new, 115 changed).
+1003 Hebrew strings; 628 new since the last review (513 new, 115 changed).
 
 ## Contents
 
@@ -23,7 +23,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 - [Swipe review](#swipe-review) (24, 17 new since last review)
 - [Similar photos](#similar-photos) (57, 57 new since last review)
 - [Downloads](#downloads) (42, 42 new since last review)
-- [Move to backup and restore](#move-to-backup-and-restore) (242, 140 new since last review)
+- [Move to backup and restore](#move-to-backup-and-restore) (243, 141 new since last review)
 - [Trash](#trash) (54, 27 new since last review)
 - [Apps](#apps) (34, 7 new since last review)
 - [Settings](#settings) (61, 39 new since last review)
@@ -32,7 +32,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 - [Notifications](#notifications) (7, 5 new since last review)
 - [Device check (test builds)](#device-check-test-builds) (9, 1 new since last review)
 - [Launcher shortcuts](#launcher-shortcuts) (6, 6 new since last review)
-- [Other](#other) (61, 61 new since last review)
+- [Other](#other) (92, 92 new since last review)
 - [Explanations (why / if deleted)](#explanations-why--if-deleted) (96, 16 new since last review)
 - [Not used in code](#not-used-in-code) (2, 2 new since last review)
 
@@ -101,7 +101,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `cloned_hidden_button` | Open phone settings | לפתוח את הגדרות הטלפון |  | reviewed |
 | `cloned_hidden_title` | Cloned apps | אפליקציות משוכפלות |  | reviewed |
 | `debug_toggle_rtl` | Debug: flip layout direction | דיבאג: להפוך את כיוון המסך |  | **changed** (new since last review) |
-| `file_count` | [one] %s file / [other] %s files | [one] קובץ אחד / [two] %s קבצים / [other] %s קבצים | Clean now, Review (categories, groups, item preview), Downloads, Move to backup and restore, Trash, Help, history and About | reviewed |
+| `file_count` | [one] %s file / [other] %s files | [one] קובץ אחד / [two] %s קבצים / [other] %s קבצים | Clean now, Review (categories, groups, item preview), Downloads, Move to backup and restore, Trash, Help, history and About, Other | reviewed |
 | `home_all_clean` | All clean ✓ | הכול נקי ✓ |  | **new** (new since last review) |
 | `home_big_win_backup` | The most space comes from backing up your photos: %1$s | הכי הרבה מקום יתפנה מגיבוי התמונות: %1$s |  | **new** (new since last review) |
 | `home_big_win_backup_button` | Back up photos | לגבות תמונות | Review (categories, groups, item preview), Other | **new** (new since last review) |
@@ -420,6 +420,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `grid_no_match` | No file matches this search. | אין קובץ שמתאים לחיפוש. | Trash | **new** (new since last review) |
 | `grid_show_grid` | Show as pictures | להציג כתמונות | Trash | **new** (new since last review) |
 | `grid_show_months` | Show by month | להציג לפי חודשים |  | **new** (new since last review) |
+| `guide_trial_running` | Practising a restore… | מתרגל שחזור… | Other | **new** (new since last review) |
 | `move_age_12` | More than a year old | מלפני יותר משנה |  | reviewed |
 | `move_age_6` | More than 6 months old | מלפני יותר מחצי שנה |  | reviewed |
 | `move_age_all` | Everything | הכול |  | reviewed |
@@ -948,6 +949,37 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `battery_steps_vivo` | Settings › Battery › Background power consumption management › KeepClear: choose "Allow". ⏎ In Recents, lock KeepClear's card so it isn't closed. | הגדרות › סוללה › ניהול צריכת חשמל ברקע › KeepClear: לבחור „לאפשר”. ⏎ במסך האפליקציות האחרונות: לנעול את הכרטיס של KeepClear כדי שלא ייסגר. |  | **new** (new since last review) |
 | `battery_steps_xiaomi` | Settings › Apps › Manage apps › KeepClear › Battery saver: choose "No restrictions". ⏎ In the same place, turn on "Autostart". ⏎ In Recents, lock KeepClear's card so it isn't closed. | הגדרות › אפליקציות › ניהול אפליקציות › KeepClear › חיסכון בסוללה: לבחור „ללא הגבלות”. ⏎ באותו מקום: להפעיל את „הפעלה אוטומטית”. ⏎ במסך האפליקציות האחרונות: לנעול את הכרטיס של KeepClear כדי שלא ייסגר. |  | **new** (new since last review) |
 | `check_reminder_text` | 3 months since the last check — connect the USB drive for another check | עברו 3 חודשים מהבדיקה האחרונה — לחבר את הדיסק און קי לבדיקה חוזרת |  | **new** (new since last review) |
+| `guide_cant` | Not possible here | לא אפשרי כאן |  | **new** (new since last review) |
+| `guide_check` | Copies checked a second time | העותקים נבדקו פעם שנייה |  | **new** (new since last review) |
+| `guide_check_cant` | This place can't be read again reliably, so the originals stay on the phone. | אי אפשר לקרוא שוב מהמקום הזה באופן אמין, ולכן המקור נשאר בטלפון. |  | **new** (new since last review) |
+| `guide_check_guest` | KeepClear connects to this computer without a name and password, so it only copies. The originals stay on the phone. | KeepClear מתחבר למחשב הזה בלי שם וסיסמה, ולכן הוא רק מעתיק. המקור נשאר בטלפון. |  | **new** (new since last review) |
+| `guide_check_how` | Every copy is read again and compared. Until then the originals stay on the phone. | כל עותק נקרא שוב ומושווה. עד אז המקור נשאר בטלפון. |  | **new** (new since last review) |
+| `guide_check_now` | Check backup | לבדוק את הגיבוי |  | **new** (new since last review) |
+| `guide_copy` | Files copied | הקבצים הועתקו |  | **new** (new since last review) |
+| `guide_copy_how` | Choose what to back up above. KeepClear first checks that there is room, and never replaces a file that is already there. | למעלה בוחרים מה לגבות. KeepClear בודק קודם שיש מקום, ואף פעם לא מחליף קובץ שכבר נמצא שם. |  | **new** (new since last review) |
+| `guide_copy_partial` | Some files weren't copied. They are listed in the summary above and stay on the phone. | חלק מהקבצים לא הועתקו. הם מופיעים בסיכום למעלה ונשארים בטלפון. |  | **new** (new since last review) |
+| `guide_copy_stopped` | Not finished. What was copied stays there, and the backup goes on from the same file. | לא הסתיים. מה שהועתק נשאר שם, והגיבוי ממשיך מאותו קובץ. |  | **new** (new since last review) |
+| `guide_done` | Done | בוצע |  | **new** (new since last review) |
+| `guide_later` | Later | בהמשך |  | **new** (new since last review) |
+| `guide_next` | Next step | השלב הבא |  | **new** (new since last review) |
+| `guide_place` | A place for the backup | מקום לגיבוי |  | **new** (new since last review) |
+| `guide_place_how` | A USB drive, or a computer at home over Wi-Fi. | דיסק און קי, או מחשב בבית דרך ה-Wi-Fi. |  | **new** (new since last review) |
+| `guide_problem` | Needs attention | דורש טיפול |  | **new** (new since last review) |
+| `guide_set_up` | Set up a place at home | להגדיר מקום בבית |  | **new** (new since last review) |
+| `guide_stop` | Stop | לעצור |  | **new** (new since last review) |
+| `guide_title` | Can you rely on your backup? | אפשר לסמוך על הגיבוי? |  | **new** (new since last review) |
+| `guide_trial` | A practice restore | תרגול שחזור |  | **new** (new since last review) |
+| `guide_trial_cant` | What comes back from this place may not be what is really stored there, so practising would prove nothing. | מה שחוזר מהמקום הזה הוא לא בהכרח מה ששמור בו, ולכן תרגול לא יוכיח כלום. |  | **new** (new since last review) |
+| `guide_trial_failed` | %1$s of %2$s files didn't come back as they were. Keep the originals and check the whole backup. | %1$s מתוך %2$s קבצים לא חזרו כמו שהיו. כדאי להשאיר את המקור ולבדוק את כל הגיבוי. |  | **new** (new since last review) |
+| `guide_trial_how` | KeepClear restores up to 3 files to its own storage, compares them with the originals' record and removes them again. Your own files don't change. | KeepClear משחזר עד 3 קבצים לאחסון שלו, משווה אותם לרישום של המקור ומסיר אותם. הקבצים שלכם לא משתנים. |  | **new** (new since last review) |
+| `guide_trial_interrupted` | The connection was lost in the middle, so nothing is known yet. Nothing was changed. | החיבור נותק באמצע, ולכן עדיין לא ידוע. שום דבר לא השתנה. |  | **new** (new since last review) |
+| `guide_trial_no_backup` | There is no KeepClear backup in this place to practise with. | אין במקום הזה גיבוי של KeepClear שאפשר לתרגל עליו. |  | **new** (new since last review) |
+| `guide_trial_no_room` | There is too little free space on the phone to practise. | אין בטלפון מספיק מקום פנוי לתרגול. |  | **new** (new since last review) |
+| `guide_trial_not_there` | This backup's place doesn't answer. Connect the drive, or check that the computer is on and on the same Wi-Fi. | המקום של הגיבוי לא עונה. צריך לחבר את הדיסק און קי, או לבדוק שהמחשב דולק ומחובר לאותו Wi-Fi. |  | **new** (new since last review) |
+| `guide_trial_passed` | %1$s files came back exactly as they were · %2$s. This speaks for these files only. | %1$s קבצים חזרו בדיוק כמו שהיו · %2$s. זה נכון רק לקבצים האלה. |  | **new** (new since last review) |
+| `guide_trial_phone` | The phone couldn't read or write a practice file, so nothing is known about the backup. | הטלפון לא הצליח לקרוא או לכתוב קובץ לתרגול, ולכן לא ידוע כלום על הגיבוי. |  | **new** (new since last review) |
+| `guide_try` | Practise a restore | לתרגל שחזור |  | **new** (new since last review) |
+| `guide_try_again` | Practise again | לתרגל שוב |  | **new** (new since last review) |
 | `look_setting` | Check once a day what's new | לבדוק פעם ביום מה חדש |  | **new** (new since last review) |
 | `look_setting_body` | While the phone charges, KeepClear checks in the background what is new in Downloads. It reads only names, sizes and dates. It never deletes, moves or sends anything. | כשהטלפון בטעינה, KeepClear בודק ברקע מה חדש בהורדות. הוא קורא רק שמות, גדלים ותאריכים. הוא אף פעם לא מוחק, לא מעביר ולא שולח שום דבר. |  | **new** (new since last review) |
 | `manage_space_body` | KeepClear keeps a list of what is in the trash, so it can restore each file to its place. Android's "Clear storage" would erase that list and leave the files with no way back, so KeepClear shows this screen instead. ⏎  ⏎ To free up the trash's space, open it and tap "Empty the trash". KeepClear asks first. ⏎  ⏎ If you uninstall KeepClear, Android asks whether to keep its data. Keep it if you may install KeepClear again: the trash list and your settings stay. | KeepClear שומר רשימה של מה שבסל המחזור, כדי לשחזר כל קובץ למקום שלו. „ניקוי האחסון” של אנדרואיד היה מוחק את הרשימה ומשאיר את הקבצים בלי דרך לשחזר אותם, ולכן KeepClear מציג את המסך הזה במקומו. ⏎  ⏎ כדי לפנות את המקום שהסל תופס, פותחים אותו ולוחצים „לרוקן את הסל”. KeepClear שואל קודם. ⏎  ⏎ כשמסירים את KeepClear, אנדרואיד שואל אם לשמור את הנתונים שלו. כדאי לשמור אם אולי תתקינו את KeepClear שוב: רשימת הסל וההגדרות נשארות. |  | **new** (new since last review) |

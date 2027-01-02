@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.tomerar.keepclear.core.storage
 
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import java.io.ByteArrayOutputStream
@@ -381,7 +383,9 @@ class FakeStorageGateway(
     private fun volumeOf(path: String): Volume? =
         volumes.values.filter { path == it.root || path.startsWith(it.root + "/") }.maxByOrNull { it.root.length }
 
-    private fun guard(op: Op, p: KPath.Local) {
+    private suspend fun guard(op: Op, p: KPath.Local) {
+        // As the real one (`withContext`): a cancelled coroutine gets nothing done, clean-up included.
+        currentCoroutineContext().ensureActive()
         beforeOp?.invoke(op, p)
         synchronized(lock) {
             volumeOf(p.absolute)?.let { if (it.root in disconnected) throw StorageException.Disconnected(p) }

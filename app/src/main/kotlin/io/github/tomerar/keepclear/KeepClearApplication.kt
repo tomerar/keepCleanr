@@ -79,6 +79,16 @@ class KeepClearApplication : Application() {
 
     val backgroundLook by lazy { BackgroundLook(this) }
 
+    /** S8a: what the last trial restore found. */
+    val trials by lazy {
+        MainThreadPolicy.settings { TrialStore(getSharedPreferences("backup-trial", MODE_PRIVATE)) }
+    }
+
+    /** S8a: free space where the practice copies go, KeepClear's own storage; tests give a number. */
+    internal var trialSpace: () -> io.github.tomerar.keepclear.engine.restore.Space? = {
+        measurePhoneSpace(this, cacheDir.absolutePath)
+    }
+
     /** Tests only: WorkManager is not there. */
     internal var schedule: (String, Boolean) -> Unit = { name, on -> MaintenanceWork.schedule(this, name, on) }
 

@@ -111,4 +111,37 @@
         <item quantity="other">%1$s הורדות חדשות מחכות לכם · %2$s.</item>
     </plurals>
     <string name="summary_goal">חסרים %1$s ליעד שבחרתם.</string>
+
+    <string name="guide_title">אפשר לסמוך על הגיבוי?</string>
+    <string name="guide_done">בוצע</string>
+    <string name="guide_next">השלב הבא</string>
+    <string name="guide_later">בהמשך</string>
+    <string name="guide_problem">דורש טיפול</string>
+    <string name="guide_cant">לא אפשרי כאן</string>
+    <string name="guide_place">מקום לגיבוי</string>
+    <string name="guide_place_how">דיסק און קי, או מחשב בבית דרך ה-Wi-Fi.</string>
+    <string name="guide_copy">הקבצים הועתקו</string>
+    <string name="guide_copy_how">למעלה בוחרים מה לגבות. KeepClear בודק קודם שיש מקום, ואף פעם לא מחליף קובץ שכבר נמצא שם.</string>
+    <string name="guide_copy_stopped">לא הסתיים. מה שהועתק נשאר שם, והגיבוי ממשיך מאותו קובץ.</string>
+    <string name="guide_copy_partial">חלק מהקבצים לא הועתקו. הם מופיעים בסיכום למעלה ונשארים בטלפון.</string>
+    <string name="guide_check">העותקים נבדקו פעם שנייה</string>
+    <string name="guide_check_how">כל עותק נקרא שוב ומושווה. עד אז המקור נשאר בטלפון.</string>
+    <string name="guide_check_guest">KeepClear מתחבר למחשב הזה בלי שם וסיסמה, ולכן הוא רק מעתיק. המקור נשאר בטלפון.</string>
+    <string name="guide_check_cant">אי אפשר לקרוא שוב מהמקום הזה באופן אמין, ולכן המקור נשאר בטלפון.</string>
+    <string name="guide_trial">תרגול שחזור</string>
+    <string name="guide_trial_how">KeepClear משחזר עד 3 קבצים לאחסון שלו, משווה אותם לרישום של המקור ומסיר אותם. הקבצים שלכם לא משתנים.</string>
+    <string name="guide_trial_cant">מה שחוזר מהמקום הזה הוא לא בהכרח מה ששמור בו, ולכן תרגול לא יוכיח כלום.</string>
+    <string name="guide_trial_passed">%1$s קבצים חזרו בדיוק כמו שהיו · %2$s. זה נכון רק לקבצים האלה.</string>
+    <string name="guide_trial_failed">%1$s מתוך %2$s קבצים לא חזרו כמו שהיו. כדאי להשאיר את המקור ולבדוק את כל הגיבוי.</string>
+    <string name="guide_trial_running">מתרגל שחזור…</string>
+    <string name="guide_trial_not_there">המקום של הגיבוי לא עונה. צריך לחבר את הדיסק און קי, או לבדוק שהמחשב דולק ומחובר לאותו Wi-Fi.</string>
+    <string name="guide_trial_interrupted">החיבור נותק באמצע, ולכן עדיין לא ידוע. שום דבר לא השתנה.</string>
+    <string name="guide_trial_no_backup">אין במקום הזה גיבוי של KeepClear שאפשר לתרגל עליו.</string>
+    <string name="guide_trial_no_room">אין בטלפון מספיק מקום פנוי לתרגול.</string>
+    <string name="guide_trial_phone">הטלפון לא הצליח לקרוא או לכתוב קובץ לתרגול, ולכן לא ידוע כלום על הגיבוי.</string>
+    <string name="guide_set_up">להגדיר מקום בבית</string>
+    <string name="guide_check_now">לבדוק את הגיבוי</string>
+    <string name="guide_try">לתרגל שחזור</string>
+    <string name="guide_try_again">לתרגל שוב</string>
+    <string name="guide_stop">לעצור</string>
 </resources>

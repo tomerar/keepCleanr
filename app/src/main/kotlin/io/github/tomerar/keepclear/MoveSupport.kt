@@ -35,7 +35,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 /** E3: work that runs in the foreground service besides copying (MOVE-10, MOVE-15, MOVE-17). */
-enum class TaskKind { FREE, CHECK, RESTORE }
+enum class TaskKind {
+    FREE,
+    CHECK,
+    RESTORE,
+
+    /** Maintenance S8a: a few files restored into KeepClear's own storage, checked and removed again. */
+    TRIAL,
+}
 
 /** A running [TaskKind] and how far it got (files done of total; 0 of 0 while it prepares). */
 data class TaskProgress(
@@ -68,6 +75,7 @@ data class TaskResults(
     val freeResult: FreeResult? = null,
     /** A restore's [RestoreStep.Running] or [RestoreStep.Done]; null when no restore ran since the flow closed. */
     val restore: RestoreStep? = null,
+    val trial: TrialUi? = null,
 )
 
 /** App-wide MOVE state: which job runs now, for the UI and the notification (MOVE-11/12). */
@@ -604,6 +612,7 @@ object MoveNotifications {
                     when (kind) {
                         TaskKind.FREE -> R.string.task_notification_free
                         TaskKind.CHECK -> R.string.task_notification_check
+                        TaskKind.TRIAL -> R.string.guide_trial_running
                         TaskKind.RESTORE, null -> R.string.task_notification_restore
                     },
                 ),

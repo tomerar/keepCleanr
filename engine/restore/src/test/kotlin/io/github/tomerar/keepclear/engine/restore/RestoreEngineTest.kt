@@ -20,6 +20,8 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldStartWith
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 
@@ -213,6 +215,24 @@ class RestoreEngineTest {
             report.restored shouldHaveSize 3
             fake.files(phone).filter { ".kc-restore-" in it }.shouldBeEmpty()
         }
+
+    @Test
+    fun `a stopped restore leaves no unfinished file among the photos (S8a)`(): Unit = runBlocking {
+        val catalog = engine().catalog(backUpAndLoseOriginals())!!
+        // Stopped while the second file is read from the drive, and then while it is read again on the phone.
+        for (root in listOf(usb, phone)) {
+            val job = launch(start = CoroutineStart.LAZY) { engine().restore(catalog) }
+            var reads = 0
+            fake.onReadProgress = { path, _ -> if (path.toString().startsWith("$root/") && ++reads > 2) job.cancel() }
+            job.join()
+            fake.onReadProgress = null
+            job.isCancelled shouldBe true
+            fake.files(phone).filter { ".kc-restore-" in it }.shouldBeEmpty()
+        }
+        // What came back before the stop is whole, and the next restore brings the rest.
+        engine().restore(catalog).let { it.restored.size + it.alreadyThere } shouldBe items.size
+        originals.forEach { (path, bytes) -> fake.readAllBytes(path).toList() shouldBe bytes }
+    }
 
     // ------------------------------------------------------------------ D1: never fill the phone
 
