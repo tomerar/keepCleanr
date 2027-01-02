@@ -59,6 +59,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) {
             handleRecheck(intent)
             handleShortcut(intent)
+            handleSummary(intent)
         }
         setContent {
             KeepClearTheme {
@@ -195,6 +196,8 @@ class MainActivity : ComponentActivity() {
                 val networkHost by app.networkDrives.hostState.collectAsStateWithLifecycle()
                 val choices by app.userChoices.state.collectAsStateWithLifecycle()
                 var reminderOn by androidx.compose.runtime.remember { mutableStateOf(app.reminderPrefs.enabled) }
+                var lookOn by remember { mutableStateOf(app.maintenance.lookInBackground) }
+                var summaryOn by remember { mutableStateOf(app.maintenance.weeklySummary) }
                 var checkReminderOn by androidx.compose.runtime.remember {
                     mutableStateOf(app.checkReminderPrefs.enabled)
                 }
@@ -330,6 +333,18 @@ class MainActivity : ComponentActivity() {
                                 checkReminderOn = on
                                 CheckReminder.schedule(this@MainActivity, on)
                             },
+                            maintenance = MaintenanceSettings(
+                                lookOn = lookOn,
+                                onLook = { on ->
+                                    lookOn = on
+                                    app.setBackgroundLook(on)
+                                },
+                                summaryOn = summaryOn,
+                                onSummary = { on ->
+                                    summaryOn = on
+                                    app.setWeeklySummary(on)
+                                },
+                            ),
                             // F2: explained first in Settings; allowed() is always true below Android 13.
                             needsNotificationPermission = !MoveNotifications.allowed(this@MainActivity),
                             onAskNotifications = { answer ->
@@ -626,7 +641,7 @@ class MainActivity : ComponentActivity() {
                                     onTrim = vm::trimCaches,
                                     onOneByOne = { openOneByOne(vm) },
                                     onOpenBackup = { vm.selectTab(Tab.BACKUP) },
-                                    onOpenDownloads = { vm.open(Screen.Downloads) },
+                                    onOpenDownloads = vm::openDownloads,
                                     onOpenSpace = { vm.open(Screen.Space) },
                                     onClean = vm::clean,
                                     onUndo = vm::undo,
@@ -779,6 +794,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         handleRecheck(intent)
         handleShortcut(intent)
+        handleSummary(intent)
     }
 
     /** Owner brief H3 item 7: a launcher shortcut opens its screen, nothing else ([ShortcutNavigator]). */
@@ -858,6 +874,13 @@ class MainActivity : ComponentActivity() {
         val provider = androidx.lifecycle.ViewModelProvider(this)
         provider[HomeViewModel::class.java].selectTab(Tab.BACKUP)
         provider[MoveViewModel::class.java].offerRecheck(jobId)
+    }
+
+    /** Maintenance S7: the weekly summary was tapped. It opens the list and nothing else. */
+    private fun handleSummary(intent: Intent?) {
+        if (intent?.getBooleanExtra(WeeklySummary.EXTRA_DOWNLOADS, false) != true) return
+        intent.removeExtra(WeeklySummary.EXTRA_DOWNLOADS)
+        androidx.lifecycle.ViewModelProvider(this)[HomeViewModel::class.java].openDownloads()
     }
 
     /** MOVE-13: share a receipt as plain text. */

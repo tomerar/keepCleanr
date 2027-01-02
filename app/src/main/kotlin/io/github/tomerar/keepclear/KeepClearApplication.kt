@@ -69,6 +69,32 @@ class KeepClearApplication : Application() {
         MainThreadPolicy.settings { MaintenancePrefs(getSharedPreferences("maintenance", MODE_PRIVATE)) }
     }
 
+    /** Maintenance S7: the two opt-ins (both off by default) and what the weekly summary needs. */
+    val maintenance by lazy {
+        MainThreadPolicy.settings { MaintenanceSwitches(getSharedPreferences("maintenance-work", MODE_PRIVATE)) }
+    }
+
+    /** S9: the user's scan and the background look never read at the same time. */
+    internal val refreshTurn = RefreshTurn()
+
+    val backgroundLook by lazy { BackgroundLook(this) }
+
+    /** Tests only: WorkManager is not there. */
+    internal var schedule: (String, Boolean) -> Unit = { name, on -> MaintenanceWork.schedule(this, name, on) }
+
+    /** Off means off from this moment: a look that is running ends and saves nothing. */
+    fun setBackgroundLook(on: Boolean) {
+        maintenance.lookInBackground = on
+        schedule(MaintenanceWork.LOOK, on)
+        if (!on) moveController.scope.launch { backgroundLook.stop() }
+    }
+
+    fun setWeeklySummary(on: Boolean) {
+        maintenance.weeklySummary = on
+        schedule(MaintenanceWork.SUMMARY, on)
+        if (!on) WeeklySummary.dismiss(this)
+    }
+
     val fileGateway by lazy { FileGateway() }
 
     /**

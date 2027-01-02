@@ -168,6 +168,12 @@ Decisions C187–C193 in [progress.md](../progress.md). Nothing here is on the d
 - **The direction** is a sentence below the chart, or the reason why there is none.
 - **Clearing the measurements** asks first and is red, because those numbers are gone for good. The goal, the files and "What KeepClear did" stay.
 
+### S7 (2027-01-01): The daily look and the weekly summary (maintenance; SCAN-10, SET-4, SET-5)
+
+- **Settings**, below the two reminders: "Check once a day what's new" / „לבדוק פעם ביום מה חדש” and "Weekly summary" / „סיכום שבועי”. Both off. Each says in two sentences what it does and what it never does.
+- **The notification**: "6 new downloads wait for you · 1.3 GB." / „6 הורדות חדשות מחכות לכם · 1.3GB.”, and with a goal also what is missing. A tap opens the Downloads screen and nothing else.
+- Nothing on Home changes, except that "last checked" can be later than the user's last visit.
+
 ## 1. First launch & onboarding (ONB-1…3)
 
 ### 1.1 Intro (3 pages, skippable)

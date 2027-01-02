@@ -127,6 +127,8 @@ class SettingsActions(
     /** Owner brief H1 item 11: "Remind me to check the backup" (off by default). */
     val checkReminderOn: Boolean = false,
     val onCheckReminder: (Boolean) -> Unit = {},
+    /** Maintenance S7: the daily background look and the weekly summary. */
+    val maintenance: MaintenanceSettings = MaintenanceSettings(),
     /** F2: Android 13+ asks before showing notifications; the reminder explains first, then asks. */
     val needsNotificationPermission: Boolean = false,
     /** Asks Android for the notification permission and reports whether it was granted. */
@@ -332,6 +334,10 @@ fun SettingsScreen(
                     )
                 }
             }
+            MaintenanceCards(
+                actions.maintenance,
+                onAsk = actions.onAskNotifications.takeIf { actions.needsNotificationPermission },
+            )
             val keepLabel = stringResource(R.string.settings_keep_originals)
             KcCard(Modifier.testTag("keepOriginals")) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

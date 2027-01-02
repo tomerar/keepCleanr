@@ -446,6 +446,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         evidence = emptyMap()
         lastRefresh = null
         _state.update { AccessChange.hideResults(it) }
+        viewModelScope.launch(Dispatchers.IO) { runCatching { WeeklySummary.forget(app) } }
     }
 
     /** How the refresh behind the shown result ended, and whether it read everything. */
@@ -458,54 +459,60 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         // M12b: without All files access, granted folders (WhatsApp's) are walked at their real paths.
         val persist = s.spaceMode.persistScanResults
         scanJob = viewModelScope.launch {
-            // D5: never the backup drives or KeepClear's backup folders.
-            val excluded = backupScanExclusions(app)
-            val roots =
-                ScanRoots.of(s.allFiles == true, app.volumeRoots(), s.cloned.readable, s.grantedFolders, excluded)
-            _state.update { it.copy(scan = ScanState.Running(0, 0)) }
-            val selected = if (onlySelected(s)) SelectedPhotos.visible(app.mediaCatalog) else null
-            // LOW-3/LOW-4: a database write failure (e.g. disk full) never stops the refresh; it goes on in memory and
-            // the result is shown as incomplete. What is shown always comes from what was read, never from the store.
-            val runItems = mutableListOf<ScanItem>()
-            var report: RefreshReport? = null
-            val started = android.os.SystemClock.elapsedRealtime()
-            // E1: the reading itself runs off the main thread; only its events arrive here.
-            homeRefresher(app, excluded, persist).refresh(roots).flowOn(Dispatchers.IO).collect { event ->
-                when (event) {
-                    is ScanEvent.Batch -> {
-                        runItems += event.items
-                    }
+            // S7, S9: the user's own scan goes first. A background look ends here, saving nothing, and none starts
+            // before this is over.
+            app.refreshTurn.scan { scanNow(s, persist) }
+        }
+    }
 
-                    is ScanEvent.Progress -> {
-                        _state.update { it.copy(scan = ScanState.Running(event.files, event.bytes)) }
-                    }
+    private suspend fun scanNow(s: HomeUiState, persist: Boolean) {
+        // D5: never the backup drives or KeepClear's backup folders.
+        val excluded = backupScanExclusions(app)
+        val roots =
+            ScanRoots.of(s.allFiles == true, app.volumeRoots(), s.cloned.readable, s.grantedFolders, excluded)
+        _state.update { it.copy(scan = ScanState.Running(0, 0)) }
+        val selected = if (onlySelected(s)) SelectedPhotos.visible(app.mediaCatalog) else null
+        // LOW-3/LOW-4: a database write failure (e.g. disk full) never stops the refresh; it goes on in memory and
+        // the result is shown as incomplete. What is shown always comes from what was read, never from the store.
+        val runItems = mutableListOf<ScanItem>()
+        var report: RefreshReport? = null
+        val started = android.os.SystemClock.elapsedRealtime()
+        // E1: the reading itself runs off the main thread; only its events arrive here.
+        homeRefresher(app, excluded, persist).refresh(roots).flowOn(Dispatchers.IO).collect { event ->
+            when (event) {
+                is ScanEvent.Batch -> {
+                    runItems += event.items
+                }
 
-                    is ScanEvent.Refreshed -> {
-                        report = event.report
-                        val millis = android.os.SystemClock.elapsedRealtime() - started
-                        android.util.Log.i("KeepClear-Refresh", RefreshLog.line(event.report, millis))
-                    }
+                is ScanEvent.Progress -> {
+                    _state.update { it.copy(scan = ScanState.Running(event.files, event.bytes)) }
+                }
 
-                    is ScanEvent.Done -> {
-                        // E13: a cancelled scan never reports itself as done.
-                        kotlinx.coroutines.currentCoroutineContext().ensureActive()
-                        if (report?.outcome == RefreshReport.Outcome.ACCESS_CHANGED) {
-                            startOver()
-                        } else {
-                            accessRestarts = 0
-                            selectedShown = selected
-                            _state.update { it.copy(scan = ScanState.Done(event.files, event.bytes, event.complete)) }
-                            lastRefresh = report to event.complete
-                            if (report?.outcome == RefreshReport.Outcome.PUBLISHED) published(event.complete)
-                            classify(runItems.toList())
-                        }
-                    }
+                is ScanEvent.Refreshed -> {
+                    report = event.report
+                    val millis = android.os.SystemClock.elapsedRealtime() - started
+                    android.util.Log.i("KeepClear-Refresh", RefreshLog.line(event.report, millis))
+                }
 
-                    is ScanEvent.MediaUnavailable, is ScanEvent.Unreadable, is ScanEvent.VolumeLost,
-                    is ScanEvent.RootWalked,
-                    -> {
-                        // Listed per directory from M5 on; the summary only needs counts, and Done says "incomplete".
+                is ScanEvent.Done -> {
+                    // E13: a cancelled scan never reports itself as done.
+                    kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                    if (report?.outcome == RefreshReport.Outcome.ACCESS_CHANGED) {
+                        startOver()
+                    } else {
+                        accessRestarts = 0
+                        selectedShown = selected
+                        _state.update { it.copy(scan = ScanState.Done(event.files, event.bytes, event.complete)) }
+                        lastRefresh = report to event.complete
+                        if (report?.outcome == RefreshReport.Outcome.PUBLISHED) published(event.complete)
+                        classify(runItems.toList())
                     }
+                }
+
+                is ScanEvent.MediaUnavailable, is ScanEvent.Unreadable, is ScanEvent.VolumeLost,
+                is ScanEvent.RootWalked,
+                -> {
+                    // Listed per directory from M5 on; the summary only needs counts, and Done says "incomplete".
                 }
             }
         }
@@ -576,6 +583,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         withContext(Dispatchers.IO) {
             runCatching { app.reminderPrefs.lastJunkBytes = summary.phoneTotal(Category.SAFE).bytes }
         }
+        rememberWaiting(downloads)
     }
 
     /** S5: what of [summary] waits in Downloads. Without the saved evidence nothing is called new. */
@@ -594,6 +602,18 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         )
     }
 
+    /** S7: counts for the weekly summary; of a scan that didn't finish there is nothing to say. */
+    private suspend fun rememberWaiting(downloads: DownloadsUi) {
+        if (!downloads.upToDate) return
+        // The access it was read with, not the one there is by now.
+        val scope = lastRefresh?.first?.scope ?: return
+        withContext(Dispatchers.IO) {
+            runCatching {
+                WeeklySummary.remember(app, WaitingFacts.of(downloads.review, scope, System.currentTimeMillis()))
+            }
+        }
+    }
+
     /** Works the download lists out again for the summary shown at the end, not for one replaced meanwhile. */
     private suspend fun recomputeDownloads() {
         while (true) {
@@ -601,6 +621,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             val downloads = downloadsOf(summary)
             if (_state.value.summary !== summary) continue
             _state.update { Downloads.closeEmptyGroups(it.copy(downloads = downloads)) }
+            rememberWaiting(downloads)
             return
         }
     }
@@ -1194,6 +1215,12 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
      * second tap on the same thing (a double tap) doesn't open it twice. F1b: a tab's root switches to that tab.
      */
     fun open(screen: Screen) = _state.update { Nav.open(it, screen) }
+
+    /** From Home or from the weekly summary; the summary doesn't repeat what was seen here (S7). */
+    fun openDownloads() {
+        _state.update { Nav.open(Nav.selectTab(it, Tab.FREE), Screen.Downloads) }
+        viewModelScope.launch(Dispatchers.IO) { runCatching { WeeklySummary.seen(app, System.currentTimeMillis()) } }
+    }
 
     /** E4: leaving a group with Back ends its selection; at a tab's root Back goes to the first tab ([Nav.back]). */
     fun back() = _state.update { Nav.back(it) }

@@ -11,7 +11,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 **new** and **changed** strings are new since the last review; `reviewed` ones are unchanged. After a review,
 `python3 scripts/hebrew-review.py --mark-reviewed` makes the current texts the new baseline.
 
-964 Hebrew strings; 589 new since the last review (474 new, 115 changed).
+971 Hebrew strings; 596 new since the last review (481 new, 115 changed).
 
 ## Contents
 
@@ -29,10 +29,10 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 - [Settings](#settings) (61, 39 new since last review)
 - [Help, history and About](#help-history-and-about) (71, 71 new since last review)
 - [Nextcloud set-up (Settings › Advanced)](#nextcloud-set-up-settings--advanced) (25, 11 new since last review)
-- [Notifications](#notifications) (6, 4 new since last review)
+- [Notifications](#notifications) (7, 5 new since last review)
 - [Device check (test builds)](#device-check-test-builds) (9, 1 new since last review)
 - [Launcher shortcuts](#launcher-shortcuts) (6, 6 new since last review)
-- [Other](#other) (55, 55 new since last review)
+- [Other](#other) (61, 61 new since last review)
 - [Explanations (why / if deleted)](#explanations-why--if-deleted) (96, 16 new since last review)
 - [Not used in code](#not-used-in-code) (2, 2 new since last review)
 
@@ -906,6 +906,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `reminder_text` | %1$s free. Open KeepClear to see what can go. | %1$s פנויים. אפשר לפתוח את KeepClear כדי לראות מה אפשר לפנות. |  | reviewed |
 | `reminder_text_junk` | %1$s left free. You can free %2$s of files you don't need. | נשארו %1$s פנויים. אפשר לפנות %2$s של קבצים מיותרים. |  | **changed** (new since last review) |
 | `reminder_title` | Space is getting low | המקום בטלפון מתמלא |  | reviewed |
+| `summary_title` | Weekly summary | סיכום שבועי | Other | **new** (new since last review) |
 
 ## Device check (test builds)
 
@@ -947,6 +948,8 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `battery_steps_vivo` | Settings › Battery › Background power consumption management › KeepClear: choose "Allow". ⏎ In Recents, lock KeepClear's card so it isn't closed. | הגדרות › סוללה › ניהול צריכת חשמל ברקע › KeepClear: לבחור „לאפשר”. ⏎ במסך האפליקציות האחרונות: לנעול את הכרטיס של KeepClear כדי שלא ייסגר. |  | **new** (new since last review) |
 | `battery_steps_xiaomi` | Settings › Apps › Manage apps › KeepClear › Battery saver: choose "No restrictions". ⏎ In the same place, turn on "Autostart". ⏎ In Recents, lock KeepClear's card so it isn't closed. | הגדרות › אפליקציות › ניהול אפליקציות › KeepClear › חיסכון בסוללה: לבחור „ללא הגבלות”. ⏎ באותו מקום: להפעיל את „הפעלה אוטומטית”. ⏎ במסך האפליקציות האחרונות: לנעול את הכרטיס של KeepClear כדי שלא ייסגר. |  | **new** (new since last review) |
 | `check_reminder_text` | 3 months since the last check — connect the USB drive for another check | עברו 3 חודשים מהבדיקה האחרונה — לחבר את הדיסק און קי לבדיקה חוזרת |  | **new** (new since last review) |
+| `look_setting` | Check once a day what's new | לבדוק פעם ביום מה חדש |  | **new** (new since last review) |
+| `look_setting_body` | While the phone charges, KeepClear checks in the background what is new in Downloads. It reads only names, sizes and dates. It never deletes, moves or sends anything. | כשהטלפון בטעינה, KeepClear בודק ברקע מה חדש בהורדות. הוא קורא רק שמות, גדלים ותאריכים. הוא אף פעם לא מוחק, לא מעביר ולא שולח שום דבר. |  | **new** (new since last review) |
 | `manage_space_body` | KeepClear keeps a list of what is in the trash, so it can restore each file to its place. Android's "Clear storage" would erase that list and leave the files with no way back, so KeepClear shows this screen instead. ⏎  ⏎ To free up the trash's space, open it and tap "Empty the trash". KeepClear asks first. ⏎  ⏎ If you uninstall KeepClear, Android asks whether to keep its data. Keep it if you may install KeepClear again: the trash list and your settings stay. | KeepClear שומר רשימה של מה שבסל המחזור, כדי לשחזר כל קובץ למקום שלו. „ניקוי האחסון” של אנדרואיד היה מוחק את הרשימה ומשאיר את הקבצים בלי דרך לשחזר אותם, ולכן KeepClear מציג את המסך הזה במקומו. ⏎  ⏎ כדי לפנות את המקום שהסל תופס, פותחים אותו ולוחצים „לרוקן את הסל”. KeepClear שואל קודם. ⏎  ⏎ כשמסירים את KeepClear, אנדרואיד שואל אם לשמור את הנתונים שלו. כדאי לשמור אם אולי תתקינו את KeepClear שוב: רשימת הסל וההגדרות נשארות. |  | **new** (new since last review) |
 | `manage_space_close` | Close | לסגור |  | **new** (new since last review) |
 | `manage_space_open_trash` | Open the trash | לפתוח את סל המחזור |  | **new** (new since last review) |
@@ -961,7 +964,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `space_days_end` | Today | היום |  | **new** (new since last review) |
 | `space_days_first` | The first measurement is from today. A line shows after another day. | המדידה הראשונה היא מהיום. הקו יופיע אחרי יום נוסף. |  | **new** (new since last review) |
 | `space_days_goal` | The dashed line is your goal of %1$s. | הקו המקווקו הוא היעד שבחרתם: %1$s. |  | **new** (new since last review) |
-| `space_days_note` | Free space once a day, on days KeepClear was open. Other days stay empty. Everything on the phone changes it, not only KeepClear. | המקום הפנוי פעם ביום, בימים שבהם KeepClear היה פתוח. ימים אחרים נשארים ריקים. הכול בטלפון משפיע עליו, לא רק KeepClear. |  | **new** (new since last review) |
+| `space_days_note` | Free space once a day, on days KeepClear checked. Other days stay empty. Everything on the phone changes it, not only KeepClear. | המקום הפנוי פעם ביום, בימים שבהם KeepClear בדק. ימים אחרים נשארים ריקים. הכול בטלפון משפיע עליו, לא רק KeepClear. |  | **new** (new since last review) |
 | `space_days_range` | Lowest %1$s · highest %2$s | הכי מעט %1$s · הכי הרבה %2$s |  | **new** (new since last review) |
 | `space_days_spoken` | Free space from %1$s to %2$s. Lowest %3$s, highest %4$s, last %5$s. | המקום הפנוי מ-%1$s עד %2$s. הכי מעט %3$s, הכי הרבה %4$s, ובסוף %5$s. |  | **new** (new since last review) |
 | `space_days_start` | 30 days ago | לפני 30 יום |  | **new** (new since last review) |
@@ -990,6 +993,10 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 | `space_trend_goal_range` | At this pace it would drop to your goal in %1$s to %2$s days. This is an estimate. | בקצב הזה הוא ירד אל היעד בעוד %1$s עד %2$s ימים. זו הערכה. |  | **new** (new since last review) |
 | `space_trend_mixed` | Free space went up and down, so there is no estimate. | המקום הפנוי עלה וירד, ולכן אין הערכה. |  | **new** (new since last review) |
 | `space_trend_steady` | Free space is steady or growing. | המקום הפנוי יציב או גדל. |  | **new** (new since last review) |
+| `summary_goal` | %1$s missing to your goal. | חסרים %1$s ליעד שבחרתם. |  | **new** (new since last review) |
+| `summary_setting_body` | At most one notification a week, and never at night, when new downloads wait for you. | לכל היותר התראה אחת בשבוע, ואף פעם לא בלילה, כשהורדות חדשות מחכות לכם. |  | **new** (new since last review) |
+| `summary_setting_denied` | Android doesn't let KeepClear show notifications, so this stays off. | אנדרואיד לא מאפשר ל-KeepClear להציג התראות, ולכן זה נשאר כבוי. |  | **new** (new since last review) |
+| `summary_waiting` | [one] %1$s new download waits for you · %2$s. / [other] %1$s new downloads wait for you · %2$s. | [one] הורדה חדשה אחת מחכה לכם · %2$s. / [two] שתי הורדות חדשות מחכות לכם · %2$s. / [other] %1$s הורדות חדשות מחכות לכם · %2$s. |  | **new** (new since last review) |
 | `test_build_use_test_account` | This is a test build, and anyone can make an update for it. Use a test account here, not your real one. | זו גרסת ניסיון, וכל אחד יכול ליצור לה עדכון. כדאי להשתמש כאן בחשבון ניסיון, לא בחשבון האמיתי שלכם. |  | **new** (new since last review) |
 
 ## Explanations (why / if deleted)

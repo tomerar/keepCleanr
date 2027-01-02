@@ -28,6 +28,9 @@ object NotificationChannels {
     /** Owner brief H1 item 11: "Remind me to check the backup". */
     const val CHECK_REMINDER = "check-reminder"
 
+    /** Maintenance S7: the weekly summary of what waits in Downloads. */
+    const val SUMMARY = "weekly-summary"
+
     data class Channel(
         val id: String,
         @param:StringRes val name: Int,
@@ -39,6 +42,7 @@ object NotificationChannels {
         Channel(BACKUP_RESULTS, R.string.backup_results_channel, NotificationManager.IMPORTANCE_DEFAULT),
         Channel(SPACE, R.string.reminder_channel, NotificationManager.IMPORTANCE_LOW),
         Channel(CHECK_REMINDER, R.string.check_reminder_channel, NotificationManager.IMPORTANCE_LOW),
+        Channel(SUMMARY, R.string.summary_title, NotificationManager.IMPORTANCE_LOW),
     )
 
     /** Creates the channels, or renames them in [context]'s language (Android keeps the user's settings). */
@@ -50,6 +54,13 @@ object NotificationChannels {
         all.forEach { c ->
             nm.createNotificationChannel(NotificationChannel(c.id, named.getString(c.name), c.importance))
         }
+    }
+
+    /** False when Android would drop the notification: no permission, or KeepClear or this channel is turned off. */
+    fun shows(context: Context, id: String): Boolean {
+        val nm = context.getSystemService(NotificationManager::class.java) ?: return false
+        return MoveNotifications.allowed(context) && nm.areNotificationsEnabled() &&
+            nm.getNotificationChannel(id)?.importance != NotificationManager.IMPORTANCE_NONE
     }
 
     /** Android's settings page of one channel (Settings › Notifications rows). */

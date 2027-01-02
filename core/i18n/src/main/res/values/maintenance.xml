@@ -79,7 +79,7 @@
     <string name="space_days_start">30 days ago</string>
     <string name="space_days_end">Today</string>
     <string name="space_days_goal">The dashed line is your goal of %1$s.</string>
-    <string name="space_days_note">Free space once a day, on days KeepClear was open. Other days stay empty. Everything on the phone changes it, not only KeepClear.</string>
+    <string name="space_days_note">Free space once a day, on days KeepClear checked. Other days stay empty. Everything on the phone changes it, not only KeepClear.</string>
     <string name="space_days_first">The first measurement is from today. A line shows after another day.</string>
     <string name="space_days_spoken">Free space from %1$s to %2$s. Lowest %3$s, highest %4$s, last %5$s.</string>
     <string name="space_days_range">Lowest %1$s · highest %2$s</string>
@@ -95,4 +95,15 @@
     <string name="space_clear">Clear the measurements</string>
     <string name="space_clear_question">Clear the daily measurements?</string>
     <string name="space_clear_note">The daily numbers are deleted for good. Your goal and your files stay as they are.</string>
+
+    <string name="look_setting">Check once a day what\'s new</string>
+    <string name="look_setting_body">While the phone charges, KeepClear checks in the background what is new in Downloads. It reads only names, sizes and dates. It never deletes, moves or sends anything.</string>
+    <string name="summary_title">Weekly summary</string>
+    <string name="summary_setting_body">At most one notification a week, and never at night, when new downloads wait for you.</string>
+    <string name="summary_setting_denied">Android doesn\'t let KeepClear show notifications, so this stays off.</string>
+    <plurals name="summary_waiting">
+        <item quantity="one">%1$s new download waits for you · %2$s.</item>
+        <item quantity="other">%1$s new downloads wait for you · %2$s.</item>
+    </plurals>
+    <string name="summary_goal">%1$s missing to your goal.</string>
 </resources>

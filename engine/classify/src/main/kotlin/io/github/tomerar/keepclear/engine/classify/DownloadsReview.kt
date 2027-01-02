@@ -62,6 +62,8 @@ data class DownloadsReview(
     /** What the user put off, and when the first of it comes back. */
     val later: Total = Total(),
     val nextDueAt: Long? = null,
+    /** When the newest of what waits came to the review, or came back to it after "later"; null when nothing waits. */
+    val newestAt: Long? = null,
     /** The evidence behind every item above, by path. */
     val entries: Map<String, ReviewEntry> = emptyMap(),
 ) {
@@ -103,6 +105,7 @@ data class DownloadsReview(
             val entries = HashMap<String, ReviewEntry>()
             var later = Total()
             var nextDueAt: Long? = null
+            var newestAt: Long? = null
             for (item in summary.groups(Category.REVIEW).flatMap { it.items }) {
                 if (item.item.isTrashed || item.ruleId == AppContent.RULE_ID) continue
                 val version = ContentVersion.of(item.item)
@@ -111,6 +114,7 @@ data class DownloadsReview(
                 when {
                     ReviewLedger.isPending(entry, decision, now) -> {
                         pending += item
+                        newestAt = maxOf(newestAt ?: 0, entry.versionSeenAt, decision?.dueAt ?: 0)
                     }
 
                     decision?.kind == ReviewDecision.Kind.LATER -> {
@@ -135,6 +139,7 @@ data class DownloadsReview(
                 existing = group(EXISTING, existing),
                 later = later,
                 nextDueAt = nextDueAt,
+                newestAt = newestAt,
                 entries = entries,
             )
         }
