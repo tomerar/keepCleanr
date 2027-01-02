@@ -36,6 +36,7 @@ object CleanPlanner {
                 c.item.size,
                 c.item.mtimeMillis,
                 c.item.identity,
+                expectedSha256 = ev?.sha256,
                 duplicateGroup = group,
                 ruleId = c.ruleId,
                 witnesses = ev?.witnesses.orEmpty(),

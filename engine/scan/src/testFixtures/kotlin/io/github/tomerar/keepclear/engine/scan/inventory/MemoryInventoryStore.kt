@@ -6,7 +6,7 @@ package io.github.tomerar.keepclear.engine.scan.inventory
  * revision the run started from. [before] can throw at any call, to stop a refresh at every possible moment.
  */
 class MemoryInventoryStore : InventoryStore {
-    enum class Call { BEGIN, STATES, ROWS, KEYS, LEDGER, STAGE, PUBLISH, DISCARD }
+    enum class Call { BEGIN, STATES, ROWS, COUNT, KEYS, LEDGER, STAGE, UNSTAGE, PUBLISH, DISCARD }
 
     private class Stage(val upserts: MutableMap<Pair<SourceId, String>, InventoryRow?> = mutableMapOf())
 
@@ -41,14 +41,24 @@ class MemoryInventoryStore : InventoryStore {
 
     override suspend fun states() = on(Call.STATES).let { states }
 
-    override suspend fun rows(source: SourceId): Map<String, InventoryRow> =
-        on(Call.ROWS).let { rows[source]?.toMap().orEmpty() }
+    override suspend fun rows(source: SourceId, after: String?, limit: Int): List<InventoryRow> =
+        on(Call.ROWS).let { rows[source]?.after(after)?.values?.take(limit).orEmpty() }
+
+    override suspend fun count(source: SourceId) = on(Call.COUNT).let { rows[source]?.size ?: 0 }
 
     override suspend fun rows(source: SourceId, keys: List<String>): Map<String, InventoryRow> =
         on(Call.ROWS).let { rows[source]?.let { all -> keys.mapNotNull { all[it] }.associateBy { it.key } }.orEmpty() }
 
     override suspend fun keys(source: SourceId, after: String?, limit: Int): List<String> = on(Call.KEYS).let {
-        rows[source]?.let { if (after == null) it else it.tailMap(after, false) }?.keys?.take(limit).orEmpty()
+        rows[source]?.after(after)?.keys?.take(limit).orEmpty()
+    }
+
+    private fun java.util.TreeMap<String, InventoryRow>.after(key: String?) = if (key ==
+        null
+    ) {
+        this
+    } else {
+        tailMap(key, false)
     }
 
     override suspend fun ledger() = on(Call.LEDGER).let { ledger }
@@ -59,6 +69,11 @@ class MemoryInventoryStore : InventoryStore {
         delta.upserts.forEach { stage.upserts[source to it.key] = it }
         delta.removed.forEach { stage.upserts[source to it] = null }
         written += delta.upserts.size + delta.removed.size
+    }
+
+    override suspend fun unstage(run: InventoryRun, source: SourceId) {
+        on(Call.UNSTAGE)
+        stages[run.id]?.upserts?.keys?.removeAll { it.first == source }
     }
 
     override suspend fun publish(run: InventoryRun, states: List<SourceState>, ledger: LedgerDelta): Publication {

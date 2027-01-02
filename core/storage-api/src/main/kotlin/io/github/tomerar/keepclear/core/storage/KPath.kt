@@ -13,7 +13,7 @@ sealed interface KPath {
         init {
             require(absolute.startsWith("/")) { "Local path must be absolute: $absolute" }
             require(absolute == "/" || !absolute.endsWith("/")) { "No trailing slash: $absolute" }
-            require(absolute.split('/').none { it == "." || it == ".." }) { "No dot segments: $absolute" }
+            require(!hasDotSegment(absolute)) { "No dot segments: $absolute" }
             require(!absolute.contains("//")) { "No empty segments: $absolute" }
             require(!absolute.contains('\u0000')) { "No NUL: $absolute" }
         }
@@ -47,6 +47,24 @@ sealed interface KPath {
         /** A single path segment: non-empty, not `.`/`..`, no `/` or NUL, ≤ 255 UTF-8 bytes. */
         fun isValidName(name: String): Boolean =
             name.isNotEmpty() && name != "." && name != ".." && '/' !in name && '\u0000' !in name &&
-                name.toByteArray(Charsets.UTF_8).size <= 255
+                // A char is at most three bytes, so most names needn't be encoded to know.
+                (name.length * 3 <= MAX_NAME_BYTES || name.toByteArray(Charsets.UTF_8).size <= MAX_NAME_BYTES)
+
+        private const val MAX_NAME_BYTES = 255
+
+        /**
+         * Whether a segment of [path] is `.` or `..`. A scan asks this several times for every file on the phone, so
+         * it looks at the text in place instead of cutting it into one text per folder (S9).
+         */
+        private fun hasDotSegment(path: String): Boolean {
+            var start = 0
+            while (start <= path.length) {
+                val end = path.indexOf('/', start).let { if (it < 0) path.length else it }
+                val length = end - start
+                if (length in 1..2 && path[start] == '.' && path[end - 1] == '.') return true
+                start = end + 1
+            }
+            return false
+        }
     }
 }

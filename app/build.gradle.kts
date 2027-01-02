@@ -58,6 +58,8 @@ android {
     testOptions.unitTests.all { test ->
         listOf("KEEPCLEAR_NEXTCLOUD_URL", "KEEPCLEAR_NEXTCLOUD_USER", "KEEPCLEAR_NEXTCLOUD_PASSWORD", "CI")
             .forEach { name -> System.getenv(name)?.let { test.environment(name, it) } }
+        // S9: the measurement by hand (MaintenancePhasesTest) needs room for half a million files.
+        if (System.getenv("KEEPCLEAR_PHASES") != null) test.maxHeapSize = "3g"
     }
     buildTypes {
         debug {

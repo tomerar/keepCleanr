@@ -13,6 +13,7 @@ import io.github.tomerar.keepclear.engine.scan.Scanner
 import io.github.tomerar.keepclear.engine.scan.inventory.AccessScope
 import io.github.tomerar.keepclear.engine.scan.inventory.InventoryRow
 import io.github.tomerar.keepclear.engine.scan.inventory.MediaCatalog
+import io.github.tomerar.keepclear.engine.scan.inventory.MediaChanges
 import io.github.tomerar.keepclear.engine.scan.inventory.MediaReader
 import io.github.tomerar.keepclear.engine.scan.inventory.MediaReading
 import io.github.tomerar.keepclear.engine.scan.inventory.SourceId
@@ -306,7 +307,8 @@ object RefreshCheck {
         val start = clock()
         val readings = volumes.map { volume ->
             val source = SourceId.media(volume)
-            reader.read(volume, known[source], scope, rows(source))
+            val saved = rows(source).values.map { it.toMedia(volume) }.sortedBy { it.id }
+            reader.read(volume, known[source], scope, saved, MediaChanges.Ignored)
         }
         val refreshMillis = clock() - start
         val fullStart = clock()

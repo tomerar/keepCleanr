@@ -200,6 +200,16 @@ class ScannerTest {
     }
 
     @Test
+    fun `S9 a card whose name begins like a walked root is not below it`(): Unit = runBlocking {
+        val fs = FakeStorageGateway().apply { addFile("/storage/1234/DCIM/a.jpg", 1) }
+        val other = "/storage/1234-ABCD/DCIM/b.jpg"
+        val media = MediaSource { listOf(MediaRow(1, "1234-abcd", other, 1, 1, null, false, false, 1)) }
+        Scanner(fs, media).scan(listOf(KPath.Local("/storage/1234"))).toList()
+            .filterIsInstance<ScanEvent.Batch>().flatMap { it.items }.map { it.path }
+            .sorted() shouldBe listOf(other, "/storage/1234/DCIM/a.jpg")
+    }
+
+    @Test
     fun `backup drives, backup folders and anything with the backup marker are never scanned (D5)`(): Unit =
         runBlocking {
             val usb = "/storage/1234-ABCD"

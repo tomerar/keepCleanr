@@ -9,6 +9,7 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.tomerar.keepclear.engine.scan.inventory.Arrival
 import io.github.tomerar.keepclear.engine.scan.inventory.ContentVersion
 import io.github.tomerar.keepclear.engine.scan.inventory.InventoryRow
+import io.github.tomerar.keepclear.engine.scan.inventory.InventoryRun
 import io.github.tomerar.keepclear.engine.scan.inventory.InventoryStore
 import io.github.tomerar.keepclear.engine.scan.inventory.LedgerDelta
 import io.github.tomerar.keepclear.engine.scan.inventory.MemoryInventoryStore
@@ -18,6 +19,7 @@ import io.github.tomerar.keepclear.engine.scan.inventory.ReviewEntry
 import io.github.tomerar.keepclear.engine.scan.inventory.SourceDelta
 import io.github.tomerar.keepclear.engine.scan.inventory.SourceId
 import io.github.tomerar.keepclear.engine.scan.inventory.SourceState
+import io.github.tomerar.keepclear.engine.scan.inventory.rows
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.runBlocking
@@ -204,6 +206,91 @@ class InventoryStoreTest {
         store.rows(walk).size shouldBe 899
     }
 
+    @Test
+    fun `S9 a first reading waits in place, and is as invisible and as easily undone as a staged one`(): Unit =
+        runBlocking {
+            val dao = db.inventoryDao()
+            store.publishAll(listOf(state(walk)), LedgerDelta(), walk to SourceDelta(listOf(file(1)), emptyList()))
+            val before = store.view()
+
+            suspend fun first(): InventoryRun = store.begin().also {
+                store.stage(it, media, SourceDelta((1..900).map { n -> row(n) }, emptyList()))
+                store.stage(it, walk, SourceDelta(listOf(file(2)), emptyList()))
+            }
+
+            suspend fun nothingOfIt() {
+                store.view() shouldBe before
+                store.keys(media, null, 5) shouldBe emptyList()
+                store.rows(media, listOf("1")) shouldBe emptyMap()
+                store.count(media) shouldBe 0
+                store.favourites(listOf(row(1).path)) shouldBe emptyMap()
+            }
+            // Dropped by its own hand, by a later run, and by the death of the process (the next run clears up).
+            val own = first()
+            dao.waitingRows() shouldBe 901
+            dao.stagedRows() shouldBe 1
+            nothingOfIt()
+            store.discard(own)
+            dao.waitingRows() shouldBe 0
+            val late = first()
+            copyOfFiles("first.db")
+            val next = store.begin()
+            dao.waitingRows() shouldBe 0
+            // What the late run still does can't touch the rows of the run there is now.
+            store.stage(next, media, SourceDelta(listOf(row(7)), emptyList()))
+            store.stage(late, media, SourceDelta(listOf(row(8)), listOf("7")))
+            store.unstage(late, media)
+            store.discard(late)
+            store.publish(late, listOf(state(media)), LedgerDelta()) shouldBe Publication.Superseded
+            dao.waitingRows() shouldBe 1
+            nothingOfIt()
+            store.publish(next, listOf(state(walk), state(media)), LedgerDelta()) shouldBe Publication.Published(2)
+            store.rows(media) shouldBe mapOf("7" to row(7))
+            db.close()
+            db = open("first.db")
+            nothingOfIt()
+            store.begin()
+            db.inventoryDao().waitingRows() shouldBe 0
+            store.view() shouldBe before
+        }
+
+    @Test
+    fun `S9 a source that has to start over leaves the others of its run alone`(): Unit = runBlocking {
+        val card = SourceId.media("1234-abcd")
+        store.publishAll(
+            listOf(state(walk), state(card)),
+            LedgerDelta(),
+            walk to SourceDelta(listOf(file(1)), emptyList()),
+            card to SourceDelta(listOf(row(1)), emptyList()),
+        )
+        val run = store.begin()
+        store.stage(run, media, SourceDelta(listOf(row(1), row(2)), emptyList()))
+        store.stage(run, card, SourceDelta(listOf(row(2)), listOf("1")))
+        store.stage(run, walk, SourceDelta(listOf(file(2)), emptyList()))
+        store.unstage(run, media)
+        store.unstage(run, card)
+        store.stage(run, media, SourceDelta(listOf(row(3)), emptyList()))
+        store.publish(run, listOf(state(walk), state(card), state(media)), LedgerDelta())
+        store.rows(media).keys shouldBe setOf("3")
+        store.rows(card).keys shouldBe setOf("1")
+        store.rows(walk).keys shouldBe setOf(file(1).key, file(2).key)
+        store.count(walk) shouldBe 2
+    }
+
+    @Test
+    fun `S9 rows are found by key, whatever the number and the text of the keys`(): Unit = runBlocking {
+        val odd = listOf("it's.jpg", "a\"b.jpg", "?.jpg", "תמונה.jpg", "%_.jpg", "a,b) OR (1=1.jpg")
+            .map { file(1).let { f -> f.copy(key = "/storage/emulated/0/$it", path = "/storage/emulated/0/$it") } }
+        val all = (1..1_203).map { file(it) } + odd
+        store.publishAll(listOf(state(walk), state(media)), LedgerDelta(), walk to SourceDelta(all, emptyList()))
+        for (n in listOf(0, 1, 499, 500, 501, 999, 1_203)) {
+            val some = all.takeLast(n)
+            store.rows(walk, some.map { it.key } + "/not/there") shouldBe some.associateBy { it.key }
+        }
+        store.rows(media, all.map { it.key }) shouldBe emptyMap()
+        store.count(walk) shouldBe all.size
+    }
+
     /** The database as another process would find it if this one died now: the file and its write-ahead log. */
     private fun copyOfFiles(name: String) = listOf("", "-wal").forEach { suffix ->
         val from = context.getDatabasePath("inventory.db$suffix")
@@ -257,6 +344,15 @@ class InventoryStoreTest {
                         val run = s.begin()
                         deltas.forEach { (source, delta) -> s.stage(run, source, delta) }
                         if (!abandoned) s.discard(run)
+                    }
+
+                    1 -> listOf(memory, room).forEach { s ->
+                        val run = s.begin()
+                        deltas.forEach { (source, delta) -> s.stage(run, source, delta) }
+                        // Every source but the first starts over, and is then read completely.
+                        deltas.drop(1).forEach { (source, _) -> s.unstage(run, source) }
+                        deltas.drop(1).forEach { (source, delta) -> s.stage(run, source, delta) }
+                        s.publish(run, states, LedgerDelta(entries, gone))
                     }
 
                     else -> memory.publishAll(states, LedgerDelta(entries, gone), *deltas.toTypedArray())

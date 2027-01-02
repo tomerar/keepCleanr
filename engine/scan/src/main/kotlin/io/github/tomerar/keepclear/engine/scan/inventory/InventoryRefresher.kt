@@ -4,6 +4,7 @@ package io.github.tomerar.keepclear.engine.scan.inventory
 import io.github.tomerar.keepclear.core.storage.KPath
 import io.github.tomerar.keepclear.engine.scan.MediaRow
 import io.github.tomerar.keepclear.engine.scan.MediaSource
+import io.github.tomerar.keepclear.engine.scan.PathSet
 import io.github.tomerar.keepclear.engine.scan.ScanEvent
 import io.github.tomerar.keepclear.engine.scan.ScanItem
 import io.github.tomerar.keepclear.engine.scan.Scanner
@@ -126,12 +127,16 @@ class InventoryRefresher(
     /** One walked root in this refresh. */
     private class Walk(val root: String) {
         val source = SourceId.walk(root)
-        val seen = HashSet<String>()
+        val seen = PathSet()
+
+        /** How many of the published files the walk met. */
+        var found = 0
         val holes = mutableListOf<String>()
         var finished = false
+        private val below = "$root/"
 
         /** A root of "/storage/x" holds itself (its own listing can fail) and everything below. */
-        fun holds(path: String) = path == root || path.startsWith("$root/")
+        fun holds(path: String) = path == root || path.startsWith(below)
     }
 
     private suspend fun readMedia(scope: AccessScope, saving: Saving): Media {
@@ -145,28 +150,25 @@ class InventoryRefresher(
         // The phone's own storage is always a volume: no volume at all is no answer, not an empty phone.
         if (volumes.isEmpty()) return Media(null, emptyList(), "no volumes")
         val readings = ArrayList<MediaReading.Read>()
-        val staging = ArrayList<suspend () -> Unit>()
         for (volume in volumes) {
             val source = SourceId.media(volume)
             // An unreadable store means nothing is known: the volume is then simply read in full.
-            val known = saving.read { rows(source) }
+            val known = saving.published(source)
             val state = if (known == null) null else saving.states[source]
-            when (val reading = reader.read(volume, state, scope, known.orEmpty())) {
+            when (val reading = reader.read(volume, state, scope, known.orEmpty(), saving.changesOf(source))) {
                 is MediaReading.Read -> {
                     readings += reading
-                    val new = reading.delta.upserts.count { known == null || it.key !in known }
-                    staging += { saving.stage(source, reading.delta, new) }
                 }
 
-                // One volume without an answer: read everything the trusted way, and conclude nothing from it.
+                // One volume without an answer: read everything the trusted way, and conclude nothing from it. A
+                // change of another volume is never saved when its checkpoint won't be.
                 is MediaReading.Failed -> {
+                    volumes.forEach { saving.startOver(SourceId.media(it)) }
                     return Media(null, emptyList(), reading.reason)
                 }
             }
         }
-        // Only now: a change of one volume is never saved when its checkpoint won't be (another volume didn't answer).
-        staging.forEach { it() }
-        return Media(readings.flatMap { it.rows }, readings, null)
+        return Media(readings.singleOrNull()?.rows ?: readings.flatMap { it.rows }, readings, null)
     }
 
     private suspend fun finish(
@@ -270,17 +272,18 @@ class InventoryRefresher(
         }
     }
 
+    private class Counts(var added: Int = 0, var changed: Int = 0, var removed: Int = 0)
+
     /** The store for one refresh. The first failure ends saving, never the refresh; a cancellation always passes. */
     private inner class Saving(private val store: InventoryStore?) {
         private var run: InventoryRun? = null
         var states: Map<SourceId, SourceState> = emptyMap()
             private set
-        var added = 0
-            private set
-        var changed = 0
-            private set
-        var removed = 0
-            private set
+
+        private val counts = HashMap<SourceId, Counts>()
+        val added get() = counts.values.sumOf { it.added }
+        val changed get() = counts.values.sumOf { it.changed }
+        val removed get() = counts.values.sumOf { it.removed }
 
         suspend fun start() {
             run = attempt { begin() }
@@ -294,15 +297,48 @@ class InventoryRefresher(
             val r = run ?: return
             if (delta.isEmpty) return
             attempt { stage(r, source, delta) } ?: return
-            added += new
-            changed += delta.upserts.size - new
-            removed += delta.removed.size
+            counts.getOrPut(source) { Counts() }.let {
+                it.added += new
+                it.changed += delta.upserts.size - new
+                it.removed += delta.removed.size
+            }
+        }
+
+        /** What was staged for [source] so far is void. */
+        suspend fun startOver(source: SourceId) {
+            val r = run ?: return
+            if (counts.remove(source) != null) attempt { unstage(r, source) }
+        }
+
+        fun changesOf(source: SourceId) = object : MediaChanges {
+            override suspend fun add(delta: SourceDelta, new: Int) = stage(source, delta, new)
+
+            override suspend fun startOver() = startOver(source)
+        }
+
+        /** The published rows of a volume as the reader compares them; null when the store can't say. */
+        suspend fun published(source: SourceId): List<MediaRow>? {
+            if (source !in states) return if (run == null) null else emptyList()
+            return read {
+                val rows = ArrayList<MediaRow>()
+                eachPage(source) { page -> page.mapTo(rows) { it.toMedia(source.name) } }
+                // The store orders keys as text.
+                rows.apply { sortWith { a, b -> a.id.compareTo(b.id) } }
+            }
         }
 
         /** [flagsComplete]: MediaStore showed every file, so one it doesn't list isn't a favourite. */
         suspend fun walked(walk: Walk, items: List<ScanItem>, flagsComplete: Boolean) {
-            items.forEach { walk.seen += it.path }
-            val known = read { rows(walk.source, items.map { it.path }) } ?: return
+            // Nothing is published for a root that is read for the first time: nothing to compare, nothing to miss.
+            val known = if (walk.source in states) {
+                // A path counts once, however often the walk comes by.
+                val new = items.filter { walk.seen.add(it.path) }
+                val published = read { rows(walk.source, items.map { it.path }) } ?: return
+                walk.found += new.count { it.path in published }
+                published
+            } else {
+                emptyMap()
+            }
             val rows = items.map {
                 val favourite = when {
                     it.isFavorite -> true
@@ -319,6 +355,9 @@ class InventoryRefresher(
 
         /** Everything published for a fully walked root that the walk didn't meet is gone, except below its holes. */
         suspend fun reconcile(walk: Walk) {
+            if (walk.source !in states) return
+            // Every published file was met: none is gone, and nobody has to go through them to know.
+            if ((read { count(walk.source) } ?: return) == walk.found) return
             val state = SourceState(walk.source, WALK_SCOPE, holes = walk.holes)
             var after: String? = null
             while (true) {

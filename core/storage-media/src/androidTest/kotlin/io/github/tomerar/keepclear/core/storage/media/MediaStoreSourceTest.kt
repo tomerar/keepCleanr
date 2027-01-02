@@ -6,9 +6,10 @@ import android.provider.MediaStore
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.tomerar.keepclear.engine.scan.inventory.AccessScope
-import io.github.tomerar.keepclear.engine.scan.inventory.InventoryRow
+import io.github.tomerar.keepclear.engine.scan.inventory.MediaChanges
 import io.github.tomerar.keepclear.engine.scan.inventory.MediaReader
 import io.github.tomerar.keepclear.engine.scan.inventory.MediaReading
+import io.github.tomerar.keepclear.engine.scan.inventory.SourceDelta
 import io.github.tomerar.keepclear.engine.scan.inventory.SourceId
 import io.github.tomerar.keepclear.engine.scan.inventory.SourceState
 import kotlinx.coroutines.runBlocking
@@ -89,23 +90,34 @@ class MediaStoreSourceTest {
         val stays = insertImage("kc_stays_${System.nanoTime()}.jpg", 11)
         val goes = insertImage("kc_goes_${System.nanoTime()}.jpg", 12)
         val turns = insertImage("kc_turns_${System.nanoTime()}.jpg", 13)
-        val first = reader.read(volume, null, scope, emptyMap()) as MediaReading.Read
+        val first = reader.read(volume, null, scope, emptyList(), MediaChanges.Ignored) as MediaReading.Read
         assertEquals(truth(), first.rows.associateBy { it.id })
 
-        val known = first.rows.associate { it.id.toString() to InventoryRow.of(it) }
         val state = SourceState(SourceId.media(volume), "test", first.mark.version, first.mark.generation, 1)
         val new = insertImage("kc_new_${System.nanoTime()}.jpg", 14)
         resolver.update(turns, ContentValues().apply { put(MediaStore.MediaColumns.IS_FAVORITE, 1) }, null, null)
         resolver.delete(goes, null, null)
         created -= goes
 
-        val second = reader.read(volume, state, scope, known) as MediaReading.Read
+        val upserts = mutableListOf<String>()
+        val removed = mutableListOf<String>()
+        val changes = object : MediaChanges {
+            override suspend fun add(delta: SourceDelta, new: Int) {
+                delta.upserts.mapTo(upserts) { it.key }
+                removed += delta.removed
+            }
+
+            override suspend fun startOver() {
+                upserts.clear()
+                removed.clear()
+            }
+        }
+        val second = reader.read(volume, state, scope, first.rows, changes) as MediaReading.Read
         assertEquals(truth(), second.rows.associateBy { it.id })
         // Other apps may add rows of their own meanwhile; ours must be read as changes, not by reading everything.
         assertEquals("only the changes were read", null, second.full)
-        assertTrue(goes.lastPathSegment!! in second.delta.removed)
-        val changed = second.delta.upserts.map { it.key }
-        assertTrue(new.lastPathSegment!! in changed && turns.lastPathSegment!! in changed)
-        assertTrue(stays.lastPathSegment!! !in changed)
+        assertTrue(goes.lastPathSegment!! in removed)
+        assertTrue(new.lastPathSegment!! in upserts && turns.lastPathSegment!! in upserts)
+        assertTrue(stays.lastPathSegment!! !in upserts)
     }
 }

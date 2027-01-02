@@ -32,6 +32,20 @@ MediaStore offers per-volume generations and a version (API 30), but no record o
 - More tables (schema 9), all recomputable except the user's decisions.
 - Speed on a phone is not claimed before it is measured there.
 
+## Addendum, 2027-01-02 (S9): less memory and fewer writes, same answers
+
+Measured in [the performance report](../maintenance/PERFORMANCE_REPORT.md). No table and no column changed.
+
+- **Side by side.** MediaStore ids ascend in every list, so what was published and what is there now are compared like a zip. The rows themselves are the only thing as big as the library, and an unchanged row is held once. Before, a refresh held maps of the published rows, of the current rows and of the ids at the same time.
+- **Differences are handed on page by page** (`MediaChanges`). The store takes them back (`InventoryStore.unstage`) when a reading has to start over, or when another volume gives no answer. So point 6 stays as it is: no change is ever published without its checkpoint.
+- **A first reading is written once.** The rows of a source that was never published wait in `inventory_row` itself, under a source marked as not published. No query answers for such a source. Publishing sets the mark; a discarded, superseded or killed run leaves rows that the next run removes first. Changes of a published source still wait in `inventory_stage`.
+- **The published files of a folder tree are gone through only when one is missing.** The walk counts the published files it meets. When the count is the whole number, none is gone. The comparison itself didn't change, and a walk still visits every folder.
+- **Paths are kept in plain arrays** (`RowsByPath`, `PathSet`) instead of a map and a set per file. Their hash has a random part, so an app can't slow a scan down by choosing names that collide.
+
+The files that came out of an archive are read again only when something about them changed: their checksums are remembered in memory for the same path, size, date and file identity (`HashCache`). Nothing of it is stored. A zip without a folder beside it isn't opened at all; of the others, the list of names is read at every scan. The evidence now carries the SHA-256 of every extracted file, and the executor reads each of them again before the archive goes. Before, it compared only size and date there.
+
+What is remembered never decides alone. A file written over in place can keep its size and its date, so every scan still looks at the beginning and the end of a duplicate and of its original. The executor then reads the whole duplicate, and the whole copy that stays, right before it goes. Before S9 it read only the copy that stays.
+
 ## Alternatives considered
 
 - **Trust the change list alone** and reconcile deletions later: cheaper, but Home would show files that are gone.

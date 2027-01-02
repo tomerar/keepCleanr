@@ -39,15 +39,19 @@ class AllFilesSwitch : ShadowEnvironment() {
  * rules, behind KeepClear's real dependency graph and ViewModels. In the foss flavor it has All files access and its
  * folders are walked; in the play flavor only MediaStore is read, as on a phone.
  */
-class MaintenancePhone(folder: File) {
-    val files = FakeStorageGateway()
+class MaintenancePhone(
+    folder: File,
+    /** The same phone when KeepClear starts again: its files, MediaStore and everything saved in the app's folder. */
+    earlier: MaintenancePhone? = null,
+) {
+    val files: FakeStorageGateway = earlier?.files ?: FakeStorageGateway()
     val counted = CountingGateway(files)
-    val media = FakeMediaStore(PRIMARY)
+    val media: FakeMediaStore = earlier?.media ?: FakeMediaStore(PRIMARY)
     val catalog = FakeMediaCatalog(media) { listOf(PRIMARY) }
     val walks = BuildConfig.FLAVOR == "foss"
     private val test = TestApp(folder)
     val app: KeepClearApplication get() = test.app
-    private var nextId = 1L
+    private var nextId: Long = earlier?.nextId ?: 1L
 
     private val shadow get() = shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>())
 

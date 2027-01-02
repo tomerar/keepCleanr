@@ -174,6 +174,40 @@ class InventoryRefresherTest {
     // ------------------------------------------------------------------------------------ T04, T08: all or nothing
 
     @Test
+    fun `S9 a file met twice doesn't hide that another one is gone`(): Unit = runBlocking {
+        // A root inside another one: the walk comes by its files twice, and they belong to the inner root.
+        val camera = "$root/DCIM"
+        val p = Phone().apply { roots = listOf(root, camera) }
+        (1..2).forEach { p.add("$camera/$it.jpg") }
+        p.add("$download/a.zip")
+        p.refresh()
+        p.store.published().first[SourceId.walk(camera)]!!.size shouldBe 2
+        p.remove("$camera/1.jpg")
+        p.refresh().report().removed shouldBe 2 // the row of the folder and the row of MediaStore
+        p.store.published().first[SourceId.walk(camera)]!!.keys shouldBe setOf("$camera/2.jpg")
+        shouldShow(p.refresh(), p.truth())
+    }
+
+    @Test
+    fun `S9 the published files are gone through only when one is missing`(): Unit = runBlocking {
+        val p = Phone()
+        (1..9).forEach { p.add("$root/DCIM/$it.jpg") }
+        p.refresh()
+        var listed = 0
+        p.store.before = { if (it == MemoryInventoryStore.Call.KEYS) listed++ }
+        p.refresh()
+        p.add("$root/DCIM/10.jpg")
+        p.refresh()
+        listed shouldBe 0
+        // As many files as before, and still not the same ones.
+        p.remove("$root/DCIM/3.jpg")
+        p.add("$root/DCIM/11.jpg")
+        p.refresh()
+        (listed > 0) shouldBe true
+        p.store.published().first[SourceId.walk(root)]!!.keys shouldBe p.truth().keys
+    }
+
+    @Test
     fun `T04 stopped at any moment, rows, checkpoint and ledger stay the old ones together`(): Unit = runBlocking {
         fun phone() = Phone().apply {
             (1..12).forEach { add("$download/$it.zip") }

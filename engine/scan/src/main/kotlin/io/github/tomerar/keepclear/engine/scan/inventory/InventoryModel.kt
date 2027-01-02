@@ -117,12 +117,4 @@ enum class FullReason {
 /** The result of comparing one source with what was published: only this is written. */
 data class SourceDelta(val upserts: List<InventoryRow>, val removed: List<String>) {
     val isEmpty: Boolean get() = upserts.isEmpty() && removed.isEmpty()
-
-    companion object {
-        /** [current] is everything the source holds now (a complete reading). */
-        fun between(known: Map<String, InventoryRow>, current: Map<String, InventoryRow>) = SourceDelta(
-            upserts = current.values.filter { known[it.key] != it },
-            removed = known.keys.filter { it !in current },
-        )
-    }
 }
