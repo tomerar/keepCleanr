@@ -143,6 +143,16 @@ class FakeStorageGateway(
         p
     }
 
+    /** A second name of the file at [existing]: the same identity, size, date and content (a hard link). */
+    fun addHardLink(path: String, existing: String): KPath.Local = synchronized(lock) {
+        val file = nodes[key(existing)] as? Node.File ?: error("Not a file: $existing")
+        val p = KPath.Local(path)
+        val parent = mkdirs(p.parent!!.absolute)
+        check(nodes[key(path)] == null) { "Exists: $path" }
+        insert(parent, Node.File(p.name, file.mtime, file.inode, file.content))
+        p
+    }
+
     /** Replaces the content of an existing file (simulates another app editing it). */
     fun modify(path: String, content: Content, mtime: Long = clock()) = synchronized(lock) {
         val node = nodes[key(path)] as? Node.File ?: error("Not a file: $path")

@@ -306,6 +306,18 @@ class ActionExecutorTest {
     }
 
     @Test
+    fun `another name of the same file is no second copy (S10c, P02)`(): Unit = runBlocking {
+        val link = "$ROOT/Pictures/second name.jpg"
+        fake.addHardLink(link, a)
+        val stat = fake.stat(KPath.Local(link))!!
+        val witness = Witness(stat.path, link, stat.size, stat.mtimeMillis)
+        val report = ran(executor().run(plan(fake.op(a).copy(witnesses = listOf(witness)))))
+        report.results.single().shouldBeInstanceOf<OpResult.Skipped>().reason shouldBe SkipReason.WITNESS_GONE
+        handler.performed.size shouldBe 0
+        fake.exists(a) shouldBe true
+    }
+
+    @Test
     fun `a duplicate whose witness vanished or changed is skipped (H2, SAFETY-8)`(): Unit = runBlocking {
         val witness = Witness(KPath.Local(b), "b", size = 2000)
         val report = ran(executor().run(plan(fake.op(a).copy(witnesses = listOf(witness)))))

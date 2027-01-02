@@ -273,10 +273,17 @@ class ActionExecutor(
     /**
      * D6: the witness must still be a plain file, not the op's own file, with the same size, the same modification
      * time when one was recorded, and the same SHA-256 when one was recorded. Unreadable counts as changed.
+     * S10c (P02): another name of the op's own file (a hard link, another way to the same folder) is no second copy. A
+     * path's identity is the file's own; a MediaStore row's is that of a version, so it says nothing here.
      */
     private suspend fun witnessUnchanged(w: Witness, target: Stat): Boolean {
         val ws = gateway.stat(w.ref) ?: return false
         if (!ws.isFile || ws.isSymlink || ws.size != w.size || ws.path == target.path) return false
+        if (ws.path is KPath.Local && target.path is KPath.Local && ws.identity != null &&
+            ws.identity == target.identity
+        ) {
+            return false
+        }
         if (w.mtime != null && ws.mtimeMillis != w.mtime) return false
         val sha = w.sha256 ?: return true
         val actual = try {
