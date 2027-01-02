@@ -22,6 +22,7 @@ The record of the S0–S8 program and of S9, the hardening after it ([backlog](0
 | S9.2 | Time and memory of scans; duplicates read again before they go | MERGED | [#94](https://github.com/tomerar/keepCleanr/pull/94) | [`7cad3dd`](https://github.com/tomerar/keepCleanr/commit/7cad3dd1f009bb30f1c430589511476c4837bf74) |
 | S9.3 | Upgrade of a used version 8 app | MERGED | [#94](https://github.com/tomerar/keepCleanr/pull/94) | [`7cad3dd`](https://github.com/tomerar/keepCleanr/commit/7cad3dd1f009bb30f1c430589511476c4837bf74) |
 | S9.4 | Both builds, and the gallery integration plan | MERGED | [#95](https://github.com/tomerar/keepCleanr/pull/95) | [`d3f9e69`](https://github.com/tomerar/keepCleanr/commit/d3f9e695111b123a91a6b03b16f1c9397b77faa5) |
+| S9 | A backup continued while the last run ends | MERGED | [#98](https://github.com/tomerar/keepCleanr/pull/98) | [`58b49df`](https://github.com/tomerar/keepCleanr/commit/58b49df62a86536aec90576ab1f4f3810a008e80) |
 | S9 CI | Android images kept between runs | MERGED | [#93](https://github.com/tomerar/keepCleanr/pull/93) | [`09111d3`](https://github.com/tomerar/keepCleanr/commit/09111d3030f0ba223adefabf9dac9b837c5421ed) |
 
 ## S0: baseline
@@ -253,6 +254,7 @@ Assignment: [S9](S9-HARDENING.md). No new feature, permission, table or column.
 - A gallery test failed now and then because it did what the user does on a thread of its own, which the app never does. The test acts on the app's thread now; no assertion changed (#95).
 - The SMB test of issue #36 failed once more, on #94, and this time the diagnostic caught it: the folder was already gone, and only the first listing after the delete was behind. Nothing of S9 touches it. The issue stays open.
 - A test of #94 failed in CI because its set-up called the executor on the main thread, where the executor now reads a whole duplicate. The app calls it in the background everywhere. The set-up does too now, the check is unchanged, and `MaintenanceS9DuplicateTest` shows the same through the app: a copy written over since the scan stays, and nothing is read on the main thread.
+- A device test failed once on #97, which has no code: a backup that was paused and continued said "paused" again. That was a real fault, older than this work. A run ends on a thread of its own, and it stopped the service with the number of the newest start, which could already be the continued backup's. The same happened when a check or restore ended. `MaintenanceS9ServiceStopTest` holds the stop in the middle and fails every time without the fix (#98). The device test itself could also take one run for another; the log doesn't tell which of the two it was, and both are fixed. No file was at risk: originals are freed only in a step of their own.
 - CI downloads Robolectric's Android images in every run, and Maven Central refused several runs at once (HTTP 429). #93 keeps them between runs. No check was skipped for it.
 
 ## Automated review of #80–#82 (2027-01-01)

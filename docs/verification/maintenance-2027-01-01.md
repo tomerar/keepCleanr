@@ -10,8 +10,8 @@
 - **Base**: `main` at `b8d7839`.
 - **Full local run**: everything `ciCheck` runs, in three parts one after the other, at `81ac72a`: 3,769 tests, 0 failed, 356 skipped by the suites themselves (slow or environment-bound cases and screenshot recorders), in both flavors, with lint, screenshots, policies and both debug APKs. Gradle reuses the result of a module whose inputs didn't change. The commits after it change documents and add one test (T11, deep folders), which passed with its module.
 - **CI**: every pull request of the stack runs build, tests, lint and policies, a reproducible `fossRelease` build, and a launch smoke test on emulators with API 30 and 36. Links are in the status table.
-
-- **After the merge**: every commit of the stack passed CI on its own head, and [main passed](https://github.com/tomerar/keepCleanr/actions/runs/53234573647) at [`d3f9e69`](https://github.com/tomerar/keepCleanr/commit/d3f9e695111b123a91a6b03b16f1c9397b77faa5) with S9 in it. S9 added `MaintenanceS9ConcurrencyTest`, `UpgradeTest`, `MaintenanceS9UpgradeTest`, `MaintenanceS9DuplicateTest` and `MaintenanceS9FlavorTest`.
+- **Full local run after S9**: the same three parts on the code of [`58b49df`](https://github.com/tomerar/keepCleanr/commit/58b49df62a86536aec90576ab1f4f3810a008e80): 3,826 tests, 0 failed, 361 skipped by the suites themselves, in both flavors, with lint, screenshots, policies and both debug APKs. The 46 tests of the build rules passed too. The modules outside `app` ran just before #98, which doesn't touch them.
+- **After the merge**: every commit of the stack passed CI on its own head, and [main passed](https://github.com/tomerar/keepCleanr/actions/runs/53243802439) at [`58b49df`](https://github.com/tomerar/keepCleanr/commit/58b49df62a86536aec90576ab1f4f3810a008e80) with S9 in it. S9 added `MaintenanceS9ConcurrencyTest`, `UpgradeTest`, `MaintenanceS9UpgradeTest`, `MaintenanceS9DuplicateTest`, `MaintenanceS9FlavorTest` and `MaintenanceS9ServiceStopTest`.
 
 ## T01–T16
 

@@ -4,7 +4,7 @@
 
 ## Storage maintenance S0–S9 — 2027-01-02
 
-On main since 2027-01-02: #80–#91 in order, then the hardening of S9 (#93, #94, #95). **Latest test APK**: [`keepclear-test-344-d3f9e69.apk`](https://github.com/tomerar/keepCleanr/actions/runs/53234573647/artifacts/18439448876) (kept until 2027-02-01), starts in test mode, same public test key as before. #77 together with this work waits for the owner in #96. [Ledger](maintenance/RESEARCH_TRACKER.md). Status per milestone: [implementation status](maintenance/IMPLEMENTATION_STATUS.md). Evidence, and the phone checks M-1…M-11 that are still open: [evidence record](verification/maintenance-2027-01-01.md).
+On main since 2027-01-02: #80–#91 in order, then the hardening of S9 (#93, #94, #95, #98). **Latest test APK**: [`keepclear-test-347-58b49df.apk`](https://github.com/tomerar/keepCleanr/actions/runs/53243802439/artifacts/18444975511) (kept until 2027-02-01), starts in test mode, same public test key as before. #77 together with this work waits for the owner in #96. [Ledger](maintenance/RESEARCH_TRACKER.md). Status per milestone: [implementation status](maintenance/IMPLEMENTATION_STATUS.md). Evidence, and the phone checks M-1…M-11 that are still open: [evidence record](verification/maintenance-2027-01-01.md).
 
 ## Gallery direction adopted — 2026-11-08
 

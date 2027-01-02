@@ -22,7 +22,7 @@ Details of every milestone: [implementation status](IMPLEMENTATION_STATUS.md). M
 | 7 | Unused apps, without invented data | REV-6, REV-12, REV-13 | MERGED | #89 | M-10: not run |
 | 8 | Photos and copies | REV-14, GAL-* | MERGED in part | #90 | G4a-1 to G4a-4: not run |
 | 9 | Delivery people can trust | HELP-1, A11Y-* | MERGED | #91 | M-11: not run |
-| 10 | Less time and memory, nothing lost in an upgrade (S9) | SCAN-4, SCAN-5, MIG-1 | MERGED | #86, [#94](https://github.com/tomerar/keepCleanr/pull/94), [#95](https://github.com/tomerar/keepCleanr/pull/95) | M-2: not run |
+| 10 | Less time and memory, nothing lost in an upgrade (S9) | SCAN-4, SCAN-5, MIG-1 | MERGED | #86, [#94](https://github.com/tomerar/keepCleanr/pull/94), [#95](https://github.com/tomerar/keepCleanr/pull/95), [#98](https://github.com/tomerar/keepCleanr/pull/98) | M-2: not run |
 
 ## By need
 
@@ -136,11 +136,12 @@ The heads of #86–#91 are newer than in the snapshot of #92: the fix of S9.1 we
 | CI: Android images kept between runs | [#93](https://github.com/tomerar/keepCleanr/pull/93) | [`09111d3`](https://github.com/tomerar/keepCleanr/commit/09111d3030f0ba223adefabf9dac9b837c5421ed) |
 | S9.2 and S9.3: time, memory, duplicates read again, upgrade | [#94](https://github.com/tomerar/keepCleanr/pull/94) | [`7cad3dd`](https://github.com/tomerar/keepCleanr/commit/7cad3dd1f009bb30f1c430589511476c4837bf74) |
 | S9.4: both builds, and the gallery plan | [#95](https://github.com/tomerar/keepCleanr/pull/95) | [`d3f9e69`](https://github.com/tomerar/keepCleanr/commit/d3f9e695111b123a91a6b03b16f1c9397b77faa5) |
+| A backup continued while the last run ends | [#98](https://github.com/tomerar/keepCleanr/pull/98) | [`58b49df`](https://github.com/tomerar/keepCleanr/commit/58b49df62a86536aec90576ab1f4f3810a008e80) |
 | S9.4: #77 together with main | [#96](https://github.com/tomerar/keepCleanr/pull/96) | not merged: waits for the owner |
 
 ## Dated record
 
-    2027-01-02 | main d3f9e69 | 12 / 12 | CI https://github.com/tomerar/keepCleanr/actions/runs/53234573647 | test APK [`keepclear-test-344-d3f9e69.apk`](https://github.com/tomerar/keepCleanr/actions/runs/53234573647/artifacts/18439448876) (kept until 2027-02-01)
+    2027-01-02 | main 58b49df | 12 / 12 | CI https://github.com/tomerar/keepCleanr/actions/runs/53243802439 | test APK [`keepclear-test-347-58b49df.apk`](https://github.com/tomerar/keepCleanr/actions/runs/53243802439/artifacts/18444975511) (kept until 2027-02-01)
     M-1 through M-11 | no device available | not run | –
 
 | Remaining gap | What it means for the user | Next pull request | It is done when |
