@@ -28,3 +28,27 @@ States that had no picture before: [first scan](../../app/src/test/screenshots/h
 | How much of it is a promise? | "Most space comes from…" | The size is called a total, never space that will be freed |
 
 **What was given up.** The strip's legend and the picture strips of the lanes left Home. The legend is on the free-space screen, one tap away; each lane's row still has its own count and size. The picture strip stays where photos are the next step.
+
+## S11b · Downloads
+
+| State | Before | After |
+|---|---|---|
+| Opening it | [he](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/downloads_iw_light_api36.png) | [he](../../app/src/test/screenshots/downloads_iw_light_api36.png) |
+| Opening it, dark | [en](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/downloads_en_dark_api36.png) | [en](../../app/src/test/screenshots/downloads_en_dark_api36.png) |
+| Install files, selected | [he](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/downloads_group_iw_light_api36.png) | [he](../../app/src/test/screenshots/downloads_group_iw_light_api36.png) |
+| When to be reminded | [en](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/downloads_later_en_light_api36.png) | [en](../../app/src/test/screenshots/downloads_later_en_light_api36.png) |
+| One file | [he](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/downloads_file_iw_light_api36.png) | [he](../../app/src/test/screenshots/downloads_file_iw_light_api36.png) |
+| First look, media only | [he](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/downloads_first_iw_light_api36.png) | [he](../../app/src/test/screenshots/downloads_first_iw_light_api36.png) |
+| Largest text, narrow screen | [he](https://github.com/tomerar/keepCleanr/blob/60042740411f6b1d39bf7c33e66b9178ce0b310c/app/src/test/screenshots/downloads_iw_light_font200_api36.png) | [he](../../app/src/test/screenshots/downloads_iw_light_font200_api36.png) |
+
+States that had no picture before: [every standing a file can have](../../app/src/test/screenshots/downloads_all_iw_light_api36.png), [nothing new](../../app/src/test/screenshots/downloads_quiet_iw_light_api36.png), [a scan that didn't finish](../../app/src/test/screenshots/downloads_stale_iw_light_api36.png).
+
+| Question | Before | After |
+|---|---|---|
+| Is the file I just downloaded here? | Open the group of its type, then find it in a grid without names | In the first screen, newest first, or by searching its name |
+| What else is in Downloads? | Only files of 50 MB and more from before | "All", with everything KeepClear may see |
+| What did I put off or keep? | A number | "Later" with the day of each; "You keep this version" on the file, with a way back |
+| What exactly will be deleted? | The selection of one group | The selection of what is on the screen; what a filter hides leaves it, and the screen says so |
+| Is this an installer or a document? | The group's title | Written in every row, next to the name's own ending |
+
+**What was given up.** The large pictures of the grid. Photos and videos still show themselves in their row and in full on their own screen.
