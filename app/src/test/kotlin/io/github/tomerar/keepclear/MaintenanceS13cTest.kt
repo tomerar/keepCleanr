@@ -297,7 +297,7 @@ class MaintenanceS13cScreenshotTest(private val locale: String, private val nigh
     }
 
     @Test
-    fun unreachable() = shot("backup_unreachable") {
+    fun unreachable(): Unit = shot("backup_unreachable") {
         MoveScreen(
             OwnerPhone.summary,
             MoveUiState(jobs = listOf(networkJob(PauseReason.TARGET_DISCONNECTED))),
@@ -309,7 +309,7 @@ class MaintenanceS13cScreenshotTest(private val locale: String, private val nigh
     }
 
     @Test
-    fun photosHelp() = shot("help_google_photos", alone = true) {
+    fun photosHelp(): Unit = shot("help_google_photos", alone = true) {
         HelpTopicScreen(HelpTopics.byId(HelpTopics.GOOGLE_PHOTOS)!!, onLink = {}, onBack = {})
     }
 
