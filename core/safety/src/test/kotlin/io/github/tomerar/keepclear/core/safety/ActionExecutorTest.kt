@@ -288,6 +288,24 @@ class ActionExecutorTest {
         }
 
     @Test
+    fun `a duplicate that no longer holds what was compared is skipped, also in test mode (S9)`(): Unit = runBlocking {
+        val compared = Sha256.of(fake.readAllBytes(a))
+        val op = fake.op(a).copy(expectedSha256 = compared)
+        fake.modify(a, FakeStorageGateway.Content.Virtual(999, op.expectedSize), mtime = op.expectedMtime)
+        for (dryRun in listOf(true, false)) {
+            val skipped = ran(executor(dryRun).run(plan(op))).results.single()
+            skipped.shouldBeInstanceOf<OpResult.Skipped>().reason shouldBe SkipReason.CHANGED
+        }
+        // A file that can't be read now stays too.
+        fake.fail(FakeStorageGateway.Op.OPEN_READ)
+        ran(executor().run(plan(op))).results.single().shouldBeInstanceOf<OpResult.Failed>()
+        handler.performed.shouldBeEmpty()
+        val now = fake.op(a).copy(expectedSha256 = Sha256.of(fake.readAllBytes(a)))
+        ran(executor().run(plan(now))).results.single().shouldBeInstanceOf<OpResult.Done>()
+        handler.performed.size shouldBe 1
+    }
+
+    @Test
     fun `a duplicate whose witness vanished or changed is skipped (H2, SAFETY-8)`(): Unit = runBlocking {
         val witness = Witness(KPath.Local(b), "b", size = 2000)
         val report = ran(executor().run(plan(fake.op(a).copy(witnesses = listOf(witness)))))

@@ -198,12 +198,6 @@ class FactEnricherTest {
         override suspend fun putExtracted(file: Stat, sums: Checksums) {
             kept[key(file)] = sums
         }
-
-        override suspend fun listing(zip: ScanItem) = kept[key(zip) + "zip"] as ArchiveListing?
-
-        override suspend fun putListing(zip: ScanItem, listing: ArchiveListing) {
-            kept[key(zip) + "zip"] = listing
-        }
     }
 
     /** The files that were opened since the last call. */
@@ -224,7 +218,7 @@ class FactEnricherTest {
     }
 
     @Test
-    fun `S9 an archive is opened only when a folder is beside it, and again only when it changed`(): Unit =
+    fun `S9 an archive is opened only when a folder is beside it, and its files again only when they changed`(): Unit =
         runBlocking {
             val g = FakeStorageGateway(caseInsensitive = true)
             g.addFile("$root/Download/a.zip", zip("x.txt" to "hello".toByteArray(), "y.txt" to "world".toByteArray()))
@@ -241,18 +235,19 @@ class FactEnricherTest {
             first.facts shouldBe mapOf("$root/Download/a.zip" to setOf(Fact.ARCHIVE_FULLY_EXTRACTED))
             opened.take() shouldBe setOf("a.zip", "bad.zip", "x.txt", "y.txt")
             look() shouldBe first
-            opened.take() shouldBe emptySet()
+            // Only the lists of names inside them, never the files that came out.
+            opened.take() shouldBe setOf("a.zip", "bad.zip")
             // The answer without anything kept is the same one.
             FactEnricher(g).enrich(scan(g)) shouldBe first
             opened.take()
             // One extracted file is another one now: only that one is read.
             g.modify("$root/Download/a/y.txt", Content.Bytes("WORLD".toByteArray()), mtime = 77_000)
             look().facts shouldBe mapOf("$root/Download/a.zip" to setOf(Fact.ARCHIVE_PARTIALLY_EXTRACTED))
-            opened.take() shouldBe setOf("y.txt")
+            opened.take() shouldBe setOf("a.zip", "bad.zip", "y.txt")
             // So is the archive.
             g.modify("$root/Download/a.zip", Content.Bytes(zip("x.txt" to "hello".toByteArray())), mtime = 88_000)
             look().facts shouldBe mapOf("$root/Download/a.zip" to setOf(Fact.ARCHIVE_FULLY_EXTRACTED))
-            opened.take() shouldBe setOf("a.zip")
+            opened.take() shouldBe setOf("a.zip", "bad.zip")
         }
 
     @Test
@@ -310,17 +305,72 @@ class FactEnricherTest {
         FactEnricher(g, kept).facts(scan(g)).size shouldBe 1
         // Other content with the same size and date: nothing but reading it can tell.
         g.modify("$root/Download/a/x.txt", Content.Bytes("HELLO".toByteArray()), mtime = 55_000)
+        clean(g, kept, "$root/Download/a.zip").results.single().shouldBeInstanceOf<OpResult.Skipped>().reason shouldBe
+            SkipReason.WITNESS_GONE
+        g.exists("$root/Download/a.zip") shouldBe true
+    }
+
+    /** A Sent video and its copy in the camera folder, already compared once. */
+    private fun comparedVideos(kept: Kept): FakeStorageGateway = runBlocking {
+        FakeStorageGateway(caseInsensitive = true).also { g ->
+            g.addFile(sentVideo, video, mtime = 55_000)
+            g.addFile("$root/DCIM/v.mp4", video, mtime = 44_000)
+            FactEnricher(g, kept).facts(scan(g)).keys shouldBe setOf(sentVideo)
+        }
+    }
+
+    private val sentVideo = "$root/Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Video/Sent/v.mp4"
+    private val video = ByteArray(40_000) { (it % 97).toByte() }
+
+    @Test
+    fun `S9 a file written over with the same size and date is no duplicate, whatever was remembered`(): Unit =
+        runBlocking {
+            val kept = Kept()
+            val g = comparedVideos(kept)
+            g.modify(sentVideo, Content.Bytes(video.copyOf().also { it[10] = 99 }), mtime = 55_000)
+            FactEnricher(g, kept).facts(scan(g)) shouldBe emptyMap()
+        }
+
+    @Test
+    fun `S9 a duplicate that changed only in the middle stays - the executor reads all of it again`(): Unit =
+        runBlocking {
+            val kept = Kept()
+            val g = comparedVideos(kept)
+            // Neither its size, its date, its beginning nor its end tells.
+            g.modify(sentVideo, Content.Bytes(video.copyOf().also { it[20_000] = 99 }), mtime = 55_000)
+            val report = clean(g, kept, sentVideo)
+            report.results.single().shouldBeInstanceOf<OpResult.Skipped>().reason shouldBe SkipReason.CHANGED
+            g.exists(sentVideo) shouldBe true
+            // Back to what it was, it goes.
+            g.modify(sentVideo, Content.Bytes(video), mtime = 55_000)
+            clean(g, kept, sentVideo).results.single().shouldBeInstanceOf<OpResult.Done>()
+            g.exists(sentVideo) shouldBe false
+            g.exists("$root/DCIM/v.mp4") shouldBe true
+        }
+
+    @Test
+    fun `S9 an archive written over with the same size and date is looked into again`(): Unit = runBlocking {
+        val g = FakeStorageGateway(caseInsensitive = true)
+        g.addFile("$root/Download/a.zip", zip("x.txt" to "hello".toByteArray()), mtime = 55_000)
+        g.addFile("$root/Download/a/x.txt", "hello".toByteArray())
+        val kept = Kept()
+        FactEnricher(g, kept).facts(scan(g)).size shouldBe 1
+        g.modify("$root/Download/a.zip", Content.Bytes(zip("x.txt" to "HELLO".toByteArray())), mtime = 55_000)
+        FactEnricher(g, kept).facts(scan(g)) shouldBe emptyMap()
+    }
+
+    /** Scans, and puts the SAFE item [path] in the trash as "Clean now" does. */
+    private suspend fun clean(g: FakeStorageGateway, kept: HashCache, path: String): ExecutionReport.Ran {
         val items = scan(g)
         val found = FactEnricher(g, kept).enrich(items)
-        val zip = items.map { Classifier().classify(it, found.facts[it.path].orEmpty(), OwnerDevice.NOW) }
-            .filter { it.item.path.endsWith(".zip") }
-        zip.single().category shouldBe Category.SAFE
+        val item = items.map { Classifier().classify(it, found.facts[it.path].orEmpty(), OwnerDevice.NOW) }
+            .filter { it.item.path == path }
+        item.single().category shouldBe Category.SAFE
         val protectedPaths = ProtectedPaths()
         val trash = TrashManager(g, InMemoryTrashIndex(), FakeSigner(), FakeClock(), protectedPaths, listOf(root))
         val executor = ActionExecutor(g, SafetyGuard(protectedPaths), protectedPaths, trash, "s")
-        val report = executor.run(CleanPlanner.plan("p", zip, found.evidence, "clean").confirm(1, "s"))
-        (report as ExecutionReport.Ran).results.single().shouldBeInstanceOf<OpResult.Skipped>().reason shouldBe
-            SkipReason.WITNESS_GONE
-        g.exists("$root/Download/a.zip") shouldBe true
+        return executor.run(
+            CleanPlanner.plan("p", item, found.evidence, "clean").confirm(1, "s"),
+        ) as ExecutionReport.Ran
     }
 }

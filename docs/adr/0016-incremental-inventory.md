@@ -42,7 +42,9 @@ Measured in [the performance report](../maintenance/PERFORMANCE_REPORT.md). No t
 - **The published files of a folder tree are gone through only when one is missing.** The walk counts the published files it meets. When the count is the whole number, none is gone. The comparison itself didn't change, and a walk still visits every folder.
 - **Paths are kept in plain arrays** (`RowsByPath`, `PathSet`) instead of a map and a set per file. Their hash has a random part, so an app can't slow a scan down by choosing names that collide.
 
-Archives are looked into again only when something about them changed: the list of files in a zip, and the checksums of the files beside it, are remembered in memory for the same path, size, date and file identity (`HashCache`). Nothing of it is stored. A zip without a folder beside it isn't opened at all. The evidence now carries the SHA-256 of every extracted file, and the executor reads each of them again before the archive goes. Before, it compared only size and date there.
+The files that came out of an archive are read again only when something about them changed: their checksums are remembered in memory for the same path, size, date and file identity (`HashCache`). Nothing of it is stored. A zip without a folder beside it isn't opened at all; of the others, the list of names is read at every scan. The evidence now carries the SHA-256 of every extracted file, and the executor reads each of them again before the archive goes. Before, it compared only size and date there.
+
+What is remembered never decides alone. A file written over in place can keep its size and its date, so every scan still looks at the beginning and the end of a duplicate and of its original. The executor then reads the whole duplicate, and the whole copy that stays, right before it goes. Before S9 it read only the copy that stays.
 
 ## Alternatives considered
 
