@@ -11,7 +11,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 **new** and **changed** strings are new since the last review; `reviewed` ones are unchanged. After a review,
 `python3 scripts/hebrew-review.py --mark-reviewed` makes the current texts the new baseline.
 
-1106 Hebrew strings; 733 new since the last review (617 new, 116 changed).
+1105 Hebrew strings; 733 new since the last review (617 new, 116 changed).
 
 ## Contents
 
@@ -34,7 +34,7 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 - [Launcher shortcuts](#launcher-shortcuts) (6, 6 new since last review)
 - [Other](#other) (155, 155 new since last review)
 - [Explanations (why / if deleted)](#explanations-why--if-deleted) (96, 16 new since last review)
-- [Not used in code](#not-used-in-code) (3, 2 new since last review)
+- [Not used in code](#not-used-in-code) (2, 2 new since last review)
 
 ## Intro and permissions
 
@@ -1240,7 +1240,6 @@ Status compares each string with `docs/hebrew-review-reviewed.json` (the texts a
 |---|---|---|---|---|
 | `keep_notice` | KeepClear won't suggest %1$s again. | KeepClear לא יציע שוב את %1$s. |  | **new** (new since last review) |
 | `move_pick_target` | Choose where to back up | לבחור לאן לגבות |  | **changed** (new since last review) |
-| `scan_status_done` | Scanned %1$s · %2$s | נסרקו %1$s · %2$s |  | reviewed |
 
 ## Store listing (F-Droid / IzzyOnDroid)
 

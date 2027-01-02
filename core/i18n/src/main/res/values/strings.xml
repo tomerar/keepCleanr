@@ -283,7 +283,6 @@
     <string name="home_card_needs_access">Shows after you allow access</string>
     <string name="home_clean_button">Free up %1$s</string>
     <string name="scan_status_running">Counting files… %1$s so far</string>
-    <string name="scan_status_done">Scanned %1$s · %2$s</string>
     <string name="intro_1_title">Keep what matters</string>
     <string name="intro_1_body">KeepClear finds what takes space on your phone and explains each thing in plain words. Nothing is deleted without asking you.</string>
     <string name="intro_2_title">Most of it can come back</string>
