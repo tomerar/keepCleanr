@@ -211,6 +211,15 @@ Decisions C187–C193 in [progress.md](../progress.md). Nothing here is on the d
 - **The direction** is a sentence below the chart, or the reason why there is none.
 - **Clearing the measurements** asks first and is red, because those numbers are gone for good. The goal, the files and "What KeepClear did" stay.
 
+### S12 (2027-01-02): Suggestions and what changed by kind (maintenance; SCAN-9, SCAN-11, SCAN-12)
+
+- The screen is called "Free space" / „מקום פנוי” now. Home's row says „הצעות, יעד ו-30 הימים האחרונים” while there is no goal. Top to bottom: the goal, what takes the space, the suggestions, "Find exact copies" and "Find similar photos", what changed by kind, the last 30 days, and the link to "What KeepClear did".
+- **Suggestions** / „הצעות” replaces "What could help" and is there without a goal too. One card with a row for each: the lane's or a neutral icon, the name, the number of files and their size, and the reason in a sentence. Below it, with a goal: what all of it could free, what would still be missing, and where the rest is.
+- **A row opens its explanation**, a sheet with „למה זה כאן?”, „אילו קבצים” (the three largest by name), „כדאי לדעת” or „מה יקרה אם זה יימחק?”, and „כמה מקום זה יכול לפנות”. Its one button opens the existing screen, with nothing selected.
+- **With the goal reached** only downloads that wait are suggested, and the two comparisons are left to "Choose what to delete" and Downloads.
+- **Said when there is nothing:** before a scan, when nothing is worth suggesting, when the goal is reached, and when the last scan didn't finish.
+- **What changed by kind** / „מה השתנה לפי סוג”: the two days, then a line for each kind that changed by more than 50 MB ("6.0 GB more" / „6.0GB יותר”), or the reason why nothing can be said.
+
 ### S7 (2027-01-01): The daily look and the weekly summary (maintenance; SCAN-10, SET-4, SET-5)
 
 - **Settings**, below the two reminders: "Check once a day what's new" / „לבדוק פעם ביום מה חדש” and "Weekly summary" / „סיכום שבועי”. Both off. Each says in two sentences what it does and what it never does.

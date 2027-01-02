@@ -4,10 +4,11 @@ package io.github.tomerar.keepclear
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import io.github.tomerar.keepclear.MaintenancePhone.Companion.MEDIA
 import io.github.tomerar.keepclear.MaintenancePhone.Companion.OLD
 import io.github.tomerar.keepclear.MaintenancePhone.Companion.ROOT
@@ -20,7 +21,7 @@ import io.github.tomerar.keepclear.engine.classify.ClassifiedItem
 import io.github.tomerar.keepclear.engine.classify.FileGroups
 import io.github.tomerar.keepclear.engine.classify.FileType
 import io.github.tomerar.keepclear.engine.classify.GroupRule
-import io.github.tomerar.keepclear.engine.classify.SpaceGoal
+import io.github.tomerar.keepclear.engine.classify.SuggestionKind
 import io.github.tomerar.keepclear.engine.classify.Total
 import io.github.tomerar.keepclear.engine.scan.Source
 import org.junit.After
@@ -97,7 +98,7 @@ class MaintenanceS8dTest {
 
         fun counts() = listOf(
             Category.entries.map { summary.total(it) },
-            SpaceGoal.options(summary, 0, 50_000_000, home.state.value.copyGroups),
+            home.state.value.suggestions(OLD),
             FileGroups.together(
                 FileGroups.of(
                     listOf(
@@ -137,7 +138,8 @@ class MaintenanceS8dTest {
         if (!p.walks) return
         assertEquals(Category.SAFE, summary.items().single { it.item.path == sent }.category)
         assertEquals(Category.MOVE, summary.items().single { it.item.path == beach }.category)
-        assertEquals(Total(1, 9_000_000), SpaceGoal.options(summary, 0, 50_000_000, copies).safe)
+        val clean = home.state.value.suggestions(OLD)!!.list.single { it.kind == SuggestionKind.CLEAN }
+        assertEquals(Total(1, 9_000_000) to 9_000_000L, clean.files to clean.upTo)
     }
 
     @Test
@@ -233,18 +235,20 @@ class MaintenanceS8dScreenTest {
     @Test
     fun `the link opens the comparison, chooses nothing and promises no size`() {
         show()
-        compose.onNodeWithTag(GALLERY_ENTRY_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag("space").performScrollToNode(hasTestTag(GALLERY_ENTRY_TAG))
+        compose.onNodeWithTag(GALLERY_ENTRY_TAG).performClick()
         assertEquals(Screen.Gallery, state.screens.last())
         assertTrue(state.selections.isEmpty())
     }
 
     @Test
+    @Config(qualifiers = "w411dp-h4000dp") // tall enough for the whole list, so "not there" means just that
     fun `no link without two photos to compare, before a scan, or with enough space`() {
         state = SpacePhone.short.copy(summary = ClassificationSummary.of(listOf(GalleryFakes.photo(1))))
         show()
         compose.onNodeWithTag(GALLERY_ENTRY_TAG).assertDoesNotExist()
         state = SpacePhone.short.copy(summary = null)
-        compose.onNodeWithTag("helpAfterScan").assertExists()
+        compose.onNodeWithTag("suggestAfterScan").assertExists()
         compose.onNodeWithTag(GALLERY_ENTRY_TAG).assertDoesNotExist()
         state = SpacePhone.near.copy(summary = photos)
         compose.onNodeWithTag(GALLERY_ENTRY_TAG).assertDoesNotExist()

@@ -100,3 +100,4 @@ Test mode stays **on**. Use two harmless documents that you download for this. W
 | M-10 | Apps: open an app, then its storage page | Android's page opens, or KeepClear says it couldn't |
 | M-11 | Hebrew, largest text, dark mode, TalkBack on the new screens | Nothing is cut off; every button has a name |
 | M-12 | Refuse the photos question twice, then tap "Allow access" again. Do the same with notifications and a switch in Settings (S11c) | A sheet says what is missing; its button opens Android's page of KeepClear, where it can be allowed |
+| M-13 | Scan to the end, take some photos and a video, and scan again a week or more later with the same access. Then switch All files access off and on (S12) | "What changed by kind" names both days, and the growth is close to what was added. With other access it says that the days can't be compared |

@@ -77,7 +77,7 @@
         <item quantity="other">%1$s no longer shown were unselected.</item>
     </plurals>
 
-    <string name="space_title">Free space goal</string>
+    <string name="space_title">Free space</string>
     <string name="space_home_none">Choose how much free space you\'d like, and see how it changes.</string>
     <string name="space_goal_missing">%1$s missing to your goal of %2$s.</string>
     <string name="space_goal_reached">Enough space for your goal of %1$s.</string>
@@ -90,11 +90,60 @@
     <string name="space_goal_field">Free space in GB</string>
     <string name="space_goal_invalid">Enter a whole number from 1 to %1$s.</string>
     <string name="space_goal_save">Save the goal</string>
-    <string name="space_help_title">What could help</string>
     <string name="space_help_note">This is the most it could free. Files you move to the trash free space only when the trash is emptied.</string>
     <string name="space_help_trash">Waiting in the trash</string>
-    <string name="space_help_uncovered">With all of this, %1$s would still be missing. Backing up photos and videos can help: after a checked backup you can choose to free their space.</string>
-    <string name="space_help_after_scan">After a scan, what could help shows here.</string>
+
+    <string name="suggest_title">Suggestions</string>
+    <string name="suggest_after_scan">After a scan, suggestions show here.</string>
+    <string name="suggest_working">Working out the suggestions…</string>
+    <string name="suggest_none">Nothing to suggest right now.</string>
+    <string name="suggest_goal_reached">There is enough space for your goal, so nothing is suggested.</string>
+    <string name="suggest_cover">All of this together could free up to %1$s.</string>
+    <string name="suggest_enough">That is enough for your goal.</string>
+    <string name="suggest_missing">%1$s would still be missing to your goal. The rest is in photos and videos, in apps, and in files KeepClear doesn\'t offer to delete.</string>
+    <string name="suggest_due">Downloads you put off</string>
+    <string name="suggest_due_why">You asked to see them again, and the day has come.</string>
+    <string name="suggest_downloads">Downloads waiting for you</string>
+    <string name="suggest_downloads_why">They are new or changed, and you haven\'t decided about them.</string>
+    <string name="suggest_older">Other downloads</string>
+    <string name="suggest_older_why">You haven\'t decided about them. KeepClear can\'t know whether you still need them.</string>
+    <string name="suggest_downloads_limit">Some of them may matter to you: a document, a ticket, a receipt. Nothing is selected for you, and what you delete stays in the trash for 30 days.</string>
+    <string name="suggest_clean_short">Files that come back by themselves, leftovers and spare copies.</string>
+    <string name="suggest_clean_why">Files that come back by themselves when they are needed, leftovers, copies of files you still have, and folders you asked to always offer.</string>
+    <string name="suggest_clean_limit">You see every file before cleaning and can leave any of them. Before it starts, KeepClear says what goes to the trash and what is deleted for good.</string>
+    <string name="suggest_trash_why">You already moved these files there. They take space until the trash is emptied.</string>
+    <string name="suggest_trash_limit">After emptying, they can\'t be restored. If you do nothing, each file leaves the trash 30 days after it was moved.</string>
+    <string name="suggest_repeated">Maybe downloaded twice</string>
+    <string name="suggest_repeated_why">They have the same size and the same name, except for the number a browser adds.</string>
+    <string name="suggest_repeated_limit">This is only a hint. \"Find exact copies\" reads the files from start to end and shows which are really the same.</string>
+    <string name="suggest_backup_why">Photos, videos and other memories. KeepClear doesn\'t suggest deleting them.</string>
+    <string name="suggest_backup_grew">Photos and videos grew by about %1$s from %2$s to %3$s.</string>
+    <string name="suggest_backup_limit">You need a place for the copy, such as a USB drive or a computer at home. KeepClear can\'t know whether another app already backs them up.</string>
+    <string name="suggest_which">Which files</string>
+    <string name="suggest_largest">The largest:</string>
+    <plurals name="suggest_elsewhere">
+        <item quantity="one">The list there shows one more file · %2$s: it\'s in another suggestion, on a memory card, or you already decided about it.</item>
+        <item quantity="other">The list there shows %1$s more files · %2$s: they are in another suggestion, on a memory card, or you already decided about them.</item>
+    </plurals>
+    <string name="suggest_know">Good to know</string>
+    <string name="suggest_effect">How much could be freed</string>
+    <string name="suggest_effect_up_to">Up to %1$s. What goes to the trash frees space only when the trash is emptied.</string>
+    <string name="suggest_effect_copies">Of identical files one always stays, so it isn\'t counted.</string>
+    <string name="suggest_effect_backup">A copy alone frees nothing. After a checked backup you can choose to free the space of what was copied.</string>
+    <string name="suggest_effect_unknown">Only comparing them can tell.</string>
+    <string name="suggest_open_downloads">See the downloads</string>
+    <string name="suggest_open_files">See the files</string>
+
+    <string name="changed_title">What changed by kind</string>
+    <string name="changed_early">This compares two scans at least a week apart. There aren\'t two yet.</string>
+    <string name="changed_access">KeepClear\'s access to files has changed since the earlier scans, so they can\'t be compared.</string>
+    <string name="changed_chosen">With access only to photos you chose, there is nothing to compare.</string>
+    <string name="changed_between">From %1$s to %2$s:</string>
+    <string name="changed_little">No kind of file changed by more than 50 MB.</string>
+    <string name="changed_more">%1$s more</string>
+    <string name="changed_less">%1$s less</string>
+    <string name="changed_note">Only files KeepClear could see on both days. \"Less\" doesn\'t always mean deleted: files may have moved to a memory card.</string>
+
     <string name="space_days_title">The last 30 days</string>
     <string name="space_days_start">30 days ago</string>
     <string name="space_days_end">Today</string>
@@ -246,7 +295,7 @@
 
     <!-- S11a: Home: the storage summary, the scan and the one next step. -->
     <string name="home_free_of">free of %1$s</string>
-    <string name="home_goal_none">Set a goal, or see the last 30 days</string>
+    <string name="home_goal_none">Suggestions, a goal and the last 30 days</string>
     <string name="home_card_after_scan">Shows after a scan</string>
     <string name="when_today">today, %1$s</string>
     <string name="when_yesterday">yesterday, %1$s</string>

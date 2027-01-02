@@ -6,6 +6,10 @@ import io.github.tomerar.keepclear.core.gallery.galleryCompares
 import io.github.tomerar.keepclear.core.safety.ProtectedPaths
 import io.github.tomerar.keepclear.core.storage.KPath
 import io.github.tomerar.keepclear.engine.classify.ClassificationSummary
+import io.github.tomerar.keepclear.engine.classify.FileType
+import io.github.tomerar.keepclear.engine.classify.KindHistory
+import io.github.tomerar.keepclear.engine.classify.KindHistoryFormat
+import io.github.tomerar.keepclear.engine.classify.KindSample
 import io.github.tomerar.keepclear.engine.classify.SpaceGoal
 import io.github.tomerar.keepclear.engine.classify.SpaceHistory
 import io.github.tomerar.keepclear.engine.classify.SpaceHistoryFormat
@@ -68,6 +72,33 @@ class SpaceStore(private val backend: ActivityHistory.Backend) {
         samples = next
         runCatching { backend.write(SpaceHistoryFormat.write(next)) }
             .onFailure { android.util.Log.w("KeepClear-Space", "not saved: ${it.javaClass.simpleName}") }
+    }
+}
+
+/**
+ * Maintenance S12b: what the files took by kind, once a day and only after a scan that read everything. Kept like
+ * [SpaceStore], for as long, and cleared with it.
+ */
+class KindStore(private val backend: ActivityHistory.Backend) {
+    private val lock = Any()
+    private var samples: List<KindSample>? = null
+
+    fun load(): List<KindSample> = synchronized(lock) {
+        samples ?: runCatching { KindHistoryFormat.read(backend.read()) }.getOrDefault(emptyList())
+            .also { samples = it }
+    }
+
+    fun record(bytes: Map<FileType, Long>, access: String, now: Long, zone: ZoneId): List<KindSample> =
+        synchronized(lock) {
+            KindHistory.add(load(), SpaceUi.dayOf(now, zone), now, access, bytes).also(::save)
+        }
+
+    fun clear() = synchronized(lock) { save(emptyList()) }
+
+    private fun save(next: List<KindSample>) {
+        samples = next
+        runCatching { backend.write(KindHistoryFormat.write(next)) }
+            .onFailure { android.util.Log.w("KeepClear-Space", "kinds not saved: ${it.javaClass.simpleName}") }
     }
 }
 

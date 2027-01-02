@@ -84,7 +84,28 @@ data class ClassificationSummary(
 
 /** D5: the phone's own shared storage, for every user (`/storage/emulated/<n>/…`), never a card or USB drive. */
 object PhoneStorage {
-    fun contains(path: String): Boolean {
+    private const val EMULATED = "/storage/emulated/"
+
+    fun contains(path: String): Boolean = isPlain(path) || byCanonicalPath(path)
+
+    /**
+     * Almost every path: written as Android gives it, each name starting with a letter or a number. Then the start
+     * decides, and the path needs no cleaning up first (S12: this is asked for every file of a scan).
+     */
+    private fun isPlain(path: String): Boolean {
+        if (!path.startsWith(EMULATED)) return false
+        var at = EMULATED.length
+        while (at < path.length && path[at] in '0'..'9') at++
+        if (at == EMULATED.length || at == path.length || path[at] != '/') return false
+        while (at >= 0) {
+            if (at + 1 >= path.length || !path[at + 1].isLetterOrDigit()) return false
+            at = path.indexOf('/', at + 1)
+        }
+        // A backslash is read as a slash, and nothing has a NUL in its name.
+        return path.none { it == '\\' || it == '\u0000' }
+    }
+
+    internal fun byCanonicalPath(path: String): Boolean {
         val segments = io.github.tomerar.keepclear.core.safety.CanonicalPath.of(path)?.split('/')
             ?.filter { it.isNotEmpty() } ?: return false
         return segments.size >= 4 && segments[0] == "storage" && segments[1] == "emulated" &&

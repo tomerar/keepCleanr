@@ -37,7 +37,7 @@ Nothing here is merged without the owner's approval. The pull requests build on 
 | S10b | Gallery with All files access, read-only | NOT_STARTED | – | – |
 | S10c | More exact duplicates, read-only first | TESTED | [#104](https://github.com/tomerar/keepCleanr/pull/104) | not run |
 | S11c | The other journeys | TESTED | [#105](https://github.com/tomerar/keepCleanr/pull/105) | not run |
-| S12 | Recommendations, changes by category | NOT_STARTED | – | – |
+| S12 | Suggestions that explain themselves, changes by kind | TESTED | [#106](https://github.com/tomerar/keepCleanr/pull/106) | not run |
 | S13 | Play documents and restore, SMB #36, Google Photos | NOT_STARTED | – | – |
 | S14 | Release-readiness audit | NOT_STARTED | – | – |
 
@@ -358,3 +358,20 @@ CI found two more: the gallery said a stopped comparison could continue although
 - **Limits**: reviewed by the builder, not by users. Zoom, the favourite mark and the move to the next group are in S10b, on the gallery's branch.
 - **Needs a phone**: M-11 again, and M-12 (Android's answers after the second refusal).
 - **Rollback**: revert; nothing stored changed.
+
+## S12: suggestions and changes by kind
+
+- **User problem**: "What could help" was there only with a goal that wasn't reached, and was a list of names and sizes: not why, not how sure, not which files. What grew since last time was nowhere.
+- **Requirements**: SCAN-11 and SCAN-12 (new), SCAN-9 (amended), E-SP-5, E-SP-6, E-SP-8…13 (new), SAFETY-8, SAFETY-10, U4, U7; backlog S12a and S12b; P03, P09, P11, P15.
+- **Code**: `engine/classify/Suggestions.kt` (which suggestions, in which order, what each may count; a pure function), `engine/classify/KindHistory.kt` (one line of numbers a day, the comparison and its format), `app/SuggestionsUi.kt`, `KindStore` in `app/Space.kt`. `SpaceGoal.options` and its section are gone; what they checked is in `SuggestionsTest`.
+- **The order** follows Home's next step: what the user asked to be reminded of, downloads that wait, "Clean now", the trash (only while a goal is missing space), other downloads, the largest review groups, likely repeated downloads, what can be backed up. With a goal the groups stop when the gap is covered; without one, after three.
+- **Counting**: every file in one suggestion only, by its identity; one of each set of identical files never; nothing on a memory card; nothing that was kept or put off. A property test over 300 random phones checks that the list never adds up to more than there is. What needs something else first (a comparison, a checked backup) has no amount.
+- **Growth** is a reason in the backup suggestion, never a suggestion or an amount of its own. Two days are compared only with the same access on both and now. The access is kept as a short checksum, because granted folders have names.
+- **What is not there on purpose**: no score, no "unused" files, no suggestion to remove an app (S8c has its own list with Android's dates), no notification. The weekly summary and "Remind me later" (S5, S7) stay as they were; the estimate of S6 is still shown only when the last three days would have confirmed it.
+- **No new authority**: a suggestion opens a screen that existed. Nothing is selected, and the trash, the executor and the confirmations didn't change.
+- **Database**: no change. One more small text file in private storage (`space/kinds-v1.txt`), cleared by "Clear the measurements" and by uninstalling. **Permissions**: no change.
+- **Tests**: `SuggestionsTest`, `KindHistoryTest`, `MaintenanceS12Test` (Home's real ViewModel in both flavors: decisions, growth over a restart, access taken back, selected photos, clearing, a stopped scan), `MaintenanceS12ScreensTest` (every suggestion's explanation and where it leads), `MaintenanceS12ScreenshotTest`.
+- **Performance**: with 100,000 files the suggestions took about 340 ms at first, too long for a screen. The check whether a file is on the phone no longer cleans up paths that need none, which more than halved it, and above 2,000 files it is worked out off the main thread ([numbers](PERFORMANCE_REPORT.md)).
+- **Limits**: 50 MB and three groups are reasoned, not tuned. Growth needs two complete scans a week apart, so a new user sees only the reason for a while. Whether people find the reasons helpful is not known: no session with users was run.
+- **Needs a phone**: M-13 (growth over a real week) and TalkBack on the sheet.
+- **Rollback**: revert; the extra file is ignored by older versions.

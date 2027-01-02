@@ -69,6 +69,28 @@ class ClassificationSummaryTest {
         PhoneStorage.contains("/sdcard/DCIM/a.jpg") shouldBe true
         PhoneStorage.contains("/storage/emulated/0") shouldBe false
         PhoneStorage.contains("/storage/1234-ABCD/x") shouldBe false
+        // The short way for ordinary paths says the same as cleaning the path up first.
+        val starts = listOf("/storage/emulated/0", "/storage/emulated/10", "/storage/emulated/", "/storage/emulated/0x")
+        val rests = listOf(
+            "/DCIM/a.jpg",
+            "/תמונות/א.jpg",
+            "/a",
+            "/",
+            "",
+            "//a",
+            "/a/../../b",
+            "/a/./b",
+            "/a/..",
+            "/a/\u200b../b",
+            "/.thumbnails/1.jpg",
+            "/a\\..\\b",
+            "/a\u0000b",
+            "/a/",
+        )
+        for (path in (starts + "/sdcard" + "/storage/1234-ABCD").flatMap { s -> rests.map { s + it } }) {
+            val both = PhoneStorage.contains(path) to PhoneStorage.byCanonicalPath(path)
+            "$path ${both.first}" shouldBe "$path ${both.second}"
+        }
     }
 
     @Test

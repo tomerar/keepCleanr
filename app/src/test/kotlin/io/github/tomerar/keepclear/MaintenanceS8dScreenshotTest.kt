@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.tomerar.keepclear
 
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import io.github.tomerar.keepclear.engine.classify.ClassificationSummary
 import org.junit.Rule
 import org.junit.Test
@@ -27,7 +28,7 @@ class MaintenanceS8dScreenshotTest(private val locale: String, private val night
         val items = phone.summary!!.groups.flatMap { it.items } + (1..3).map { GalleryFakes.photo(it) }
         val state = phone.copy(summary = ClassificationSummary.of(items))
         s.show { AppScreens(state = state, onOpen = {}, onBack = {}, home = {}) }
-        compose.onNodeWithTag(GALLERY_ENTRY_TAG).performScrollTo()
+        compose.onNodeWithTag("space").performScrollToNode(hasTestTag(GALLERY_ENTRY_TAG))
         s.capture("space_compare")
     }
 
