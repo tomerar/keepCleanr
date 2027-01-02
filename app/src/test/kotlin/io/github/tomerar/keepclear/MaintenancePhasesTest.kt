@@ -21,6 +21,7 @@ import io.github.tomerar.keepclear.core.storage.file.FileGateway
 import io.github.tomerar.keepclear.core.storage.media.MediaStoreCatalog
 import io.github.tomerar.keepclear.core.storage.media.MediaStoreSource
 import io.github.tomerar.keepclear.engine.classify.Classifier
+import io.github.tomerar.keepclear.engine.scan.CountingGateway
 import io.github.tomerar.keepclear.engine.scan.ScanEvent
 import io.github.tomerar.keepclear.engine.scan.ScanItem
 import io.github.tomerar.keepclear.engine.scan.Scanner
@@ -71,7 +72,7 @@ class MaintenancePhasesTest {
     private val walks = System.getenv("KEEPCLEAR_PHASES_MODE") != "play"
     private val rounds = System.getenv("KEEPCLEAR_PHASES_ROUNDS")?.toIntOrNull() ?: 3
 
-    /** `all`, or `whole` for refreshes only (many rounds), or `archives`. */
+    /** `all`, or `whole` for refreshes only (many rounds), or `counts` (how much, not how long), or `archives`. */
     private val part = System.getenv("KEEPCLEAR_PHASES_PART") ?: "all"
     private val volume = "external_primary"
 
@@ -109,9 +110,20 @@ class MaintenancePhasesTest {
         override fun update(uri: Uri, values: ContentValues?, s: String?, a: Array<out String>?) = 0
     }
 
-    /** MediaStore's version and generation, which Robolectric has no answer for. */
+    /** MediaStore's version and generation, which Robolectric has no answer for; counts what it was asked for. */
     private class Marked(private val inner: MediaCatalog, private val name: String) : MediaCatalog by inner {
         var generation = 0L
+        var rows = 0
+        var ids = 0
+
+        override suspend fun rows(volume: String, afterId: Long, limit: Int) =
+            inner.rows(volume, afterId, limit).also { rows += it.size }
+
+        override suspend fun changes(volume: String, after: ChangeKey, through: Long, limit: Int) =
+            inner.changes(volume, after, through, limit).also { rows += it.size }
+
+        override suspend fun members(volume: String, afterId: Long, limit: Int) =
+            inner.members(volume, afterId, limit).also { ids += it.size }
 
         override suspend fun volumes() = listOf(name)
 
@@ -328,6 +340,59 @@ class MaintenancePhasesTest {
         runBlocking { published(store, count * (if (walks) 2 else 1)) }
         val media = SourceId.media(volume)
         val walk = SourceId.walk(root)
+
+        /** What one refresh reads and writes: numbers that don't depend on the computer. */
+        fun counted(name: String, db: KeepClearDatabase) {
+            val gateway = CountingGateway(FileGateway())
+            val disk = listOf("", "-wal").map { File(db.openHelper.writableDatabase.path!! + it) }
+            var most = 0L
+
+            // In a transaction, because every connection has a number of its own and only one of them writes.
+            fun changes(): Long = db.openHelper.writableDatabase.run {
+                beginTransaction()
+                try {
+                    query("SELECT total_changes()").use {
+                        it.moveToFirst()
+                        it.getLong(0)
+                    }
+                } finally {
+                    endTransaction()
+                }
+            }
+            val before = changes()
+            catalog.rows = 0
+            catalog.ids = 0
+            val report = runBlocking {
+                InventoryRefresher(RoomInventoryStore(db), catalog, trusted, { Scanner(gateway, it) }, { access })
+                    .refresh(roots).toList().also { most = disk.sumOf { it.length() } }
+            }.filterIsInstance<ScanEvent.Refreshed>().single().report
+            assertEquals(RefreshReport.Outcome.PUBLISHED, report.outcome)
+            println(
+                "COUNT|$count|$mode|$name|${catalog.rows}|${catalog.ids}|${gateway.foldersListed}|" +
+                    "${gateway.entriesEnumerated}|${gateway.bodiesOpened}|${report.rowsWritten}|" +
+                    "${changes() - before}|${most / 1_000_000}",
+            )
+        }
+        if (part == "counts") {
+            val fresh = database()
+            counted("first refresh", fresh)
+            fresh.close()
+            counted("unchanged refresh", db)
+            change(100)
+            counted("100 files changed", db)
+            onePercent("UPDATE files SET date_modified = date_modified + 60, generation_modified = :generation") {
+                it.setLastModified(it.lastModified() + 60_000)
+            }
+            counted("1% edited", db)
+            onePercent("UPDATE files SET _data = _data || '.new', generation_modified = :generation") {
+                check(it.renameTo(File(it.path + ".new")))
+            }
+            counted("1% renamed", db)
+            onePercent("DELETE FROM files") { check(it.delete()) }
+            counted("1% deleted", db)
+            db.close()
+            return
+        }
 
         if (part == "all") {
             repeat(rounds) {
