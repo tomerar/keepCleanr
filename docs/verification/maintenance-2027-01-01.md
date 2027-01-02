@@ -79,7 +79,7 @@ Settings › Advanced › Device check measures the first two on the phone, read
 
 - No new permission, dependency or network use in the program.
 - The new tables and files hold no content of a file. The inventory holds paths, as the old index did, and stays on the phone. The space history holds numbers only. A group file holds its rules and the files that were taken out or have a reminder.
-- Schema 8 → 9 only adds tables. An older build can't open schema 9: to go back, restore or empty KeepClear's trash, uninstall, and install the older build.
+- Schema 8 → 9 only adds tables. An older build can't open schema 9. It says so and changes nothing (`MaintenanceS9UpgradeTest`). A fault is therefore fixed with a newer build; going back to an older one, clearing KeepClear's storage or emptying the trash is never the way out.
 - No milestone added a way to delete. Everything still goes through `ActionExecutor`.
 
 ## On the phone (OnePlus 10T, no computer)

@@ -215,7 +215,7 @@ Defects reproduced by a test and fixed here:
 - **Merging**: lowest pull request first (#80, then #81 and so on). Each one is based on the branch below it.
 - **Together with #77** (gallery G4b, open): six files conflict, checked with a trial merge that was thrown away: `CHANGELOG.md`, `AppScreens.kt`, `MainActivity.kt`, `H3HelpTest.kt`, the English `help.xml` and the generated `hebrew-review.md`. In each of them both sides add lines at the same place, so both stay. Whichever is merged second needs a new full test run.
 - **Left open**: everything marked "phone" in the record. Until M-2 is done, SCAN-4 and SCAN-5 are not proven.
-- **Rollback**: each milestone names its own. The whole program: revert the pull requests from the top down. A phone that already ran schema 9 needs a fresh install for an older build (see S3).
+- **Rollback**: each milestone names its own. The whole program: revert the pull requests from the top down. On main that means a newer build with the revert in it and schema 9 kept. A phone that already ran schema 9 is never asked to go back to an older build, clear the storage or empty the trash (see S9.3).
 
 ## S9: hardening
 
