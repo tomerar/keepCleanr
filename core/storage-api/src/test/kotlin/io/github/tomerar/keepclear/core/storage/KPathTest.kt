@@ -36,4 +36,26 @@ class KPathTest {
         KPath.isValidName("א".repeat(127)) shouldBe true // 254 bytes
         KPath.isValidName("א".repeat(128)) shouldBe false // 256 bytes
     }
+
+    @Test
+    fun `every path is judged as by cutting it at its slashes`() {
+        // The plain definition, for all texts of up to eight characters that matter.
+        fun valid(path: String) = path.startsWith("/") && (path == "/" || !path.endsWith("/")) &&
+            path.split('/').none { it == "." || it == ".." } && "//" !in path
+        var texts = listOf("")
+        repeat(8) {
+            texts = texts.flatMap { t -> listOf('/', '.', 'a').map { t + it } }
+            texts.forEach { runCatching { KPath.Local(it) }.isSuccess shouldBe valid(it) }
+        }
+    }
+
+    @Test
+    fun `a name is judged by its bytes, whatever its letters`() {
+        for (letter in listOf("a", "\u05D0", "\u20AC", "\uD83D\uDE00", "\uD83D")) {
+            for (times in 1..260) {
+                val name = letter.repeat(times)
+                KPath.isValidName(name) shouldBe (name.toByteArray(Charsets.UTF_8).size <= 255)
+            }
+        }
+    }
 }
